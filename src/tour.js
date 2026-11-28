@@ -9,6 +9,8 @@ const storeWrite=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return tr
 let prefs={masterOn:true,bgmOn:true,sfxOn:true,bgm:.35,sfx:.5,reveal:.75,...storeRead('grd-prefs-v09',{})};
 // Retire old overrides even when restoring preferences saved by an earlier build.
 for(const key of ['quality','venueSkin','bgmURL','skipSeen'])delete prefs[key];
+for(const [key,def] of [['bgm',.35],['sfx',.5]]){const n=Number(prefs[key]);prefs[key]=prefs[key]!==null&&prefs[key]!==''&&Number.isFinite(n)?Math.max(0,Math.min(1,n)):def}
+for(const key of ['masterOn','bgmOn','sfxOn'])prefs[key]=prefs[key]!==false;
 const freshProfile=()=>({runs:0,clears:0,xp:0,best:{},collection:{},three:{},hidden:{},recent:[],favorite:'',title:'ROOKIE',skin:'classic',lastResult:null});
 let profile={...freshProfile(),...storeRead('grd-profile-guest-v09',{})};
 const profileKey=()=>profileUser?'grd-profile-'+profileUser.id:'grd-profile-guest-v09';
@@ -81,8 +83,8 @@ async function scoreSubmit(){try{if(!profile.lastResult)return;if(profile.lastRe
 async function showScores(){try{const board=($('rankingSeason').value==='1'?'':'s'+$('rankingSeason').value+'-')+($('rankingMode').value==='daily'?'daily-'+dayKST():$('rankingMode').value);const rows=await getGrdScores(board);$('rankingList').innerHTML=rows.map((r,i)=>'<div>'+ (i+1)+'. '+esc(r.nickname)+' · R'+r.round+' · '+r.kills+(r.clear?' CLEAR':'')+'</div>').join('')||'기록 없음'}catch(e){$('rankingList').textContent='랭킹 연결 실패'}}
 let bgmPlayer=null,audioContext=null;
 function soundEffect(kind){playGameSFX(kind)}
-function applyAudio(){configureGameAudio()}
-function openSettings(){if(state.paused&&!state.setup)return;menuPause=!state.setup&&!state.done;if(menuPause)state.paused=true;for(const id of ['bgm','sfx'])$('volume-'+id).value=prefs[id];for(const k of ['master','bgm','sfx'])$('audio-'+k).checked=prefs[k+'On']!==false;$('settingsDialog').showModal()}
+function applyAudio(){configureGameAudio();if(audioActivated)recoverGameAudio()}
+function openSettings(){$('settingsMessage').textContent='';if(state.paused&&!state.setup)return;menuPause=!state.setup&&!state.done;if(menuPause)state.paused=true;for(const id of ['bgm','sfx'])$('volume-'+id).value=prefs[id];for(const k of ['master','bgm','sfx'])$('audio-'+k).checked=prefs[k+'On']!==false;$('settingsDialog').showModal()}
 function saveSettings(){try{for(const k of ['master','bgm','sfx'])prefs[k+'On']=$('audio-'+k).checked;for(const id of ['bgm','sfx'])prefs[id]=Number($('volume-'+id).value);storeWrite('grd-prefs-v09',prefs);applyAudio();$('settingsDialog').close()}catch(e){$('settingsMessage').textContent=e.message}}
 function returnToLobbyFromSettings(){$('settingsDialog').close();openNewTour()}
 function closeMenu(){if(menuPause&&state&&!state.setup){state.paused=false;render()}menuPause=false}

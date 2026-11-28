@@ -133,3 +133,6 @@ Lobby's 자동 선택 button replaces the current selection with three distinct 
 
 ### v0.13.5 — Studio WebP compatibility
 Image pickers explicitly include .webp, including batch media. WebP files with empty/generic or alternate browser MIME are checked for RIFF/WEBP signatures and uploaded with canonical image/webp; existing supported formats and limits remain. Crop accepts WebP inputs and retains the existing PNG output for circular portraits. Storage bucket already permits image/webp; no cloud permissions or catalog data changed.
+
+### v0.13.6 — Audio recovery and proportional desktop viewport
+Desktop uses a fixed 1840px logical game layout and uniform zoom based on available viewport width and height, with 36 logical pixels of bottom margin plus reserve for boss/ultimate rows. Side rails, board, HUD, header and controls resize together. Narrow/touch screens retain responsive layout. Audio now observes context state, resumes on trusted interaction/foreground return, re-arms failed music scheduling, normalizes invalid stored volume values, and includes a settings sound recovery/test button. Explicit mute remains respected until the user requests sound recovery. Original BGM, combat cues and group audio unchanged. Added desktop multi-resolution and audio recovery browser regression; actual audible output requires a real audio device.
