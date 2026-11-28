@@ -145,3 +145,6 @@ Reviewed all 30 groups. IVE unchanged. Buffed aespa (225 damage, 1.02s, larger s
 
 ### v0.14.0 — Lobby preview image containment
 Fixed the lobby hover preview (separate from the full-screen debut): the image is now absolutely sized inside a fixed 16:9 frame, preventing intrinsic grid sizing from clipping portrait or square artwork. All source pixels fit via contain, with letterboxing where necessary. Existing source assets, group stats, audio and debut animation untouched. Tested the CSS in Chromium with five aspect ratios; full live catalog image verification remains pending.
+
+### v0.14.1 — Restore original debut cinematic
+Reverted only the v0.13.9 full-screen debut CSS override at the user's request. The original full-screen composition, title overlay and zoom animation are restored exactly. The v0.14.0 lobby hover preview containment fix remains unchanged. No images, audio, balance or gameplay changes.
