@@ -164,8 +164,8 @@ const releaseRoster=[
   "agency": "SM",
   "country": "대한민국",
   "combat": {
-   "damage": 195,
-   "interval": 1.12,
+   "damage": 225,
+   "interval": 1.02,
    "range": 215,
    "effect": "prism",
    "effectColor": "#9c9cf4",
@@ -340,7 +340,7 @@ const releaseRoster=[
    "name": "귀엽기만 하면 안 되나요?",
    "kind": "freeze",
    "power": 1,
-   "charge": 45,
+   "charge": 43,
    "duration": 5,
    "effect": "heart"
   }
@@ -379,9 +379,9 @@ const releaseRoster=[
   "ultimate": {
    "name": "배배 FIGHT!",
    "kind": "haste",
-   "power": 0.36,
-   "charge": 47,
-   "duration": 7,
+   "power": 0.43,
+   "charge": 45,
+   "duration": 8,
    "effect": "cheer"
   }
  },
@@ -560,7 +560,7 @@ const releaseRoster=[
   "agency": "JYP",
   "country": "대한민국",
   "combat": {
-   "damage": 303,
+   "damage": 330,
    "interval": 1.12,
    "range": 215,
    "effect": "shockwave",
@@ -692,9 +692,9 @@ const releaseRoster=[
   "ultimate": {
    "name": "RUDE!",
    "kind": "haste",
-   "power": 0.34,
-   "charge": 48,
-   "duration": 7,
+   "power": 0.38,
+   "charge": 46,
+   "duration": 8,
    "effect": "shockwave"
   }
  },
@@ -729,7 +729,7 @@ const releaseRoster=[
   "ultimate": {
    "name": "Sticky",
    "kind": "burn",
-   "power": 2.6,
+   "power": 2.3,
    "charge": 44,
    "duration": 7,
    "effect": "heart"
@@ -809,7 +809,7 @@ const releaseRoster=[
   "ultimate": {
    "name": "404 (New Era)",
    "kind": "burn",
-   "power": 2.5,
+   "power": 2.25,
    "charge": 45,
    "duration": 6,
    "effect": "lightning"
@@ -1001,7 +1001,7 @@ const releaseRoster=[
    "name": "시간을 달려서",
    "kind": "haste",
    "power": 0.42,
-   "charge": 55,
+   "charge": 50,
    "duration": 8,
    "effect": "tempo"
   }
@@ -1023,7 +1023,7 @@ const releaseRoster=[
   "agency": "하이업",
   "country": "대한민국",
   "combat": {
-   "damage": 272,
+   "damage": 290,
    "interval": 0.7,
    "range": 210,
    "effect": "tempo",
@@ -1155,8 +1155,8 @@ const releaseRoster=[
   "ultimate": {
    "name": "RE:WIND",
    "kind": "haste",
-   "power": 0.4,
-   "charge": 54,
+   "power": 0.38,
+   "charge": 52,
    "duration": 8,
    "effect": "tempo"
   }

@@ -27,7 +27,7 @@ function trainTeam(){if(!state||state.done||state.paused)return false;const cost
 function teamBoost(){return 1+.12*(state.training||0)}
 // Control is independent of damage. Overlapping slows use the strongest live effect, not addition.
 const controlProfiles={
- billlie:{basic:[.25,1.1],skill:{stun:.7},ultimate:{stun:1.6}},
+ billlie:{basic:[.30,1.3],skill:{stun:1},ultimate:{stun:2}},
  illit:{basic:[.30,1.4],skill:{slow:[.65,2.4]},ultimate:{slow:[.70,4]}},
  kiiikiii:{basic:[.20,1],skill:{stun:1},ultimate:{slow:[.45,5]}},
  redvelvet:{basic:[.35,1.5],skill:{slow:[.55,2.8]},ultimate:{slow:[.55,6]}},
@@ -43,7 +43,7 @@ const dealerProfiles={
  bp:{desc:'보스 피해 +20%',boss:1.2},
  itzy:{desc:'스킬 2연타 · 총 스킬 피해 +10%',hits:2,burst:1.10},
  izna:{desc:'같은 적 연속 타격마다 +6% · 최대 +24%',focus:true},
- aespa:{desc:'좁고 강한 광역 · 스킬 범위 115, 범위 피해 강화',splash:[60,.43,115,.94]},
+ aespa:{desc:'집중 광역 · 일반 범위 72 / 스킬 130, 범위 피해 강화',splash:[72,.43,130,.94]},
  babymonster:{desc:'넓은 폭발 · 일반 85 / 스킬 155 범위',splash:[85,.36,155,.77]},
  nmixx:{desc:'단일 강화와 광역 공격 교대 · 스킬은 광역',mix:true},
  rescene:{desc:'스킬에 3초 잔향 피해 · 총 공격력 45%',dot:true},
@@ -63,18 +63,35 @@ function dealerRamp(u){const now=state.elapsed||0;u.rampHits=(Number.isFinite(u.
 function dealerDot(u,e,damage){if(e.hp<=0)return;const dots=e.dealerDots||(e.dealerDots={}),old=dots[u.id];dots[u.id]={time:3,dps:Math.max(old?.dps||0,damage*.45/3)}}
 function tickDealerDots(dt){for(const e of state.enemies){if(!e.dealerDots)continue;for(const [id,dot] of Object.entries(e.dealerDots)){const u=state.units.find(v=>v.id===Number(id));if(!u||e.hp<=0){delete e.dealerDots[id];continue}const step=Math.min(dt,dot.time);damageEnemy(u,e,dot.dps*step);dot.time-=step;if(dot.time<=0)delete e.dealerDots[id]}}}
 function dealerChain(u,e,raw,proc,color){let previous=e;const seen=new Set([e]),limit=proc?5:3;let ratio=proc?.65:.40;for(let i=0;i<limit;i++){const p=point(previous.d);let target=null,nearest=Infinity;for(const v of state.enemies){if(v.hp<=0||seen.has(v))continue;const q=point(v.d),dist=Math.hypot(q.x-p.x,q.y-p.y);if(dist<=110&&dist<nearest){target=v;nearest=dist}}if(!target)break;seen.add(target);const q=point(target.d);damageEnemy(u,target,raw*ratio*(1+.15*perk('splash')));effects.push({kind:'hit',x:p.x,y:p.y,tx:q.x,ty:q.y,t:.15,color,style:'광역'});ratio*=.72;previous=target}}
+// Strongest nearby aura wins; different support skill signatures remain complementary.
+const supportProfiles={
+ fromis9:{aura:.20,radius:190,cheer:.22,skillRadius:220},
+ qwer:{aura:.20,radius:180,cheer:.18,skillRadius:220},
+ bestie:{aura:.18,radius:170,cheer:.28,skillRadius:180},
+ candytune:{aura:.25,radius:205,cheer:.23,skillRadius:240},
+ cutiestreet:{aura:.22,radius:210,cheer:.22,skillRadius:230,skillSlow:[.35,2],slowRadius:100,ultimateSlow:[.55,5]},
+ hearts2hearts:{aura:.24,radius:255,cheer:.20,skillRadius:270},
+ gfriend:{aura:.22,radius:205,cheer:.34,skillRadius:240},
+ isegye:{aura:.21,radius:205,cheer:.18,skillRadius:240,charge:.65},
+ fiftyfifty:{aura:.19,radius:190,cheer:.18,skillRadius:220,ultimateSlow:[.50,5]}
+};
+const defaultSupportProfile={aura:.20,radius:180,cheer:.18,skillRadius:220};
+function supportProfile(g){return supportProfiles[g.id]||defaultSupportProfile}
+function supportDescription(g){if(g.role!=='지원')return '';const p=supportProfile(g);return '지원 범위 '+p.radius+' · 공격 간격 '+Math.round(p.aura*100)+'% 감소 · 스킬 대기시간 '+p.cheer+'초 단축'+(p.charge?' · 주변 다른 그룹 궁극기 '+p.charge+'초 충전':'')+(p.skillSlow?' · 스킬 광역 감속 '+Math.round(p.skillSlow[0]*100)+'% / '+p.skillSlow[1]+'초':'')}
+function supportInterval(u,deployed){let strongest=0;const s=slots[u.slot];for(const v of deployed){if(v===u||v.type!=='group')continue;const g=groupOf(v);if(g?.role!=='지원')continue;const p=supportProfile(g);if(Math.hypot(slots[v.slot].x-s.x,slots[v.slot].y-s.y)<p.radius)strongest=Math.max(strongest,p.aura)}return strongest?(1-strongest)*(perk('harmonies')?.92:1):1}
+function cheerSkill(u,g,e,source,deployed){const p=supportProfile(g),nearby=deployed.filter(v=>v!==u&&Math.hypot(slots[v.slot].x-source.x,slots[v.slot].y-source.y)<p.skillRadius);for(const v of nearby)v.cd=Math.max(0,v.cd-p.cheer);if(p.charge&&state.wave){for(const id of new Set(nearby.filter(v=>v.type==='group'&&v.gid!==g.id).map(v=>v.gid))){const q=ultimateEntry(id),sk=ultimateFor(groupAny(id));q.charge=Math.min(sk.charge,q.charge+p.charge)}}if(p.skillSlow){const target=point(e.d);for(const other of state.enemies){const q=point(other.d);if(other.hp>0&&Math.hypot(q.x-target.x,q.y-target.y)<=p.slowRadius)applyControl(other,{slow:p.skillSlow})}}return nearby}
 function combatHit(u,e,st,source,deployed){const g=u.type==='group'?groupOf(u):null,d=g?dealerProfiles[g.id]:null;const critConfig=d?.crit||[.25,2.1];let damage=st.damage,crit=st.role==='치명타'&&runRandom()<Math.min(1,critConfig[0]+.12*perk('critical'));if(crit)damage*=critConfig[1];
  const p=point(e.d),skill=g?groupSkill(g):null;u.attacks=(u.attacks||0)+1;const proc=skill&&u.attacks%Math.max(2,skill.every-perk('encore')-perk('rehearsal')-synergyBoost(u).skill)===0;
  if(proc)playCombatSFX('skill',resolveSkillFX(g,skill).id,g.id);else playCombatSFX('attack',st.role,u.type==='group'?u.gid:u.name);
  if(proc&&(skill.kind==='pierce'||skill.kind==='critical'||skill.kind==='tempo')){damage*=skill.power;crit=crit||skill.kind==='critical'}
  if(proc&&skill.kind==='tempo'&&!d?.steady)u.cd*=.35;
  if(d?.boss&&e.boss)damage*=d.boss;if(d?.focus)damage*=dealerFocus(u,e);if(d?.ramp)dealerRamp(u);if(d?.growth)damage*=1+.03*Math.min(5,Math.floor(u.attacks/12));if(d?.mix&&!proc&&u.attacks%2===1)damage*=1.35;
- if(proc&&skill.kind==='cheer')for(const v of deployed)if(v!==u&&Math.hypot(slots[v.slot].x-source.x,slots[v.slot].y-source.y)<220)v.cd=Math.max(0,v.cd-.18);
+ const cheered=proc&&skill.kind==='cheer'?cheerSkill(u,g,e,source,deployed):[];
  if(proc&&d?.burst)damage*=d.burst;const rawDamage=damage;const color=g?g.color:unitHue(u);if(proc&&d?.hits){let total=0;for(let i=0;i<d.hits&&e.hp>0;i++){total+=damageEnemy(u,e,rawDamage/d.hits);effects.push({kind:'hit',x:source.x+(i-(d.hits-1)/2)*5,y:source.y,tx:p.x+(i-(d.hits-1)/2)*4,ty:p.y,t:.15,color,style:st.role})}damage=total}else damage=damageEnemy(u,e,damage,{ignoreArmor:!!(proc&&d?.armor)});if(proc&&d?.dot)dealerDot(u,e,st.damage);if(!proc)effects.push({kind:'hit',x:source.x,y:source.y,tx:p.x,ty:p.y,t:.15,color,style:st.role});
  effects.push({kind:'number',x:p.x,y:p.y,t:.55,color:crit?'#ffe18c':'#fff1ff',text:(crit?'CRIT ':'')+Math.round(damage),crit});
  const control=g?controlProfiles[g.id]:null;if(st.role==='감속'){const b=control?.basic||[.4,1.6];applyControl(e,{slow:b})}
  if(d?.chain)dealerChain(u,e,rawDamage,proc,color);
  else if((st.role==='광역'&&(!d?.mix||proc||u.attacks%2===0))||proc&&['blast','freeze'].includes(skill.kind)){const radius=d?.splash?(proc?d.splash[2]:d.splash[0]):proc&&skill.radius?skill.radius:65,ratio=d?.splash?(proc?d.splash[3]:d.splash[1]):proc&&skill.kind==='blast'?skill.power*.65:.45;effects.push({kind:'area',x:p.x,y:p.y,t:.35,color,radius});for(const other of state.enemies){if(other===e||other.hp<=0)continue;const q=point(other.d);if(Math.hypot(q.x-p.x,q.y-p.y)<radius){damageEnemy(u,other,rawDamage*ratio*(1+.15*perk('splash')));if(proc&&skill.kind==='freeze')applyControl(other,control?.skill||{slow:[.4,3.2]})}}if(proc&&skill.kind==='freeze')applyControl(e,control?.skill||{slow:[.4,3.2]})}
- if(proc)emitSkillFX(g,skill,source,p,skill.kind==='cheer'?deployed.filter(v=>v!==u&&Math.hypot(slots[v.slot].x-source.x,slots[v.slot].y-source.y)<220).map(v=>slots[v.slot]):[]);
+ if(proc)emitSkillFX(g,skill,source,p,cheered.map(v=>slots[v.slot]));
  if(effects.length>180)effects.splice(0,effects.length-180);
 }

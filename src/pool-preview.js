@@ -5,7 +5,7 @@ const previewPercent=n=>Math.round(n*100)+'%';
 const previewNumber=n=>Number.isFinite(Number(n))?String(Math.round(Number(n)*100)/100):'—';
 function previewCC(c){return c?.stun?'스턴 '+previewNumber(c.stun)+'초':c?.slow?'이동속도 '+previewPercent(c.slow[0])+' 감소 · '+previewNumber(c.slow[1])+'초':''}
 function groupPreviewData(g){
- const sk=groupSkill(g),ult=ultimateFor(g),cc=controlProfiles[g.id],d=dealerProfiles[g.id];
+ const sk=groupSkill(g),ult=ultimateFor(g),cc=controlProfiles[g.id],d=dealerProfiles[g.id],sp=supportProfile(g);
  const role=({치명타:'치명타형',속사:'속사형',저격:'저격형',광역:'광역 딜러',지원:'지원형',감속:'제어형'})[g.role]||g.role;
  const times=previewNumber(sk.every)+'회 공격마다';
  let skillType='',skillText='';
@@ -13,7 +13,7 @@ function groupPreviewData(g){
  case 'critical':skillType='치명타 강화';skillText='공격 피해 ×'+previewNumber(sk.power)+' · 치명타 연출';break;
  case 'pierce':skillType='집중 공격';skillText='공격 피해 ×'+previewNumber(sk.power);break;
  case 'tempo':skillType=d?.steady?'속사 강화':'연속 공격';skillText='공격 피해 ×'+previewNumber(sk.power)+(d?.steady?'':' · 다음 공격 대기시간 65% 감소');break;
- case 'cheer':skillType='지원';skillText='주변 아군의 다음 공격 대기시간 0.18초 감소';break;
+ case 'cheer':skillType='지원';skillText='범위 '+sp.skillRadius+' 내 아군 공격 대기시간 '+sp.cheer+'초 감소'+(sp.charge?' · 다른 그룹 궁극기 '+sp.charge+'초 충전':'')+(sp.skillSlow?' · 적 '+previewCC({slow:sp.skillSlow}):'');break;
  case 'freeze':skillType=cc?.skill?.stun?'광역 스턴':'광역 슬로우';skillText='주변 적 추가 피해 · '+previewCC(cc?.skill||{slow:[.4,3.2]});break;
  case 'blast':skillType=d?.chain?'연쇄 공격':'광역 공격';skillText=d?.chain?'근처 적 최대 5명 추가 타격 · 연쇄마다 피해 감소':'주변 적에게 공격 피해의 '+previewPercent(d?.splash?.[3]??sk.power*.65)+' 추가 피해';break;
  default:skillType='공격';skillText='공격 시 발동';
@@ -25,7 +25,7 @@ function groupPreviewData(g){
  switch(ult.kind){
  case 'boost':ultType='공격력 강화';ultText='해당 그룹 공격력 '+previewPercent(Math.min(.65,ult.power))+' 증가 · '+previewNumber(ult.duration)+'초';break;
  case 'haste':ultType='공격속도 지원';ultText='아군 전체 공격속도 '+previewPercent(Math.min(.65,ult.power))+' 증가 · '+previewNumber(ult.duration)+'초';break;
- case 'freeze':ultType=cc?.ultimate?.stun?'전체 스턴':'전체 슬로우';ultText='모든 적 '+previewCC(cc?.ultimate||{slow:[.4,ult.duration]});break;
+ case 'freeze':ultType=cc?.ultimate?.stun?'전체 스턴':'전체 슬로우';ultText='모든 적 '+previewCC(cc?.ultimate||(sp.ultimateSlow?{slow:sp.ultimateSlow}:{slow:[.4,ult.duration]}));break;
  case 'burn':ultType='전체 지속 피해';ultText='모든 적에게 '+previewNumber(ult.duration)+'초간 총 공격력 ×'+previewNumber(ult.power)+' 피해';break;
  case 'bomb':ultType='전체 공격';ultText='모든 적에게 공격력 ×'+previewNumber(ult.power)+' 피해';break;
  case 'storm':default:ultType='광역 공격';ultText='선두 적 주변에 공격력 ×'+previewNumber(ult.power)+' 피해';break;
@@ -34,7 +34,7 @@ function groupPreviewData(g){
  const traits=[];if(cc)traits.push('일반 공격 '+previewCC({slow:cc.basic})+' · 보스 제어 저항 적용');
  if(d)traits.push(d.desc);
  if(g.role==='치명타'&&!d?.crit)traits.push('기본 치명타 25% · 피해 210%');
- if(g.role==='지원')traits.push('주변 아군의 공격 간격 20% 감소');
+ if(g.role==='지원')traits.push('범위 '+sp.radius+' 내 아군 공격 간격 '+previewPercent(sp.aura)+' 감소 · 가장 강한 오라 적용');
  if(g.role==='저격')traits.push('장갑 적에 유리한 장거리 공격');
  return {role,skill:sk.name,skillType,skillText,times,ultimate:ult.name,ultType,ultText,charge:previewNumber(ult.charge)+'초 충전',trait:traits.join(' / '),art:g.reveal||g.photo||g.logo||''}
 }
