@@ -27,6 +27,7 @@ jobs:
       - name: Android Chromium and iPhone WebKit emulation
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/grd-http.log 2>&1 &
+          node tests/freeze-smoke.mjs
           node tests/audio-smoke.mjs
           node tests/battle-polish.mjs
           node tests/mobile-smoke.mjs

@@ -148,3 +148,6 @@ Fixed the lobby hover preview (separate from the full-screen debut): the image i
 
 ### v0.14.1 — Restore original debut cinematic
 Reverted only the v0.13.9 full-screen debut CSS override at the user's request. The original full-screen composition, title overlay and zoom animation are restored exactly. The v0.14.0 lobby hover preview containment fix remains unchanged. No images, audio, balance or gameplay changes.
+
+### v0.14.2 — Wave and reveal freeze recovery
+Schedule RAF before simulation; isolate HUD, roster, detail, effects, audio and drawing failures, recording bounded diagnostics in runtimeIssues. Wave state is committed before notifications and HUD refresh. Genuine simulation/automation faults pause with an explicit retry control instead of silently freezing. Group reveal arms cleanup before touching DOM, releases only its own pause, and has a deadline watchdog; successful combinations save immediately. Debut art/CSS/audio, combat numbers and economy unchanged. Fault-injection regression covers both reported scenarios; exact original browser exception was not captured.
