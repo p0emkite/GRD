@@ -3,7 +3,7 @@
 const touchDevice=matchMedia('(pointer: coarse)');
 const mobilePortrait=matchMedia('(max-width: 900px) and (orientation: portrait)');
 function mobileLayout(){return touchDevice.matches&&(innerWidth<=1100||innerHeight<=600)}
-function qualityMode(){return prefs.quality&&prefs.quality!=='auto'?prefs.quality:mobileLayout()?'normal':'high'}
+function qualityMode(){return mobileLayout()?'normal':'high'}
 function mobileRenderCap(){return ({low:1,normal:1.75,high:3})[qualityMode()]||1.75}
 let touchMoveId=null,lastMobilePaint=-100,lastMobileHud=-100,mobileAudioWasPlaying=false,mobileRevealWasPlaying=false;
 function isTouchInput(e){return e.pointerType==='touch'||e.pointerType==='pen'}

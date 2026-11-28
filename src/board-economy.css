@@ -17,3 +17,5 @@ header .brand h1.grd-wordmark{font-size:24px;letter-spacing:-.035em;white-space:
 
 /* Recasting, and leave the unit itself available for a drag even with its menu open. */
 #unitWheel .wheel-close{left:auto;top:0;right:0;transform:none}#unitWheel .wheel-close:active:not(:disabled){transform:none}#unitWheel .wheel-recast{background:linear-gradient(145deg,#466792,#252e4f);border-color:#b8d9ff}#unitWheel .wheel-recast small{font-size:9px;white-space:nowrap}.detail-actions .recast-button{color:#c5dcff;border-color:#9cbef17a}
+
+.sell-zone.reroll-zone{top:3%;bottom:auto;background:linear-gradient(155deg,#284c5cde,#1b2d43ef);border-color:#85c5d5;color:#d6f1f6}.sell-zone.reroll-zone b{color:#beeef5}.sell-zone.reroll-zone.drop-active{background:#376f70;border-color:#e0fff0;box-shadow:0 0 18px #7dd4b6;transform:scale(1.04)}.sell-zone.reroll-zone.drop-blocked{border-color:#f49aa6;box-shadow:0 0 12px #bd5267;cursor:not-allowed}

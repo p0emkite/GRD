@@ -6,7 +6,9 @@ const parentPairs=[['snsd','tts'],['twice','misamo']];
 let fullGroups=[],fullPhotos={},launching=false,runConfig={mode:'normal',seed:1,day:'',pool:[]},hiddenGroups=[],setupPicks=new Set(),profileUser=null,profileNickname='',profileBusy=false,sessionProfile=null,saveClock=0,autoClock=0,activeAugment=null,menuPause=false;
 const storeRead=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 const storeWrite=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){console.warn('Storage full',e);return false}};
-let prefs={masterOn:true,bgmOn:true,sfxOn:true,bgm:.35,sfx:.5,reveal:.75,skipSeen:false,bgmURL:'',...storeRead('grd-prefs-v09',{})};
+let prefs={masterOn:true,bgmOn:true,sfxOn:true,bgm:.35,sfx:.5,reveal:.75,...storeRead('grd-prefs-v09',{})};
+// Retire old overrides even when restoring preferences saved by an earlier build.
+for(const key of ['quality','venueSkin','bgmURL','skipSeen'])delete prefs[key];
 const freshProfile=()=>({runs:0,clears:0,xp:0,best:{},collection:{},three:{},hidden:{},recent:[],favorite:'',title:'ROOKIE',skin:'classic',lastResult:null});
 let profile={...freshProfile(),...storeRead('grd-profile-guest-v09',{})};
 const profileKey=()=>profileUser?'grd-profile-'+profileUser.id:'grd-profile-guest-v09';
@@ -78,11 +80,11 @@ async function showScores(){try{const board=($('rankingSeason').value==='1'?'':'
 let bgmPlayer=null,audioContext=null;
 function soundEffect(kind){playGameSFX(kind)}
 function applyAudio(){configureGameAudio()}
-function openSettings(){if(state.paused&&!state.setup)return;menuPause=!state.setup&&!state.done;if(menuPause)state.paused=true;for(const id of ['bgm','sfx'])$('volume-'+id).value=prefs[id];$('bgmURL').value=prefs.bgmURL;for(const k of ['master','bgm','sfx'])$('audio-'+k).checked=prefs[k+'On']!==false;$('skipSeen').checked=prefs.skipSeen;$('quality').value=prefs.quality||'auto';$('venueSkin').value=prefs.venueSkin||'concert';$('settingsDialog').showModal()}
-function saveSettings(){try{prefs.bgmURL=safeAsset($('bgmURL').value,'audio');for(const k of ['master','bgm','sfx'])prefs[k+'On']=$('audio-'+k).checked;for(const id of ['bgm','sfx'])prefs[id]=Number($('volume-'+id).value);prefs.skipSeen=$('skipSeen').checked;prefs.quality=$('quality').value;prefs.venueSkin=$('venueSkin').value;stageBackdrop=null;loadVenueSkin();storeWrite('grd-prefs-v09',prefs);applyAudio();$('settingsDialog').close()}catch(e){$('settingsMessage').textContent=e.message}}
+function openSettings(){if(state.paused&&!state.setup)return;menuPause=!state.setup&&!state.done;if(menuPause)state.paused=true;for(const id of ['bgm','sfx'])$('volume-'+id).value=prefs[id];for(const k of ['master','bgm','sfx'])$('audio-'+k).checked=prefs[k+'On']!==false;$('settingsDialog').showModal()}
+function saveSettings(){try{for(const k of ['master','bgm','sfx'])prefs[k+'On']=$('audio-'+k).checked;for(const id of ['bgm','sfx'])prefs[id]=Number($('volume-'+id).value);storeWrite('grd-prefs-v09',prefs);applyAudio();$('settingsDialog').close()}catch(e){$('settingsMessage').textContent=e.message}}
 function returnToLobbyFromSettings(){$('settingsDialog').close();openNewTour()}
 function closeMenu(){if(menuPause&&state&&!state.setup){state.paused=false;render()}menuPause=false}
-document.addEventListener('pointerdown',()=>{try{audioContext??=new (window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{})}catch{}},{passive:true});
+
 
 
 async function saveNickname(){if(!profileUser||profileBusy)return;profileBusy=true;try{profileNickname=await setGrdNickname($('profileNicknameInput').value);$('accountBtn').textContent=profileNickname;if($('tourSetup').open)renderSetup();renderProfile();$('profileMessage').textContent='닉네임 저장 완료';}catch(e){$('profileMessage').textContent=e.message||'닉네임 저장 실패'}finally{profileBusy=false}}
