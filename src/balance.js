@@ -4,7 +4,7 @@ const skillProfiles={
  davichi:{name:'8282',kind:'tempo',every:5,power:1.45},
  '2ne1':{name:'I AM THE BEST',kind:'blast',every:5,power:1.15,radius:115},
  bp:{name:'DDU-DU DDU-DU',kind:'pierce',every:4,power:2.5},
- ive:{name:'LOVE DIVE',kind:'critical',every:4,power:2.2},
+ ive:{name:'Looks Can Kill',kind:'critical',every:4,power:2.2},
  snsd:{name:'Into the New World',kind:'freeze',every:5,power:1.1,radius:115},
  izone:{name:'La Vie en Rose',kind:'blast',every:4,power:1.4,radius:145},
  twice:{name:'CHEER UP',kind:'cheer',every:5,power:1.25},

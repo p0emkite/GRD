@@ -43,6 +43,8 @@ async function loadCatalog(){
  try{const res=await fetch('catalog.json',{cache:'no-store'});if(res.ok)return {data:normalizeCatalog(await res.json()),source:'published'}}catch(e){console.warn('Published catalog unavailable',e)}
  return {data:normalizeCatalog(defaultCatalog()),source:'default'};
 }
+function rosterKey(s){return String(s||'').toLowerCase().replace(/[^a-z0-9가-힣]/g,'')}
+function releaseCatalog(raw){const base=normalizeCatalog(raw),old=base.groups,find=g=>old.find(v=>v.id===g.id)||old.find(v=>rosterKey(v.name)===rosterKey(g.name));const next=releaseRoster.map(g=>{const prev=find(g);if(g.id==='ive'&&prev)return {...prev,id:'ive'};const assets=prev?Object.fromEntries(['photo','logo','reveal','audio'].map(k=>[k,prev[k]])):{};return {...g,...assets}});const ids=new Set(next.map(g=>g.id)),rules={hidden:(base.rules?.hidden||[]).filter(r=>ids.has(r.a)&&ids.has(r.b)),synergies:(base.rules?.synergies||[]).filter(r=>ids.has(r.a)&&ids.has(r.b))};return normalizeCatalog({groups:next,memberPhotos:base.memberPhotos,metadataOptions:base.metadataOptions,rules})}
 let activeCatalog=defaultCatalog();
-async function initGameCatalog(){const loaded=await loadCatalog();activeCatalog=loaded.data;groups.splice(0,groups.length,...activeCatalog.groups);members.splice(0,members.length,...new Set(groups.flatMap(g=>g.members)));return loaded}
+async function initGameCatalog(){const loaded=await loadCatalog();activeCatalog=releaseCatalog(loaded.data);groups.splice(0,groups.length,...activeCatalog.groups);members.splice(0,members.length,...new Set(groups.flatMap(g=>g.members)));return loaded}
 function portraitURL(u){return u.type==='group'?(groups.find(g=>g.id===u.gid)?.photo||groups.find(g=>g.id===u.gid)?.logo||''):(activeCatalog.memberPhotos[u.name]||'')}
