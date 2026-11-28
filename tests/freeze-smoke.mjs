@@ -22,5 +22,19 @@ try{
  await page.evaluate(()=>{state.revealed.delete('fromis9');const el=$('groupCinematic'),img=el.querySelector('img');img.remove();try{showGroupReveal(groups.find(g=>g.id==='fromis9'))}finally{el.querySelector('.cinematic-art').prepend(img)}});
  assert.equal(await page.evaluate(()=>state.paused),false);
  assert.ok(await page.evaluate(()=>runtimeIssues.some(x=>x.phase==='group reveal')));
- console.log('Wave transitions at 1/2/3x and fromis_9 reveal fault recovery passed');
+ // One-shot engine failure must recover silently, then repeated errors must expose the manual button.
+ await page.evaluate(()=>{resetRuntimeRecovery();state.nextIn=30;window.realTickForRecovery=tick;let once=true;tick=function(dt){if(once){once=false;throw Error('transient engine test')}return window.realTickForRecovery(dt)}});
+ await page.waitForFunction(()=>runtimeRecovery?.attempts===1&&!runtimeFault&&!state.paused&&state.nextIn<29.9);
+ assert.equal(await page.locator('#runtimeRetry').isVisible(),false);
+ assert.ok(!(await page.locator('#liveTicker').textContent()).includes('자동 복구 실패'));
+ await page.evaluate(()=>{resetRuntimeRecovery();tick=function(){throw Error('persistent engine test')}});
+ await page.waitForFunction(()=>runtimeFault&&!runtimeFault.automatic&&state.paused&&runtimeRecovery?.attempts===2);
+ assert.equal(await page.locator('#runtimeRetry').isVisible(),true);
+ await page.evaluate(()=>{tick=window.realTickForRecovery});
+ await page.locator('#runtimeRetry').click();
+ await page.waitForFunction(()=>!runtimeFault&&!state.paused);
+ assert.equal(await page.locator('#runtimeRetry').isVisible(),false);
+ await page.evaluate(()=>advanceRuntimeRecovery(5));
+ assert.equal(await page.evaluate(()=>runtimeRecovery===null),true);
+ console.log('Wave transitions, reveal recovery, silent retry and manual fallback passed');
 }finally{await browser.close()}

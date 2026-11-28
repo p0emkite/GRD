@@ -1,13 +1,37 @@
 let state,selected=null,uid=0,last=0,effects=[],drag=null,choiceName=null;const $=id=>document.getElementById(id);const pick=a=>a[Math.floor(runRandom()*a.length)];const fmt=n=>n.toLocaleString('ko-KR');const groupOf=u=>groupAny(u.gid);const nameOf=u=>u.type==='member'?u.name:groupOf(u).name;const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Presentation faults must never terminate simulation or interrupt committed actions.
 const runtimeIssues=[],runtimeIssueTimes=new Map();
-let runtimeFault=null;
+let runtimeFault=null,runtimeRecovery=null;
+const runtimeAutoRetryLimit=2,runtimeHealthySeconds=5;
 function recordRuntimeIssue(phase,error){const message=String(error?.message||error),key=phase+':'+message,now=Date.now();if(now-(runtimeIssueTimes.get(key)||0)<5000)return;runtimeIssueTimes.set(key,now);if(runtimeIssueTimes.size>100)runtimeIssueTimes.delete(runtimeIssueTimes.keys().next().value);runtimeIssues.push({phase,message,stack:String(error?.stack||''),wave:state?.wave,at:now});if(runtimeIssues.length>30)runtimeIssues.shift();console.error('[GRD '+phase+']',error)}
 function safeUI(phase,fn){try{return fn()}catch(e){recordRuntimeIssue(phase,e);return undefined}}
-function handleRuntimeFault(phase,error){recordRuntimeIssue(phase,error);runtimeFault={run:state,phase};state.paused=true;safeUI('runtime notice',()=>{const b=$('runtimeRetry');b.hidden=false;b.title=phase+' · '+String(error?.message||error);$('liveTicker').textContent='전투 처리 오류 · 재개 버튼으로 다시 시도할 수 있습니다.';hud()})}
-function retryRuntime(){if(!runtimeFault||runtimeFault.run!==state)return;runtimeFault=null;state.paused=false;$('runtimeRetry').hidden=true;last=0;render()}
+// Automatic retry resumes the current run, never replays the previous action.
+// An actual pause (debut, settings, augment, etc.) belongs to that UI, not recovery.
+function runtimePauseBlocked(){return !!(state.setup||state.done||revealOwnsPause||document.querySelector('dialog[open]'))}
+function resetRuntimeRecovery(){runtimeFault=null;runtimeRecovery=null;safeUI('reset recovery',()=>{$('runtimeRetry').hidden=true})}
+function handleRuntimeFault(phase,error){
+ recordRuntimeIssue(phase,error);
+ if(state.setup||state.done)return;
+ if(state.paused&&runtimePauseBlocked())return;
+ if(!runtimeRecovery||runtimeRecovery.run!==state)runtimeRecovery={run:state,attempts:0,healthy:0};
+ runtimeRecovery.healthy=0;
+ const automatic=runtimeRecovery.attempts<runtimeAutoRetryLimit;
+ runtimeFault={run:state,phase,automatic};state.paused=true;
+ if(automatic)return; // keep the UI silent unless the automatic retry budget is exhausted
+ safeUI('runtime notice',()=>{const b=$('runtimeRetry');b.hidden=false;b.title=phase+' · '+String(error?.message||error);$('liveTicker').textContent='자동 복구 실패 · 전투 재개 버튼을 눌러 주세요.';hud()});
+}
+function resumeRuntime(automatic){
+ if(!runtimeFault||runtimeFault.run!==state||runtimeFault.automatic!==automatic||runtimePauseBlocked())return false;
+ if(automatic)runtimeRecovery.attempts++;
+ runtimeFault=null;state.paused=false;last=0;
+ safeUI('resume recovery',()=>{$('runtimeRetry').hidden=true;if(!automatic)render()});
+ return true;
+}
+function retryRuntime(){return resumeRuntime(false)}
+function retryRuntimeAutomatically(){if(runtimeFault?.automatic)return resumeRuntime(true);return false}
+function advanceRuntimeRecovery(dt){if(!runtimeRecovery||runtimeRecovery.run!==state||runtimeFault||state.paused||state.setup||state.done)return;runtimeRecovery.healthy+=dt;if(runtimeRecovery.healthy>=runtimeHealthySeconds)runtimeRecovery=null}
 function log(msg,cls=''){state.logs.unshift({msg,cls});state.logs=state.logs.slice(0,70);safeUI('ticker',renderLiveTicker);safeUI('battle log',()=>{$('log').innerHTML=state.logs.map(l=>`<div class="${l.cls}">${esc(l.msg)}</div>`).join('')});}
-function restart(){runtimeFault=null;safeUI('reset recovery',()=>{$('runtimeRetry').hidden=true});resetRoster();closeBattleDrawer();hideUnitMenu();hideUnitHover();document.documentElement.classList.remove('tour-victory');if(state)stopReveal();clearDrag();bannerSerial++;state={gold:1600,dia:3,stageLevel:1,training:0,mode:runConfig.mode,day:runConfig.day,rng:runConfig.seed,elapsed:0,perks:Object.create(null),augmentQueue:[],discoveries:Object.create(null),autoCast:false,autoCastKind:'normal',autoUltimate:false,autoCombine:false,autoCombineMode:'off',autoDeployMode:'off',protectFocus:true,customCombine:[],inherited:{},centerId:'',guideDismissed:false,autoEvolve:false,autoLock:false,batchCombine:false,recorded:false,setup:false,focusId:'',combo:0,comboTime:0,wave:0,kills:0,units:[],enemies:[],active:false,paused:false,speed:1,spawn:0,spawned:0,total:0,timer:0,done:false,logs:[],killCredit:0,nextIn:10,batches:[],cleared:0,revealed:new Set(),groupProgress:Object.create(null)};uid=0;selected=null;touchMoveId=null;effects=[];clearSkillFX();drag=null;saveClock=0;autoClock=0;autoCastClock=0;activeAugment=null;closeChoice();$('castGroup').value=state.focusId;$('battleEvent').classList.remove('show');$('notices').replaceChildren();$('end').hidden=true;log('공연 준비 완료','good');render();}
+function restart(){resetRuntimeRecovery();resetRoster();closeBattleDrawer();hideUnitMenu();hideUnitHover();document.documentElement.classList.remove('tour-victory');if(state)stopReveal();clearDrag();bannerSerial++;state={gold:1600,dia:3,stageLevel:1,training:0,mode:runConfig.mode,day:runConfig.day,rng:runConfig.seed,elapsed:0,perks:Object.create(null),augmentQueue:[],discoveries:Object.create(null),autoCast:false,autoCastKind:'normal',autoUltimate:false,autoCombine:false,autoCombineMode:'off',autoDeployMode:'off',protectFocus:true,customCombine:[],inherited:{},centerId:'',guideDismissed:false,autoEvolve:false,autoLock:false,batchCombine:false,recorded:false,setup:false,focusId:'',combo:0,comboTime:0,wave:0,kills:0,units:[],enemies:[],active:false,paused:false,speed:1,spawn:0,spawned:0,total:0,timer:0,done:false,logs:[],killCredit:0,nextIn:10,batches:[],cleared:0,revealed:new Set(),groupProgress:Object.create(null)};uid=0;selected=null;touchMoveId=null;effects=[];clearSkillFX();drag=null;saveClock=0;autoClock=0;autoCastClock=0;activeAugment=null;closeChoice();$('castGroup').value=state.focusId;$('battleEvent').classList.remove('show');$('notices').replaceChildren();$('end').hidden=true;log('공연 준비 완료','good');render();}
 function makeUnit(type,val,credit=0,tier=1){return {id:++uid,type,name:type==='member'?val:'',gid:type==='group'?val:'',level:tier,invested:0,credit,mythic:false,mastery:0,slot:-1,cd:0,attacks:0,damageDone:0,locked:type==='group'&&tier===3&&!!state.autoLock}}
 function addUnit(type,val,slotHint=-1,credit=0,tier=1){if(!canRecruit())return null;const u=makeUnit(type,val,credit,tier);const occupied=new Set(state.units.map(x=>x.slot));if(deployedCount()<capacity()){if(isSlotOpen(slotHint)&&!occupied.has(slotHint))u.slot=slotHint;else u.slot=bestFreeSlot();}if(u.slot<0)return null;state.units.push(u);if(type==='group'){progressFor(val).credit+=credit;markCollection(u)}u.credit=0;selected=u.id;return u;}
 function toast(title,sub,cls=''){safeUI('toast',()=>{const el=document.createElement('div');el.className='toast '+cls;el.innerHTML=`<span class="mark">${cls==='bad'?'×':cls==='rare'?'★':'✦'}</span><div><small>${esc(sub)}</small><strong>${esc(title)}</strong></div>`;$('notices').prepend(el);while($('notices').children.length>1)$('notices').lastChild.remove();setTimeout(()=>el.remove(),2600);});}
@@ -86,10 +110,14 @@ function frame(t){
  requestAnimationFrame(frame); // schedule first: even an unexpected callback failure cannot break the RAF chain.
  const dt=last?Math.min(.1,Math.max(0,(t-last)/1000)):0;last=t;if(document.hidden)return;
  safeUI('reveal watchdog',checkRevealDeadline);
- if(runtimeFault&&runtimeFault.run!==state){runtimeFault=null;safeUI('reset recovery',()=>{$('runtimeRetry').hidden=true})}
- if(!state.paused){try{const steps=Math.max(1,Math.ceil(dt/.05)),step=dt/steps;for(let j=0;j<steps&&!state.paused&&!state.done;j++)for(let i=0;i<(state.wave===0?1:state.speed)&&!state.paused&&!state.done;i++)tick(step)}catch(e){handleRuntimeFault('simulation',e)}
+ if((runtimeFault&&runtimeFault.run!==state)||(runtimeRecovery&&runtimeRecovery.run!==state))resetRuntimeRecovery();
+ // Retry on the very next visible frame, without a popup, ticker, or player interaction.
+ if(retryRuntimeAutomatically())return;
+ let cleanFrame=false;
+ if(!state.paused&&!runtimeFault){try{const steps=Math.max(1,Math.ceil(dt/.05)),step=dt/steps;for(let j=0;j<steps&&!state.paused&&!state.done;j++)for(let i=0;i<(state.wave===0?1:state.speed)&&!state.paused&&!state.done;i++)tick(step);cleanFrame=true}catch(e){handleRuntimeFault('simulation',e)}
  safeUI('effects',()=>{effects.forEach(e=>e.t-=dt*state.speed);effects=effects.filter(e=>e.t>0);advanceSkillFX(dt)})}
- if(!runtimeFault){try{autoTour(dt*state.speed);autoCastTick(dt);autoUltimateTick()}catch(e){handleRuntimeFault('automation',e)}}
+ if(!runtimeFault){try{autoTour(dt*state.speed);autoCastTick(dt);autoUltimateTick()}catch(e){cleanFrame=false;handleRuntimeFault('automation',e)}}
+ if(cleanFrame)advanceRuntimeRecovery(dt);
  if(mobileHud(t)){safeUI('HUD',hud);safeUI('mobile HUD',renderMobileBar);safeUI('ultimate HUD',renderUltimates);safeUI('unit menu',refreshUnitMenu)}
  if(mobileFrame(t))safeUI('draw',draw);
 }
