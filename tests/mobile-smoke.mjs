@@ -23,20 +23,20 @@ for(const [name,engine,config] of cases){
  await page.waitForFunction(()=>document.documentElement.classList.contains('touch-portrait')&&!state.setup);await page.evaluate(()=>{state.nextIn=60;dismissGuide();render()});
  const check=async (v,msg)=>assert.ok(await v,msg);
  const visible=async id=>page.locator('#'+id).evaluate(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1});
- for(const id of ['mobile-normal','mobile-gamble','mobile-choose','mobile-auto'])await check(visible(id),name+' quick button '+id);
+ for(const id of ['normal','normal5','gamble','choose']){await page.locator('#'+id).scrollIntoViewIfNeeded();await check(visible(id),name+' casting button '+id)}
  await check(page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');
  await check(page.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return r('.battle-top').bottom<=r('#board').top&&r('.battle-toolbar').top>=r('#board').bottom&&!document.querySelector('header #gold')}),'battle wallet and controls order');
  const before=await page.evaluate(()=>state.gold);
- await page.locator('#mobile-normal').tap();
+ await page.locator('#normal').tap();
  assert.equal(await page.evaluate(()=>state.gold),before-100);
- await page.locator('#mobile-normal').tap();
+ await page.locator('#normal').tap();
  const after=await page.evaluate(()=>state.units.length);assert.equal(after,2);
- await page.locator('#mobile-auto').tap();await check(page.evaluate(()=>state.autoCast),'auto on');
- await page.locator('#mobile-auto').tap();await check(page.evaluate(()=>!state.autoCast),'auto off');
+ await page.locator('.battle-menu [data-tab="ops"]').tap();await page.locator('#autoCastToggle').tap();await check(page.evaluate(()=>state.autoCast),'auto on');
+ await page.locator('#autoCastToggle').tap();await check(page.evaluate(()=>!state.autoCast),'auto off');await page.locator('#battleDrawer [aria-label="닫기"]').tap();
  // Fill the board, prove blocked draws do not spend gold, then sell via the radial menu.
  await page.evaluate(()=>{while(canRecruit())addUnit('member',members[state.units.length%members.length]);render()});
  await check(page.evaluate(()=>state.units.length===capacity()&&state.units.every(u=>isSlotOpen(u.slot))),'board cap');
- await check(page.locator('#mobile-normal').isDisabled(),'full board disables cast');
+ await check(page.locator('#normal').isDisabled(),'full board disables cast');
  const id=await page.evaluate(()=>state.units[0].id),slot=await page.evaluate(()=>state.units[0].slot),pos=await page.evaluate(i=>slots[i],slot);
  await page.locator('#board').evaluate(e=>e.scrollIntoView({block:'center'}));
  const b=await page.locator('#board').boundingBox();
@@ -57,7 +57,7 @@ for(const [name,engine,config] of cases){
  const portrait=page.viewportSize();await page.setViewportSize({width:portrait.height,height:portrait.width});
  await page.waitForFunction(()=>document.documentElement.classList.contains('touch-landscape'));
  await check(page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'landscape overflow');
- await check(page.evaluate(()=>getComputedStyle(document.querySelector('main')).display==='grid'),'landscape split view');
+ await check(page.evaluate(()=>getComputedStyle(document.querySelector('main')).display==='block'),'landscape integrated view');
  await page.locator('#normal').scrollIntoViewIfNeeded();await check(visible('normal'),'landscape cast visible');
  const tickets=await page.evaluate(()=>state.gold);await page.locator('#normal').tap();assert.equal(await page.evaluate(()=>state.gold),tickets-100);
  await page.screenshot({path:'mobile-qa/'+name+'-landscape.png'});
