@@ -31,8 +31,8 @@ for(const [name,engine,config] of cases){
  assert.equal(await page.evaluate(()=>state.gold),before-100);
  await page.locator('#normal').tap();
  const after=await page.evaluate(()=>state.units.length);assert.equal(after,2);
- await page.locator('.battle-menu [data-tab="ops"]').tap();await page.locator('#autoCastToggle').tap();await check(page.evaluate(()=>state.autoCast),'auto on');
- await page.locator('#autoCastToggle').tap();await check(page.evaluate(()=>!state.autoCast),'auto off');await page.locator('#battleDrawer [aria-label="닫기"]').tap();
+ await page.locator('#autoCastToggle').tap();await check(page.evaluate(()=>state.autoCast),'auto on');
+ await page.locator('#autoCastToggle').tap();await check(page.evaluate(()=>!state.autoCast),'auto off');
  // Fill the board, prove blocked draws do not spend gold, then sell via the radial menu.
  await page.evaluate(()=>{while(canRecruit())addUnit('member',members[state.units.length%members.length]);render()});
  await check(page.evaluate(()=>state.units.length===capacity()&&state.units.every(u=>isSlotOpen(u.slot))),'board cap');

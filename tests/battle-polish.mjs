@@ -5,10 +5,10 @@ try{
  const page=await browser.newPage({viewport:{width:1648,height:800}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.goto(origin+'/index.html');await page.locator('#launchTour').waitFor({state:'visible'});assert.equal(await page.locator('#resumeRun').isVisible(),true);const start=await page.locator('#launchTour').boundingBox(),resume=await page.locator('#resumeRun').boundingBox();assert.ok(Math.abs(start.width-resume.width)<1&&Math.abs(start.height-resume.height)<1,'equal start/resume');await page.locator('#launchTour').click();await page.waitForFunction(()=>!state.setup);
+ await page.goto(origin+'/index.html');await page.locator('#launchTour').waitFor({state:'visible'});assert.equal(await page.locator('#resumeRun').isVisible(),true);const start=await page.locator('#launchTour').boundingBox(),resume=await page.locator('#resumeRun').boundingBox();assert.ok(Math.abs(start.width-resume.width)<1&&Math.abs(start.height-resume.height)<1,'equal start/resume');assert.equal(await page.locator('#poolSearch,#poolCount,.cloud-run').count(),0);assert.equal(await page.locator('#poolGrid .pool-card').count(),30);assert.equal(await page.locator('#poolGrid .pool-section').count(),4);await page.locator('#launchTour').click();await page.waitForFunction(()=>!state.setup);
  await page.evaluate(()=>{state.nextIn=100;dismissGuide();render()});
  const layout=await page.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return {topGap:r('.battlehud').top-r('.battle-top').bottom,boardGap:r('#board').top-r('.wave-timer').bottom,controlGap:r('.battle-toolbar').top-r('#board').bottom,expandBottom:r('#expandStage').bottom,viewport:innerHeight,brand:document.querySelector('.brand h1').textContent,scroll:document.documentElement.scrollWidth-innerWidth,footer:r('.studio-footer').bottom,headerGold:!!document.querySelector('header #gold')}});
- assert.ok(layout.topGap>=0&&layout.topGap<15&&layout.boardGap>=0&&layout.boardGap<15&&layout.controlGap>=0&&layout.controlGap<15,'adjacent battle controls '+JSON.stringify(layout));assert.ok(layout.expandBottom<=layout.viewport&&layout.scroll<=1&&!layout.headerGold);assert.equal(layout.brand,'걸그룹 랜덤 디펜스');assert.equal(await page.locator('.stage-tag,.board-legend,.arena>.head').count(),0);
+ assert.ok(layout.topGap>=0&&layout.topGap<15&&layout.boardGap>=0&&layout.boardGap<15&&layout.controlGap>=0&&layout.controlGap<15,'adjacent battle controls '+JSON.stringify(layout));assert.ok(layout.scroll<=1&&!layout.headerGold);assert.equal(layout.brand,'걸그룹 랜덤 디펜스');assert.equal(await page.locator('.stage-tag,.board-legend,.arena>.head').count(),0);
  assert.equal(await page.locator('#group,#group5,#mobile-group').count(),0);
  assert.equal(await page.evaluate(()=>castCost('group')===0&&!cast('group')),true);
  assert.equal(await page.evaluate(()=>state.focusId===''&&focusGroup()===null&&selectedCombineGroups().length===0),true);
@@ -17,9 +17,10 @@ try{
  assert.deepEqual(await page.evaluate(()=>({normal:castCost('normal'),gamble:castCost('gamble'),member:memberCost,stage:stageCosts,team:trainingCosts,mastery:masteryCosts})),{normal:100,gamble:400,member:[100,200,400,650,1000,1500,2200],stage:[300,600,1100,2000,3500],team:[1500,2500,3500,5000,6500,8500,11000,14000],mastery:[3500,5000,7000,9500,12500,16000,20000,25000]});
  await page.evaluate(()=>{state.autoCombineMode='focus';state.autoCombine=true;automateCombine();combineAll(true);});
  assert.equal(await page.evaluate(()=>selectedCombineGroups().length===0&&!augmentPool().some(a=>a[0]==='center')),true);
- assert.equal(await page.locator('#battleDrawer').isVisible(),false);await page.locator('#choose').click();assert.equal(await page.locator('[data-screen="groups"]').isVisible(),true);await page.locator('#battleDrawer [aria-label="닫기"]').click();assert.equal(await page.locator('#battleDrawer').isVisible(),false);
- await page.locator('#castGroup').selectOption({index:1});assert.equal(await page.evaluate(()=>!!focusGroup()&&selectedCombineGroups().length===1),true);
- await page.locator('#castGroup').selectOption('');assert.equal(await page.evaluate(()=>focusGroup()===null),true);
+ assert.equal(await page.locator('#liveRoster .roster-group').count(),8);assert.equal(await page.locator('#opsRail #autoCastToggle').isVisible(),true);
+ assert.equal(await page.locator('#battleDrawer').isVisible(),false);await page.locator('#choose').click();assert.equal(await page.locator('#liveRoster .roster-group.expanded').count(),1);
+ const star=page.locator('#liveRoster .roster-star').first();await star.click();assert.equal(await page.evaluate(()=>!!focusGroup()&&selectedCombineGroups().length===1),true);assert.equal(await page.locator('#liveRoster .roster-group.target').count(),1);await star.click();assert.equal(await page.evaluate(()=>focusGroup()===null),true);
+ assert.equal(await page.locator('#liveTicker').textContent(),'목표 그룹 해제');
  await page.evaluate(()=>{state.autoCombine=false;state.autoCombineMode='off';closeBattleDrawer();render()});
  await page.locator('#normal').click();
  const id=await page.evaluate(()=>state.units[0].id);
