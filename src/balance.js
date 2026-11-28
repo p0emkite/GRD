@@ -25,6 +25,19 @@ function recommendedGroupCombat(g){if(!g.members?.length)throw Error('멤버 이
 const trainingCosts=[1500,2500,3500,5000,6500,8500,11000,14000];
 function trainTeam(){if(!state||state.done||state.paused)return false;const cost=trainingCost();if(!cost||state.gold<cost)return false;state.gold-=cost;state.training++;soundEffect('upgrade');log('TEAM TRAINING +'+state.training,'good');render();return true}
 function teamBoost(){return 1+.12*(state.training||0)}
+// Control is independent of damage. Overlapping slows use the strongest live effect, not addition.
+const controlProfiles={
+ billlie:{basic:[.25,1.1],skill:{stun:.7},ultimate:{stun:1.6}},
+ illit:{basic:[.30,1.4],skill:{slow:[.65,2.4]},ultimate:{slow:[.70,4]}},
+ kiiikiii:{basic:[.20,1],skill:{stun:1},ultimate:{slow:[.45,5]}},
+ redvelvet:{basic:[.35,1.5],skill:{slow:[.55,2.8]},ultimate:{slow:[.55,6]}},
+ twice:{basic:[.25,1.6],skill:{slow:[.45,3.2]},ultimate:{slow:[.50,3.5],local:true}}
+};
+function applySlow(e,strength,duration){if(e.hp<=0)return;strength=Math.min(.8,Math.max(0,strength))*(e.boss?.5:1);duration*=e.boss?.6:1;if(!strength||!duration)return;const key=String(strength),effects=e.slowEffects||(e.slowEffects={});effects[key]=Math.max(effects[key]||0,duration);e.slow=Math.max(e.slow||0,duration)}
+function applyStun(e,duration){if(e.hp<=0||(e.stunGuard||0)>0)return false;duration=Math.min(2,duration)*(e.boss?.35:1);e.stun=duration;e.stunGuard=duration+(e.boss?7:2.5);return true}
+function applyControl(e,control){if(!control)return;if(control.slow)applySlow(e,control.slow[0],control.slow[1]*(1+.25*perk('chill')));if(control.stun)applyStun(e,control.stun)}
+function controlledMovement(e,dt){if(!e.slowEffects&&e.slow>0)e.slowEffects={[String(e.boss?.2:.4)]:e.slow};const live=Object.entries(e.slowEffects||{}),strength=Math.max(0,...live.filter(([,t])=>t>0).map(([s])=>Number(s)));const stopped=Math.min(dt,Math.max(0,e.stun||0));e.stun=Math.max(0,(e.stun||0)-dt);e.stunGuard=Math.max(0,(e.stunGuard||0)-dt);for(const [s,t] of live){if(t<=dt)delete e.slowEffects[s];else e.slowEffects[s]=t-dt}e.slow=Math.max(0,...Object.values(e.slowEffects||{}));return (dt-stopped)*(1-strength)}
+function controlDescription(g){const p=controlProfiles[g.id];if(!p)return '';const label=c=>c.stun?'기절 '+c.stun+'초':'감속 '+Math.round(c.slow[0]*100)+'% · '+c.slow[1]+'초';return '스킬 '+label(p.skill)+' / 궁극기 '+label(p.ultimate)+' (보스 저항 적용)'}
 function combatHit(u,e,st,source,deployed){let damage=st.damage,crit=st.role==='치명타'&&runRandom()<.25+.12*perk('critical');if(crit)damage*=2.1;
  const p=point(e.d),g=u.type==='group'?groupOf(u):null,skill=g?groupSkill(g):null;u.attacks=(u.attacks||0)+1;const proc=skill&&u.attacks%Math.max(2,skill.every-perk('encore')-perk('rehearsal')-synergyBoost(u).skill)===0;
  if(proc)playCombatSFX('skill',resolveSkillFX(g,skill).id,g.id);else playCombatSFX('attack',st.role,u.type==='group'?u.gid:u.name);
@@ -33,8 +46,8 @@ function combatHit(u,e,st,source,deployed){let damage=st.damage,crit=st.role==='
  if(proc&&skill.kind==='cheer')for(const v of deployed)if(v!==u&&Math.hypot(slots[v.slot].x-source.x,slots[v.slot].y-source.y)<220)v.cd=Math.max(0,v.cd-.18);
  const rawDamage=damage;damage=damageEnemy(u,e,damage);const color=g?g.color:unitHue(u);if(!proc)effects.push({kind:'hit',x:source.x,y:source.y,tx:p.x,ty:p.y,t:.15,color,style:st.role});
  effects.push({kind:'number',x:p.x,y:p.y,t:.55,color:crit?'#ffe18c':'#fff1ff',text:(crit?'CRIT ':'')+Math.round(damage),crit});
- if(st.role==='감속')e.slow=1.6*(1+.25*perk('chill'));
- if(st.role==='광역'||proc&&['blast','freeze'].includes(skill.kind)){const radius=proc&&skill.radius?skill.radius:65,ratio=proc&&skill.kind==='blast'?skill.power*.65:.45;effects.push({kind:'area',x:p.x,y:p.y,t:.35,color,radius});for(const other of state.enemies){if(other===e||other.hp<=0)continue;const q=point(other.d);if(Math.hypot(q.x-p.x,q.y-p.y)<radius){damageEnemy(u,other,rawDamage*ratio*(1+.15*perk('splash')));if(proc&&skill.kind==='freeze')other.slow=3.2*(1+.25*perk('chill'))}}if(proc&&skill.kind==='freeze')e.slow=3.2*(1+.25*perk('chill'))}
+ const control=g?controlProfiles[g.id]:null;if(st.role==='감속'){const b=control?.basic||[.4,1.6];applyControl(e,{slow:b})}
+ if(st.role==='광역'||proc&&['blast','freeze'].includes(skill.kind)){const radius=proc&&skill.radius?skill.radius:65,ratio=proc&&skill.kind==='blast'?skill.power*.65:.45;effects.push({kind:'area',x:p.x,y:p.y,t:.35,color,radius});for(const other of state.enemies){if(other===e||other.hp<=0)continue;const q=point(other.d);if(Math.hypot(q.x-p.x,q.y-p.y)<radius){damageEnemy(u,other,rawDamage*ratio*(1+.15*perk('splash')));if(proc&&skill.kind==='freeze')applyControl(other,control?.skill||{slow:[.4,3.2]})}}if(proc&&skill.kind==='freeze')applyControl(e,control?.skill||{slow:[.4,3.2]})}
  if(proc)emitSkillFX(g,skill,source,p,skill.kind==='cheer'?deployed.filter(v=>v!==u&&Math.hypot(slots[v.slot].x-source.x,slots[v.slot].y-source.y)<220).map(v=>slots[v.slot]):[]);
  if(effects.length>180)effects.splice(0,effects.length-180);
 }
