@@ -1,4 +1,6 @@
 'use strict';
+// Initialize shared audio handles before any tour setup can fail.
+var bgmPlayer=null,audioContext=null;
 const tourModes={easy:{label:'EASY',limit:20,hp:.72},normal:{label:'NORMAL',limit:30,hp:1},hard:{label:'HARD',limit:40,hp:1.15},hell:{label:'HELL',limit:50,hp:1.35},endless:{label:'ENDLESS',limit:99999,hp:1.12},daily:{label:'DAILY',limit:30,hp:1}};
 const baseMeta={davichi:['2세대',''], '2ne1':['2세대','YG'],bp:['3세대','YG'],ive:['4세대','스타쉽'],snsd:['2세대','SM'],izone:['3.5세대','오프더레코드'],twice:['3세대','JYP'],tts:['2세대','SM'],misamo:['3세대','JYP']};
 const hiddenSpecs=[['snsd','tts','gg-legacy',"GIRLS’ GENERATION LEGACY"],['twice','misamo','twice-world','TWICE WORLD TOUR'],['ioi','izone','produce-legend','PRODUCE LEGENDS'],['2ne1','bp','yg-queens','YG QUEENS'],['ses','finkl','first-legends','FIRST GENERATION LEGENDS'],['ive','lesserafim','iz-legacy','IZ*ONE LEGACY']];
@@ -83,7 +85,7 @@ async function accountAction(register){if(profileBusy)return;if(state&&!state.se
 async function accountLogout(){if(profileBusy)return;if(state&&!state.setup&&!state.done){$('profileMessage').textContent='계정 변경은 공연 준비 또는 종료 화면에서 가능합니다.';return;}saveRun(false);await cloudLogout();profileUser=null;profileNickname='';profile={...freshProfile(),...storeRead(profileKey(),{})};await refreshIdentity();applyCosmetic()}
 async function scoreSubmit(){try{if(!profile.lastResult)return;if(profile.lastResult.rankable===false)throw Error('이전 규칙에서 이어온 게임은 신규 시즌 랭킹에 등록할 수 없습니다.');if(!confirm('닉네임과 최근 게임 기록을 공개 랭킹에 등록할까요?'))return;await publishGrdScore(profile.lastResult);$('profileMessage').textContent='기록 등록 완료';await showScores()}catch(e){$('profileMessage').textContent=e.message}}
 async function showScores(){try{const board=($('rankingSeason').value==='1'?'':'s'+$('rankingSeason').value+'-')+($('rankingMode').value==='daily'?'daily-'+dayKST():$('rankingMode').value);const rows=await getGrdScores(board);$('rankingList').innerHTML=rows.map((r,i)=>'<div>'+ (i+1)+'. '+esc(r.nickname)+' · R'+r.round+' · '+r.kills+(r.clear?' CLEAR':'')+'</div>').join('')||'기록 없음'}catch(e){$('rankingList').textContent='랭킹 연결 실패'}}
-let bgmPlayer=null,audioContext=null;
+
 function soundEffect(kind){playGameSFX(kind)}
 function applyAudio(){void configureGameAudio();if(audioActivated)recoverGameAudio()}
 function openSettings(){$('settingsMessage').textContent='';if(state.paused&&!state.setup)return;menuPause=!state.setup&&!state.done;if(menuPause)state.paused=true;for(const id of ['bgm','sfx'])$('volume-'+id).value=prefs[id];for(const k of ['master','bgm','sfx'])$('audio-'+k).checked=prefs[k+'On']!==false;$('settingsDialog').showModal()}
