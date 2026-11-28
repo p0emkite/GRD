@@ -59,7 +59,8 @@ for(const [name,engine,config] of cases){
  await check(page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'landscape overflow');
  await check(page.evaluate(()=>getComputedStyle(document.querySelector('main')).display==='block'),'landscape integrated view');
  await page.locator('#normal').scrollIntoViewIfNeeded();await check(visible('normal'),'landscape cast visible');
- const tickets=await page.evaluate(()=>state.gold);await page.locator('#normal').tap();assert.equal(await page.evaluate(()=>state.gold),tickets-100);
+ // Isolate the purchase assertion from simultaneous legitimate kill income after rotation.
+ const tickets=await page.evaluate(()=>{state.enemies=[];state.batches=[];state.nextIn=60;render();return state.gold});const countBefore=await page.evaluate(()=>state.units.length);await page.locator('#normal').tap();assert.equal(await page.evaluate(()=>state.gold),tickets-100);assert.equal(await page.evaluate(()=>state.units.length),countBefore+1);
  await page.screenshot({path:'mobile-qa/'+name+'-landscape.png'});
  assert.deepEqual(errors,[],'uncaught browser errors');
  console.log('PASS '+name+' '+JSON.stringify(await page.evaluate(()=>({round:state.wave,units:state.units.length,scale:stageScale,renderer:$('rendererStatus').textContent}))));

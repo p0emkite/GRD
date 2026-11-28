@@ -157,3 +157,6 @@ A simulation or automation error now retries the current run on the next visible
 
 ### v0.14.4 — P0–P2 stability and UX pass
 Retry-safe enemy and round settlement, duplicate modal pause reconciliation, independent casting-state refresh, throttled combat redraw/HUD, squared-distance target scan, explicit studio combat revision (existing unmarked catalog retains patched defaults; subsequent publish opts in; IVE unchanged), saved-run snapshot preservation, enemy/upgrade/ultimate tooltips. Media not fabricated. Browser QA includes reward fault injection and diagnostics. Full-run QA uses six scripted strategies across six modes, independent CI steps, optional GRD_QA_SEEDS, and state invariants; not a guarantee of balance or actual device FPS.
+
+### v0.14.5 — Fix initialization order discovered by browser QA
+The duplicate-dialog listeners were registered in tour.js before game.js defined the DOM helper, aborting top-level initialization and leaving bossNames uninitialized. Registration now occurs in initTour after all scripts load. Boss presentation, combat and ultimate audio/FX are isolated from core simulation. Mobile purchase QA isolates concurrent combat income, retains assertions on both gold and unit count, and full-run QA asserts boot has no uncaught errors.

@@ -82,7 +82,7 @@ function supportInterval(u,deployed){let strongest=0;const s=slots[u.slot];for(c
 function cheerSkill(u,g,e,source,deployed){const p=supportProfile(g),nearby=deployed.filter(v=>v!==u&&Math.hypot(slots[v.slot].x-source.x,slots[v.slot].y-source.y)<p.skillRadius);for(const v of nearby)v.cd=Math.max(0,v.cd-p.cheer);if(p.charge&&state.wave){for(const id of new Set(nearby.filter(v=>v.type==='group'&&v.gid!==g.id).map(v=>v.gid))){const q=ultimateEntry(id),sk=ultimateFor(groupAny(id));q.charge=Math.min(sk.charge,q.charge+p.charge)}}if(p.skillSlow){const target=point(e.d);for(const other of state.enemies){const q=point(other.d);if(other.hp>0&&Math.hypot(q.x-target.x,q.y-target.y)<=p.slowRadius)applyControl(other,{slow:p.skillSlow})}}return nearby}
 function combatHit(u,e,st,source,deployed){const g=u.type==='group'?groupOf(u):null,d=g?dealerProfiles[g.id]:null;const critConfig=d?.crit||[.25,2.1];let damage=st.damage,crit=st.role==='치명타'&&runRandom()<Math.min(1,critConfig[0]+.12*perk('critical'));if(crit)damage*=critConfig[1];
  const p=point(e.d),skill=g?groupSkill(g):null;u.attacks=(u.attacks||0)+1;const proc=skill&&u.attacks%Math.max(2,skill.every-perk('encore')-perk('rehearsal')-synergyBoost(u).skill)===0;
- if(proc)playCombatSFX('skill',resolveSkillFX(g,skill).id,g.id);else playCombatSFX('attack',st.role,u.type==='group'?u.gid:u.name);
+ safeUI('combat sound',()=>{if(proc)playCombatSFX('skill',resolveSkillFX(g,skill).id,g.id);else playCombatSFX('attack',st.role,u.type==='group'?u.gid:u.name)});
  if(proc&&(skill.kind==='pierce'||skill.kind==='critical'||skill.kind==='tempo')){damage*=skill.power;crit=crit||skill.kind==='critical'}
  if(proc&&skill.kind==='tempo'&&!d?.steady)u.cd*=.35;
  if(d?.boss&&e.boss)damage*=d.boss;if(d?.focus)damage*=dealerFocus(u,e);if(d?.ramp)dealerRamp(u);if(d?.growth)damage*=1+.03*Math.min(5,Math.floor(u.attacks/12));if(d?.mix&&!proc&&u.attacks%2===1)damage*=1.35;
@@ -92,6 +92,6 @@ function combatHit(u,e,st,source,deployed){const g=u.type==='group'?groupOf(u):n
  const control=g?controlProfiles[g.id]:null;if(st.role==='감속'){const b=control?.basic||[.4,1.6];applyControl(e,{slow:b})}
  if(d?.chain)dealerChain(u,e,rawDamage,proc,color);
  else if((st.role==='광역'&&(!d?.mix||proc||u.attacks%2===0))||proc&&['blast','freeze'].includes(skill.kind)){const radius=d?.splash?(proc?d.splash[2]:d.splash[0]):proc&&skill.radius?skill.radius:65,ratio=d?.splash?(proc?d.splash[3]:d.splash[1]):proc&&skill.kind==='blast'?skill.power*.65:.45;effects.push({kind:'area',x:p.x,y:p.y,t:.35,color,radius});for(const other of state.enemies){if(other===e||other.hp<=0)continue;const q=point(other.d);if(Math.hypot(q.x-p.x,q.y-p.y)<radius){damageEnemy(u,other,rawDamage*ratio*(1+.15*perk('splash')));if(proc&&skill.kind==='freeze')applyControl(other,control?.skill||{slow:[.4,3.2]})}}if(proc&&skill.kind==='freeze')applyControl(e,control?.skill||{slow:[.4,3.2]})}
- if(proc)emitSkillFX(g,skill,source,p,cheered.map(v=>slots[v.slot]));
+ if(proc)safeUI('skill presentation',()=>emitSkillFX(g,skill,source,p,cheered.map(v=>slots[v.slot])));
  if(effects.length>180)effects.splice(0,effects.length-180);
 }
