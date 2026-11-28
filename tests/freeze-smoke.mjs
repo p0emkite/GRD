@@ -36,5 +36,6 @@ try{
  assert.equal(await page.locator('#runtimeRetry').isVisible(),false);
  await page.evaluate(()=>advanceRuntimeRecovery(5));
  assert.equal(await page.evaluate(()=>runtimeRecovery===null),true);
- console.log('Wave transitions, reveal recovery, silent retry and manual fallback passed');
+ const settlement=await page.evaluate(()=>{const prior=state;try{state={...prior,wave:5,gold:0,dia:0,kills:0,combo:0,comboTime:0,killCredit:0,augmentQueue:[],enemies:[{hp:0,boss:true,wave:5,kind:'boss'}],batches:[{wave:5,pending:1}]};const orig=queueAugment;queueAugment=function(w){queueAugment=orig;orig(w);throw Error('injected after queue')};try{settleDefeated()}catch{}settleDefeated();settleDefeated();return {kills:state.kills,dia:state.dia,queue:state.augmentQueue.length,pending:state.batches[0].pending,enemies:state.enemies.length}}finally{state=prior}});assert.deepEqual(settlement,{kills:1,dia:1,queue:1,pending:0,enemies:0});
+ console.log('Wave transitions, reveal recovery, silent retry, manual fallback and reward settlement passed');
 }finally{await browser.close()}

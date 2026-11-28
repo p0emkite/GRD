@@ -154,3 +154,6 @@ Schedule RAF before simulation; isolate HUD, roster, detail, effects, audio and 
 
 ### v0.14.3 — Silent automatic combat recovery
 A simulation or automation error now retries the current run on the next visible animation frame, up to two times without a notification. Only a third failure before five seconds of healthy active simulation exposes the manual resume control. Manual retry stays available on persistent failures; the budget resets after five healthy seconds or a new run. No new game actions, gold changes, or replayed wave/combination actions are introduced by recovery. Real pause owners (debut/dialogs) are respected. Added transient/persistent error injection regression.
+
+### v0.14.4 — P0–P2 stability and UX pass
+Retry-safe enemy and round settlement, duplicate modal pause reconciliation, independent casting-state refresh, throttled combat redraw/HUD, squared-distance target scan, explicit studio combat revision (existing unmarked catalog retains patched defaults; subsequent publish opts in; IVE unchanged), saved-run snapshot preservation, enemy/upgrade/ultimate tooltips. Media not fabricated. Browser QA includes reward fault injection and diagnostics. Full-run QA uses six scripted strategies across six modes, independent CI steps, optional GRD_QA_SEEDS, and state invariants; not a guarantee of balance or actual device FPS.
