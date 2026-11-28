@@ -127,3 +127,6 @@ Quality is always automatic; concert is the fixed venue. Removed custom music UR
 
 ### v0.13.3 — Lobby group preview
 All group tiles expose a consistent hover/focus preview using their registered first-reveal image (same fallback as the actual reveal), combat role, member count, live skill/ultimate definitions, activation/charge, and dealer/control specialty. Missing art is explicitly marked; no replacement group imagery is invented. Desktop mouse hover is non-interactive; keyboard focus and a separate touch info button are supported. Preview is viewport-clamped and does not alter selection or game mechanics. Browser regression added.
+
+### v0.13.4 — Auto pick
+Lobby's 자동 선택 button replaces the current selection with three distinct randomly selected groups; repeated presses redraw, and manual selection remains available. Disabled for daily mode. Eight-group run composition unchanged.
