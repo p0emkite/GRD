@@ -11,6 +11,16 @@ try{
  assert.ok(layout.topGap>=0&&layout.topGap<15&&layout.controlGap>=0&&layout.controlGap<15,'adjacent battle controls '+JSON.stringify(layout));assert.ok(layout.expandBottom<=layout.viewport&&layout.footer<=layout.viewport&&layout.scroll<=1&&!layout.headerGold);assert.equal(layout.brand,'걸그룹 랜덤 디펜스');assert.equal(await page.locator('.stage-tag,.board-legend,.arena>.head').count(),0);
  assert.equal(await page.locator('#group,#group5,#mobile-group').count(),0);
  assert.equal(await page.evaluate(()=>castCost('group')===0&&!cast('group')),true);
+ assert.equal(await page.evaluate(()=>state.focusId===''&&focusGroup()===null&&selectedCombineGroups().length===0),true);
+ assert.equal(await page.locator('#castGroup').inputValue(),'');
+ assert.equal(await page.locator('#focusMini').textContent(),'미설정');
+ assert.deepEqual(await page.evaluate(()=>({normal:castCost('normal'),gamble:castCost('gamble'),member:memberCost,stage:stageCosts,team:trainingCosts,mastery:masteryCosts})),{normal:100,gamble:400,member:[100,200,400,650,1000,1500,2200],stage:[300,600,1100,2000,3500],team:[1500,2500,3500,5000,6500,8500,11000,14000],mastery:[3500,5000,7000,9500,12500,16000,20000,25000]});
+ await page.evaluate(()=>{state.autoCombineMode='focus';state.autoCombine=true;automateCombine();combineAll(true);});
+ assert.equal(await page.evaluate(()=>selectedCombineGroups().length===0&&!augmentPool().some(a=>a[0]==='center')),true);
+ await page.locator('#choose').click();assert.equal(await page.locator('[data-screen="groups"]').isVisible(),true);
+ await page.locator('#castGroup').selectOption({index:1});assert.equal(await page.evaluate(()=>!!focusGroup()&&selectedCombineGroups().length===1),true);
+ await page.locator('#castGroup').selectOption('');assert.equal(await page.evaluate(()=>focusGroup()===null),true);
+ await page.evaluate(()=>{state.autoCombine=false;state.autoCombineMode='off';switchGameTab('cast');render()});
  await page.locator('#normal').click();
  const id=await page.evaluate(()=>state.units[0].id);
  const location=async id=>page.evaluate(id=>{const u=state.units.find(u=>u.id===id),p=slots[u.slot],r=canvas.getBoundingClientRect();return {x:r.left+p.x*r.width/900,y:r.top+p.y*r.height/420}},id);

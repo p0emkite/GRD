@@ -100,3 +100,6 @@ Spend the normal casting cost to replace an unlocked member with a different ran
 
 ### v0.12.4 — Clean battle layout
 Korean wordmark (걸/랜/디 in champagne), equal start/resume buttons, currency and round counters directly above the board, speed/next wave/stage expansion directly below. Removed redundant decorative labels and duplicate casting balances. Account/settings enlarged in header; Studio link at lower right. Local automatic saves unchanged; safe return to lobby remains in settings. Empty ultimate hint removed.
+
+### v0.12.5 — Gold tuning and optional focus
+Gamble 400G; ordinary and member recasting stay 100G. Member upgrades: 100/200/400/650/1000/1500/2200 G. Expansion: 300/600/1100/2000/3500 G. Team training: 1500/2500/3500/5000/6500/8500/11000/14000 G. MYTHIC mastery: 3500/5000/7000/9500/12500/16000/20000/25000 G. Starting gold, group upgrades, evolution, ascension, sale and income rules unchanged. New runs start without a focus; clearing the target is allowed, focus-only automation waits, all/custom automation works, selection casting can use the full group list, and the center augment is not newly offered without a focus. Resumed runs preserve valid existing targets and historical paid costs. Season 03 retained; results before/after tuning may differ. Live browser and full-run balance verification remain separate.
