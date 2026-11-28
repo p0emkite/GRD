@@ -118,3 +118,6 @@ Five control groups have individual basic slows, skill/ultimate slow strengths a
 
 ### v0.13.0 — Dealer specialization
 Lobby shows live selected-team count and the eight-team composition rule; daily mode shows its fixed shared pool. Fifteen non-IVE dealer signatures added: boss bonus on attacks, double/triple-hit skills, per-target focus, narrow/large splash, alternating attack modes, capped chain damage, non-stacking per-source skill DOT, capped attack acceleration/growth, steady speed, armor mitigation bypass on skill, and differentiated critical profiles. IVE retains its original damage/skill/ultimate/media path. Specialties shown in expanded roster. Economy and control profiles unchanged. Helper-level tests passed; full playthrough balance and browser QA remain pending.
+
+### v0.13.1 — Roster polish and duplicate cleanup
+Removed the visible hidden-combination shortcut and lineup header; legacy hidden-group data and saved-run compatibility retained. Focus stars toggle without opening or closing member lists. Duplicate cleanup uses an in-game modal with exact member counts and gold preview, pauses combat/automation while open, and only sells unlocked, unupgraded surplus members on confirmation. Cancel/Escape/empty cases do not change gold or units. Updated browser regression scenario.
