@@ -130,3 +130,6 @@ All group tiles expose a consistent hover/focus preview using their registered f
 
 ### v0.13.4 — Auto pick
 Lobby's 자동 선택 button replaces the current selection with three distinct randomly selected groups; repeated presses redraw, and manual selection remains available. Disabled for daily mode. Eight-group run composition unchanged.
+
+### v0.13.5 — Studio WebP compatibility
+Image pickers explicitly include .webp, including batch media. WebP files with empty/generic or alternate browser MIME are checked for RIFF/WEBP signatures and uploaded with canonical image/webp; existing supported formats and limits remain. Crop accepts WebP inputs and retains the existing PNG output for circular portraits. Storage bucket already permits image/webp; no cloud permissions or catalog data changed.
