@@ -10,7 +10,7 @@ header #settingsBtn{padding:6px 12px;color:#dae5ff}
 .hero-lobby h2.grd-wordmark{font-size:clamp(27px,4vw,47px);margin:0;word-break:keep-all}
 .hero-lobby #setupAccount{max-width:42%;top:8px;right:8px}
 #tourSetup .setup-start-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
-#tourSetup .setup-start-actions button{min-width:0;width:100%;height:47px;min-height:47px;padding:8px;font-size:17px;letter-spacing:0;font-weight:900;background:linear-gradient(110deg,#b8a8f0,#efe0ff 43%,#ffe6b0 84%,#fff4d5);color:#201c34;border:1px solid #f4dcff;box-shadow:0 3px 0 #85749b,0 6px 15px #080b1980}
+#tourSetup .setup-start-actions button{min-width:0;width:100%;box-sizing:border-box;height:47px;min-height:47px;max-height:47px;align-self:stretch;justify-self:stretch;margin:0;padding:8px;font-size:17px;letter-spacing:0;font-weight:900;background:linear-gradient(110deg,#b8a8f0,#efe0ff 43%,#ffe6b0 84%,#fff4d5);color:#201c34;border:1px solid #f4dcff;box-shadow:0 3px 0 #85749b,0 6px 15px #080b1980}
 #tourSetup .setup-start-actions button:disabled{opacity:.45;filter:saturate(.65);cursor:not-allowed}
 .arena{gap:7px}.battlehud{flex:none}
 .board-shell{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}

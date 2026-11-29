@@ -160,3 +160,6 @@ Retry-safe enemy and round settlement, duplicate modal pause reconciliation, ind
 
 ### v0.14.5 — Fix initialization order discovered by browser QA
 The duplicate-dialog listeners were registered in tour.js before game.js defined the DOM helper, aborting top-level initialization and leaving bossNames uninitialized. Registration now occurs in initTour after all scripts load. Boss presentation, combat and ultimate audio/FX are isolated from core simulation. Mobile purchase QA isolates concurrent combat income, retains assertions on both gold and unit count, and full-run QA asserts boot has no uncaught errors.
+
+### v0.14.6 — P1 save integrity and desktop lobby regression
+Versioned snapshots choose the newest local/IndexedDB value; legacy equal-version fallback prefers local. Failed IndexedDB open attempts are retryable. End-of-run deletion is an ordered, durable tombstone written to localStorage before IndexedDB. Writes within one tab are serialized and stale callbacks ignored. Finished/recorded saves are not playable. Lobby buttons share explicit dimensions and desktop QA measures them atomically after font/layout settling. Simultaneous failure of both stores or concurrent gameplay in multiple tabs is not guaranteed durable; explicit cloud restore remains available for a valid active snapshot.
