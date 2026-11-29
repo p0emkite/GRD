@@ -163,3 +163,6 @@ The duplicate-dialog listeners were registered in tour.js before game.js defined
 
 ### v0.14.6 — P1 save integrity and desktop lobby regression
 Versioned snapshots choose the newest local/IndexedDB value; legacy equal-version fallback prefers local. Failed IndexedDB open attempts are retryable. End-of-run deletion is an ordered, durable tombstone written to localStorage before IndexedDB. Writes within one tab are serialized and stale callbacks ignored. Finished/recorded saves are not playable. Lobby buttons share explicit dimensions and desktop QA measures them atomically after font/layout settling. Simultaneous failure of both stores or concurrent gameplay in multiple tabs is not guaranteed durable; explicit cloud restore remains available for a valid active snapshot.
+
+### v0.14.7 — Guard initial resume and exercise browser storage
+Disable resume until the initial IndexedDB/local snapshot comparison completes (unless a current in-memory save already exists). Add real Chromium storage/reload regression in addition to mocked failure tests.

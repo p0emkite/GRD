@@ -1,7 +1,7 @@
 'use strict';
 // Versioned snapshots and durable deletion markers, compatible with existing v2 saves.
 let runCache=new Map(),runDBPromise=null,runLastStamp=0;
-const runWrites=new Map();
+const runWrites=new Map(),runReadReady=new Set();
 function runDB(){
  if(runDBPromise)return runDBPromise;
  let pending;
@@ -25,7 +25,7 @@ function runStamp(value){return Number.isSafeInteger(value?._grdSaveStamp)&&valu
 function latestRun(disk,local){if(!disk)return local||null;if(!local)return disk;return runStamp(local)>=runStamp(disk)?local:disk}
 function nextRunStamp(key){runLastStamp=Math.max(Date.now(),runLastStamp+1,runStamp(runCache.get(key))+1,runStamp(storeRead(key,null))+1);return runLastStamp}
 function playableRun(value){return value&&!value._grdDeleted&&value.version===2&&value.state&&!value.state.done&&!value.state.recorded&&Array.isArray(value.pool)?value:null}
-function readRun(key=saveKey()){return playableRun(runCache.has(key)?runCache.get(key):storeRead(key,null))}
+function readRun(key=saveKey()){return playableRun(runCache.has(key)?runCache.get(key):runReadReady.has(key)?storeRead(key,null):null)}
 function clearLocalThrough(key,entry){const local=storeRead(key,null);if(local&&runStamp(local)<=runStamp(entry))try{localStorage.removeItem(key)}catch{}}
 function persistRunEntry(key,entry,manual=false){
  const prior=runWrites.get(key)||Promise.resolve();
@@ -42,7 +42,7 @@ async function loadRunCache(key=saveKey()){
    runLastStamp=Math.max(runLastStamp,runStamp(entry));runCache.set(key,entry);
    if(entry&&entry===local){const upgraded=runStamp(entry)?entry:{...entry,_grdSaveStamp:nextRunStamp(key)};runCache.set(key,upgraded);await persistRunEntry(key,upgraded)}
   }}catch{} // Allow later retries rather than caching an unsuccessful disk read as empty.
- if(key===saveKey()&&$('tourSetup').open)renderSetup();
+ runReadReady.add(key);if(key===saveKey()&&$('tourSetup').open)renderSetup();
 }
 function writeRun(key,value,manual=false){
  if(!playableRun(value))return false;
