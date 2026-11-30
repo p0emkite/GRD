@@ -26,7 +26,7 @@ function groupBase(g){return g.combat?.damage??defaultGroupDamage(g)}
 // Shared by the game engine and Creator Studio: unmodified base combat rules.
 function groupAttackProfile(role){return role==='저격'?{interval:1.05,range:320}:role==='광역'?{interval:1.05,range:205}:role==='감속'?{interval:.85,range:200}:role==='지원'?{interval:.65,range:195}:{interval:.75,range:220}}
 function recommendedGroupCombat(g){if(!g.members?.length)throw Error('멤버 이름을 먼저 입력하세요.');const bare={...g,combat:{}},base=groupAttackProfile(g.role);const original=groups.find(x=>x.id===g.id),skill=Object.hasOwn(skillProfiles,g.id)&&original?.role===g.role?groupSkill(bare):g.role==='속사'?{name:'TEMPO UP',kind:'tempo',every:5,power:1.45}:groupSkill({...bare,id:''});return {damage:Math.round(groupBase(bare)*100)/100,...base,skill:{...skill,radius:skill.radius??110}}}
-const trainingCosts=[1000,1800,3000,4500,6500,8500,11000,14000];
+const trainingCosts=[1000,1800,2800,4000,5500,7500,9500,12000];
 function trainTeam(){if(!state||state.done||state.paused||state.setup)return false;const cost=trainingCost();if(!cost||state.gold<cost)return false;spendRunGold(cost);state.training++;soundEffect('upgrade');log('전체 강화 +'+state.training+' · 전체 공격력 ×'+teamBoost().toFixed(2),'good');render();safeUI('save team training',()=>saveRun(false));return true}
 function teamBoost(){return 1+.12*(state.training||0)}
 // Control is independent of damage. Overlapping slows use the strongest live effect, not addition.
@@ -35,7 +35,7 @@ const controlProfiles={
  illit:{basic:[.30,1.4],skill:{slow:[.65,2.4]},ultimate:{slow:[.70,4]}},
  kiiikiii:{basic:[.20,1],skill:{stun:1},ultimate:{slow:[.45,5]}},
  redvelvet:{basic:[.35,1.5],skill:{slow:[.55,2.8]},ultimate:{slow:[.55,6]}},
- twice:{basic:[.25,1.6],skill:{slow:[.45,3.2]},ultimate:{slow:[.50,3.5],local:true}}
+ twice:{basic:[.28,1.6],skill:{slow:[.48,3.4]},ultimate:{slow:[.52,4],local:true}}
 };
 function applySlow(e,strength,duration){if(e.hp<=0)return;strength=Math.min(.8,Math.max(0,strength))*(e.boss?.5:1);duration*=e.boss?.6:1;if(!strength||!duration)return;const key=String(strength),effects=e.slowEffects||(e.slowEffects={});effects[key]=Math.max(effects[key]||0,duration);e.slow=Math.max(e.slow||0,duration)}
 function applyStun(e,duration){if(e.hp<=0||(e.stunGuard||0)>0)return false;duration=Math.min(2,duration)*(e.boss?.35:1);e.stun=duration;e.stunGuard=duration+(e.boss?7:2.5);return true}
@@ -47,12 +47,12 @@ const dealerProfiles={
  bp:{desc:'보스 피해 +20%',boss:1.2},
  itzy:{desc:'스킬 2연타 · 총 스킬 피해 +10%',hits:2,burst:1.10},
  izna:{desc:'같은 적 연속 타격마다 +6% · 최대 +24%',focus:true},
- aespa:{desc:'집중 광역 · 일반 범위 72 / 스킬 130, 범위 피해 41% / 87%',splash:[72,.41,130,.87]},
+ aespa:{desc:'집중 광역 · 일반 범위 72 / 스킬 130, 범위 피해 38% / 82%',splash:[72,.38,130,.82]},
  babymonster:{desc:'넓은 폭발 · 일반 85 / 스킬 155 범위',splash:[85,.36,155,.77]},
  nmixx:{desc:'단일 강화와 광역 공격 교대 · 스킬은 광역',mix:true},
  rescene:{desc:'스킬에 3초 잔향 피해 · 총 공격력 45%',dot:true},
- a2olite:{desc:'연쇄 · 일반 3 / 스킬 5 추가 대상',chain:true},
- lesserafim:{desc:'연속 공격 시 가속 · 최대 공격 간격 -15%',ramp:true},
+ a2olite:{desc:'연쇄 · 일반 3 / 스킬 5 추가 대상 · 연쇄 피해 유지율 78%',chain:true},
+ lesserafim:{desc:'연속 공격 시 가속 · 최대 공격 간격 -12%',ramp:true},
  ioi:{desc:'스킬 3연타 · 총 스킬 피해 +5%',hits:3,burst:1.05},
  stayc:{desc:'스킬 후 급가속 대신 상시 공격 간격 -12%',steady:true},
  triplesaaa:{desc:'12회 공격마다 피해 +3% · 최대 +15%',growth:true},
@@ -63,15 +63,15 @@ const dealerProfiles={
 function dealerDescription(g){return dealerProfiles[g.id]?.desc||''}
 function dealerInterval(g){return dealerProfiles[g.id]?.steady?.88:1}
 function dealerFocus(u,e){if(!Number.isInteger(e.focusToken)){state.enemyToken=(state.enemyToken||0)+1;e.focusToken=state.enemyToken}if(u.focusToken===e.focusToken)u.focusHits=Math.min(4,(u.focusHits||0)+1);else{u.focusToken=e.focusToken;u.focusHits=0}return 1+.06*u.focusHits}
-function dealerRamp(u){const now=state.elapsed||0;u.rampHits=(Number.isFinite(u.lastDealerHit)&&now-u.lastDealerHit<=2.5)?Math.min(5,(u.rampHits||0)+1):0;u.lastDealerHit=now;u.cd*=1-.03*u.rampHits}
+function dealerRamp(u){const now=state.elapsed||0;u.rampHits=(Number.isFinite(u.lastDealerHit)&&now-u.lastDealerHit<=2.5)?Math.min(5,(u.rampHits||0)+1):0;u.lastDealerHit=now;u.cd*=1-.024*u.rampHits}
 function dealerDot(u,e,damage){if(e.hp<=0)return;const dots=e.dealerDots||(e.dealerDots={}),old=dots[u.id];dots[u.id]={time:3,dps:Math.max(old?.dps||0,damage*.45/3)}}
 function tickDealerDots(dt){for(const e of state.enemies){if(!e.dealerDots)continue;for(const [id,dot] of Object.entries(e.dealerDots)){const u=state.units.find(v=>v.id===Number(id));if(!u||e.hp<=0){delete e.dealerDots[id];continue}const step=Math.min(dt,dot.time);damageEnemy(u,e,dot.dps*step);dot.time-=step;if(dot.time<=0)delete e.dealerDots[id]}}}
-function dealerChain(u,e,raw,proc,color){let previous=e;const seen=new Set([e]),limit=proc?5:3;let ratio=proc?.65:.40;for(let i=0;i<limit;i++){const p=point(previous.d);let target=null,nearest=Infinity;for(const v of state.enemies){if(v.hp<=0||seen.has(v))continue;const q=point(v.d),dist=Math.hypot(q.x-p.x,q.y-p.y);if(dist<=110&&dist<nearest){target=v;nearest=dist}}if(!target)break;seen.add(target);const q=point(target.d);damageEnemy(u,target,raw*ratio*(1+.15*perk('splash')));effects.push({kind:'hit',x:p.x,y:p.y,tx:q.x,ty:q.y,t:.15,color,style:'광역'});ratio*=.72;previous=target}}
+function dealerChain(u,e,raw,proc,color){let previous=e;const seen=new Set([e]),limit=proc?5:3;let ratio=proc?.65:.40;for(let i=0;i<limit;i++){const p=point(previous.d);let target=null,nearest=Infinity;for(const v of state.enemies){if(v.hp<=0||seen.has(v))continue;const q=point(v.d),dist=Math.hypot(q.x-p.x,q.y-p.y);if(dist<=110&&dist<nearest){target=v;nearest=dist}}if(!target)break;seen.add(target);const q=point(target.d);damageEnemy(u,target,raw*ratio*(1+.15*perk('splash')));effects.push({kind:'hit',x:p.x,y:p.y,tx:q.x,ty:q.y,t:.15,color,style:'광역'});ratio*=.78;previous=target}}
 // Distinct support groups stack with diminishing returns; duplicates never add an aura.
 const supportProfiles={
  fromis9:{aura:.20,radius:190,cheer:.22,skillRadius:220},
  qwer:{aura:.22,radius:195,cheer:.22,skillRadius:230},
- bestie:{aura:.18,radius:170,cheer:.28,skillRadius:180},
+ bestie:{aura:.18,radius:185,cheer:.28,skillRadius:195},
  candytune:{aura:.25,radius:205,cheer:.23,skillRadius:240},
  cutiestreet:{aura:.22,radius:210,cheer:.22,skillRadius:230,skillSlow:[.40,2.2],slowRadius:110,ultimateSlow:[.55,5]},
  hearts2hearts:{aura:.24,radius:255,cheer:.20,skillRadius:270},
