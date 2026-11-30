@@ -184,3 +184,10 @@ New games start with 1800G/3 diamonds. Focus-draw branch 25/22/20/15%; condition
 
 ### v0.15.3 — OH MY GIRL roster replacement
 Replaced FIFTY FIFTY in the canonical 30-group web roster with six-member 오마이걸 (효정, 미미, 유아, 승희, 유빈, 아린). Support/control: damage 251, interval 0.85s, range 205; Dolphin every five attacks reduces nearby cooldowns by 0.24s, 22% attack-interval aura in radius 205; 비밀정원 slows all enemies 60% for six seconds, charge 45s, existing boss resistance applies. New roster, selection, daily release and Studio use the new ID; old assets are not transferred. Existing saved runs retain their original group and legacy support tuning. New artwork/audio can be registered separately. Added roster replacement regression to full-run QA.
+
+## v0.15.4 — Playtest QoL
+- Bulk normal casting uses the lesser of open board slots and affordable draws at click time (no five-draw cap); one consolidated HUD refresh and cue.
+- Repeat group reveals use logo-only cinematic art and registered group audio for up to 6.5 seconds; combat pauses, SKIP/Escape resumes, missing logos fall back to group name.
+- A group missing exactly one unlocked material can be completed directly for 3 diamonds plus the existing group combination gold cost, even on a full board. No temporary deployment slot or additional random draw.
+- Ultimate auto-toggle sits beside ultimate chips; board sort uses Korean group names and member names, placing groups first within their group and preserving unit data/locks.
+- Field danger at 50/60 enemies: non-interactive red pulse and short siren, rate-limited to once per six seconds; respects audio and reduced-motion settings. No wave or combat stat changes.
