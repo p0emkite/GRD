@@ -1174,7 +1174,7 @@ const rankColors=['#9ba9ba','#83c9a1','#80c8dd','#8aa5fa','#c0a0f0','#f19fc9','#
 const memberCost=[100,200,400,650,1000,1500,2200],groupCost=[150,300,550,1000,1800,2600,4000],chance=[1,1,.8,.6,.4,.15,.05];
 // v0.6 — fixed 6 × 3 board, independent deployment capacity.
 const BOARD_W=900,BOARD_H=420,TILE=86;
-const stageCaps=[8,10,12,14,16,18],stageCosts=[250,450,850,1700,3500],bossLimit=75;
+const stageCaps=[8,10,12,14,16,18],stageCosts=[250,450,850,1500,3000],bossLimit=75;
 const path=[{x:150,y:45},{x:750,y:45},{x:750,y:375},{x:150,y:375},{x:150,y:45}];
 const slots=Array.from({length:18},(_,i)=>({x:235+(i%6)*TILE,y:124+Math.floor(i/6)*TILE}));
 const segs=path.slice(1).map((p,i)=>Math.hypot(p.x-path[i].x,p.y-path[i].y)),length=segs.reduce((a,b)=>a+b,0);
