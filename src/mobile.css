@@ -37,7 +37,7 @@ html.touch-game{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size
 .touch-portrait .mobile-casts button:nth-child(4){background:linear-gradient(130deg,#89bce9,#d4f0ff)}
 .touch-portrait .mobile-casts button:disabled{opacity:.4}
 .touch-portrait .mobile-casts small{font-size:10px}
-.touch-portrait .mobile-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.touch-portrait .mobile-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .touch-portrait .mobile-nav button{min-height:44px;font-size:11px;padding:3px 1px;white-space:nowrap}.touch-portrait .mobile-nav button[aria-pressed=true]{color:#bcffe5;border-color:#99f3d3;background:#23564d}
 .touch-portrait .board-shell .selectpop{bottom:calc(118px + env(safe-area-inset-bottom));max-height:55dvh}
 .touch-portrait .bench,.touch-portrait .detail,.touch-portrait .cast-dock,.touch-portrait #focusProgress{scroll-margin-top:7px;scroll-margin-bottom:calc(112px + env(safe-area-inset-bottom))}
