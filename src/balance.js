@@ -17,7 +17,7 @@ function setFocus(id){if(!state||state.done||state.paused||(id!==''&&!groups.som
 function castCost(kind){return kind==='normal'?100:kind==='gamble'?400:0}
 // The target bonus is one branch of the normal draw, not a separate paid casting mode.
 // Only missing, unlocked recipe materials qualify. The ordinary random pool remains available.
-function focusDrawRate(w){return w<=5?.45:w<=10?.35:w<=15?.25:.15}
+function focusDrawRate(w){return w<=5?.32:w<=10?.28:w<=15?.22:.15}
 function normalDraw(exclude=null){const pool=exclude===null?members:members.filter(n=>n!==exclude);if(!pool.length)return null;const target=focusGroup(),needed=target?target.members.filter(n=>pool.includes(n)&&!state.units.some(u=>u.type==='member'&&u.name===n&&!u.locked)):[];if(needed.length&&runRandom()<focusDrawRate(state.wave))return pick(needed);const missing=pool.filter(n=>!state.units.some(u=>u.type==='member'&&u.name===n));return pick(missing.length&&runRandom()<Math.min(.95,.65+.15*perk('talent')+.10*perk('contract'))?missing:pool)}
 function gambleTier(){const r=runRandom();return r<.01?3:r<.1?2:1}
 function duplicateFactor(u){if(u.slot<0)return 1;const copies=state.units.filter(v=>v.slot>=0&&v.type==='group'&&v.gid===u.gid).sort((a,b)=>b.level-a.level||a.id-b.id);const i=copies.findIndex(v=>v.id===u.id);return [1,.65,.38,.23,.16][i]??.10}
@@ -41,12 +41,12 @@ function applyStun(e,duration){if(e.hp<=0||(e.stunGuard||0)>0)return false;durat
 function applyControl(e,control){if(!control)return;if(control.slow)applySlow(e,control.slow[0],control.slow[1]*(1+.25*perk('chill')));if(control.stun)applyStun(e,control.stun)}
 function controlledMovement(e,dt){if(!e.slowEffects&&e.slow>0)e.slowEffects={[String(e.boss?.2:.4)]:e.slow};const live=Object.entries(e.slowEffects||{}),strength=Math.max(0,...live.filter(([,t])=>t>0).map(([s])=>Number(s)));const stopped=Math.min(dt,Math.max(0,e.stun||0));e.stun=Math.max(0,(e.stun||0)-dt);e.stunGuard=Math.max(0,(e.stunGuard||0)-dt);for(const [s,t] of live){if(t<=dt)delete e.slowEffects[s];else e.slowEffects[s]=t-dt}e.slow=Math.max(0,...Object.values(e.slowEffects||{}));return (dt-stopped)*(1-strength)}
 function controlDescription(g){const p=controlProfiles[g.id];if(!p)return '';const label=c=>c.stun?'기절 '+c.stun+'초':'감속 '+Math.round(c.slow[0]*100)+'% · '+c.slow[1]+'초';return '스킬 '+label(p.skill)+' / 궁극기 '+label(p.ultimate)+' (보스 저항 적용)'}
-// Individual dealer signatures. IVE deliberately uses the unchanged legacy path.
+// Individual dealer signatures; no group is excluded from balance review.
 const dealerProfiles={
  bp:{desc:'보스 피해 +20%',boss:1.2},
  itzy:{desc:'스킬 2연타 · 총 스킬 피해 +10%',hits:2,burst:1.10},
  izna:{desc:'같은 적 연속 타격마다 +6% · 최대 +24%',focus:true},
- aespa:{desc:'집중 광역 · 일반 범위 72 / 스킬 130, 범위 피해 강화',splash:[72,.43,130,.94]},
+ aespa:{desc:'집중 광역 · 일반 범위 72 / 스킬 130, 범위 피해 강화',splash:[72,.41,130,.87]},
  babymonster:{desc:'넓은 폭발 · 일반 85 / 스킬 155 범위',splash:[85,.36,155,.77]},
  nmixx:{desc:'단일 강화와 광역 공격 교대 · 스킬은 광역',mix:true},
  rescene:{desc:'스킬에 3초 잔향 피해 · 총 공격력 45%',dot:true},
@@ -66,10 +66,10 @@ function dealerRamp(u){const now=state.elapsed||0;u.rampHits=(Number.isFinite(u.
 function dealerDot(u,e,damage){if(e.hp<=0)return;const dots=e.dealerDots||(e.dealerDots={}),old=dots[u.id];dots[u.id]={time:3,dps:Math.max(old?.dps||0,damage*.45/3)}}
 function tickDealerDots(dt){for(const e of state.enemies){if(!e.dealerDots)continue;for(const [id,dot] of Object.entries(e.dealerDots)){const u=state.units.find(v=>v.id===Number(id));if(!u||e.hp<=0){delete e.dealerDots[id];continue}const step=Math.min(dt,dot.time);damageEnemy(u,e,dot.dps*step);dot.time-=step;if(dot.time<=0)delete e.dealerDots[id]}}}
 function dealerChain(u,e,raw,proc,color){let previous=e;const seen=new Set([e]),limit=proc?5:3;let ratio=proc?.65:.40;for(let i=0;i<limit;i++){const p=point(previous.d);let target=null,nearest=Infinity;for(const v of state.enemies){if(v.hp<=0||seen.has(v))continue;const q=point(v.d),dist=Math.hypot(q.x-p.x,q.y-p.y);if(dist<=110&&dist<nearest){target=v;nearest=dist}}if(!target)break;seen.add(target);const q=point(target.d);damageEnemy(u,target,raw*ratio*(1+.15*perk('splash')));effects.push({kind:'hit',x:p.x,y:p.y,tx:q.x,ty:q.y,t:.15,color,style:'광역'});ratio*=.72;previous=target}}
-// Strongest nearby aura wins; different support skill signatures remain complementary.
+// Distinct support groups stack with diminishing returns; duplicates never add an aura.
 const supportProfiles={
  fromis9:{aura:.20,radius:190,cheer:.22,skillRadius:220},
- qwer:{aura:.20,radius:180,cheer:.18,skillRadius:220},
+ qwer:{aura:.22,radius:195,cheer:.22,skillRadius:230},
  bestie:{aura:.18,radius:170,cheer:.28,skillRadius:180},
  candytune:{aura:.25,radius:205,cheer:.23,skillRadius:240},
  cutiestreet:{aura:.22,radius:210,cheer:.22,skillRadius:230,skillSlow:[.40,2.2],slowRadius:110,ultimateSlow:[.55,5]},

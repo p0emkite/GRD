@@ -24,8 +24,16 @@ try{
     for(const g of groups)if(materials(g).every(Boolean)&&state.gold>=combineCost(g)){combine(g.id);actions++}
     for(const u of [...state.units])if(mergePartner(u)){mergeGroup(u.id);actions++}
     const gs=state.units.filter(u=>u.type==='group'),goal=[...groups].sort((a,b)=>policy==='late'?b.members.length-a.members.length:policy==='balanced'?Number(gs.some(u=>groupOf(u).role===a.role))-Number(gs.some(u=>groupOf(u).role===b.role))||a.members.length-b.members.length:a.members.length-b.members.length)[0];
+    // Three policies deliberately reserve ascension/training funds instead of spending every 100G on draws.
+    const reserveGrowth=['balanced','late','upgrade'].includes(policy);
+    if(reserveGrowth&&state.wave>=18&&gs.some(u=>u.level===3)){
+      const candidates=gs.filter(u=>mythicCost(u)).sort((a,b)=>stats(b).damage-stats(a).damage),u=candidates[0],cost=u&&mythicCost(u);
+      if(cost&&state.dia>=cost.dia){if(state.gold>=cost.gold){selected=u.id;if(ascendSelected()){actions++;return}}else return}
+      if(state.wave>=24){const ranked=gs.filter(v=>masteryCost(v)).sort((a,b)=>stats(b).damage-stats(a).damage),v=ranked[0];if(v&&state.gold>=masteryCost(v)){selected=v.id;if(masterSelected()){actions++;return}}}
+      if(state.training<4&&trainingCost()&&state.gold>=trainingCost()){trainTeam();actions++;return}
+    }
     if(goal)setFocus(goal.id);
-    if(state.dia>=3&&canRecruit()&&goal){const missing=goal.members.find(n=>!state.units.some(u=>u.type==='member'&&u.name===n));if(missing){cast('choose',missing);actions++}}
+    if(state.dia>=3&&canRecruit()&&goal&&!(reserveGrowth&&state.wave>=15&&state.dia<=5&&gs.some(u=>u.level===3))){const missing=goal.members.find(n=>!state.units.some(u=>u.type==='member'&&u.name===n));if(missing){cast('choose',missing);actions++}}
     if(state.gold>=castCost('normal')&&canRecruit()){cast(policy==='gamble'&&state.gold>=400?'gamble':'normal');actions++;return}
     if(!canRecruit()&&state.gold>=(stageCosts[state.stageLevel-1]??Infinity)&&capacity()<18){if(expandStage()){actions++;return}}
     if(gs.length&&state.gold>=200){const u=gs.sort((a,b)=>policy==='upgrade'?stats(b).damage-stats(a).damage:progressFor(a.gid).level-progressFor(b.gid).level)[0];selected=u.id;const before=state.gold;upgrade();if(state.gold<before){actions++;return}}
@@ -42,7 +50,7 @@ try{
     if(i%20===0){const slotsUsed=state.units.map(u=>u.slot);if(!Number.isFinite(state.gold)||state.gold<0||!Number.isFinite(state.dia)||state.dia<0||new Set(slotsUsed).size!==slotsUsed.length||slotsUsed.some(s=>!isSlotOpen(s))||state.enemies.some(e=>!Number.isFinite(e.hp)||!Number.isFinite(e.d))||state.batches.some(b=>b.pending!==state.enemies.filter(e=>e.wave===b.wave).length||b.spawned>b.total))throw Error('state invariant at round '+state.wave)}
     if(mode==='endless'&&state.cleared>=targetCap){outcome='round cap';break}
    }
-   return {mode,policy,seed,pool:chosen,round:state.wave,cleared:state.cleared,kills:state.kills,gold:state.gold,outcome,actions,firstGroup,firstTwo,firstThree,firstMythic,formed:Object.keys(state.discoveries),metrics:runMetrics(),ms:Math.round(performance.now()-started)};
+   return {mode,policy,seed,pool:chosen,round:state.wave,cleared:state.cleared,kills:state.kills,gold:state.gold,outcome,actions,firstGroup,firstTwo,firstThree,firstMythic,mastery:Math.max(0,...state.units.map(u=>u.mastery||0)),policyVersion:2,formed:Object.keys(state.discoveries),metrics:runMetrics(),ms:Math.round(performance.now()-started)};
   }finally{Object.assign(globalThis,stubs)}
  },{mode,policy,seed});rows.push(out);console.log(JSON.stringify(out))}
  console.log('FULL RUN QA',JSON.stringify({runs:rows.length,clear:rows.filter(x=>x.outcome==='clear').length,byMode:modes.map(mode=>({mode,runs:rows.filter(x=>x.mode===mode).length,meanRound:rows.filter(x=>x.mode===mode).reduce((s,x)=>s+x.round,0)/rows.filter(x=>x.mode===mode).length}))}));

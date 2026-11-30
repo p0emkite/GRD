@@ -11,6 +11,7 @@ on:
       - 'tests/full-run-qa.mjs'
       - 'tests/storage-regression.mjs'
       - 'tests/meta-smoke.mjs'
+      - 'tests/late-game-qa.mjs'
       - '.github/workflows/mobile-qa.yml'
   workflow_dispatch:
 permissions:
@@ -48,6 +49,9 @@ jobs:
       - name: Mobile interaction regression
         if: always()
         run: node tests/mobile-smoke.mjs
+      - name: Late-game group audit and 200-wave stress regression
+        if: always()
+        run: node tests/late-game-qa.mjs
       - name: Policy-based full-run regression
         if: always()
         run: node tests/full-run-qa.mjs

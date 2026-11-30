@@ -24,7 +24,7 @@ assert.ok((await page.locator('#poolPreviewBody').textContent()).includes('IVE')
  assert.equal(await page.evaluate(()=>state.focusId===''&&focusGroup()===null&&selectedCombineGroups().length===0),true);
  assert.equal(await page.locator('#castGroup').inputValue(),'');
  assert.equal(await page.locator('#focusMini').textContent(),'미설정');
- assert.deepEqual(await page.evaluate(()=>({normal:castCost('normal'),gamble:castCost('gamble'),member:memberCost,stage:stageCosts,team:trainingCosts,mastery:masteryCosts})),{normal:100,gamble:400,member:[100,200,400,650,1000,1500,2200],stage:[250,450,850,1700,3500],team:[1000,1800,3000,4500,6500,8500,11000,14000],mastery:[3500,5000,7000,9500,12500,16000,20000,25000]});
+ assert.deepEqual(await page.evaluate(()=>({normal:castCost('normal'),gamble:castCost('gamble'),member:memberCost,stage:stageCosts,team:trainingCosts,mastery:masteryCosts})),{normal:100,gamble:400,member:[100,200,400,650,1000,1500,2200],stage:[250,450,850,1700,3500],team:[1000,1800,3000,4500,6500,8500,11000,14000],mastery:[2000,3200,4800,6500,9000,12500,17000,22000]});
  await page.evaluate(()=>{state.autoCombineMode='focus';state.autoCombine=true;automateCombine();combineAll(true);});
  assert.equal(await page.evaluate(()=>selectedCombineGroups().length===0&&!augmentPool().some(a=>a[0]==='center')),true);
  assert.equal(await page.locator('#liveRoster .roster-group').count(),8);assert.equal(await page.locator('#opsRail #autoCastToggle').isVisible(),true);

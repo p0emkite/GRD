@@ -63,7 +63,8 @@ const releaseRoster=[
     "every": 4,
     "power": 2.2,
     "radius": 110
-   }
+   },
+   "interval": 0.82
   },
   "ultimate": {
    "name": "I AM",
@@ -127,7 +128,7 @@ const releaseRoster=[
   "agency": "타마고 프로덕션",
   "country": "대한민국",
   "combat": {
-   "damage": 162,
+   "damage": 176,
    "interval": 0.85,
    "range": 205,
    "effect": "cheer",

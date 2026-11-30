@@ -1,4 +1,4 @@
-name: GRD 5000-run balance QA
+name: GRD 10000-run balance QA
 on:
   workflow_dispatch:
   push:
@@ -24,7 +24,7 @@ jobs:
       - run: python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/grd-http.log 2>&1 &
       - name: Run deterministic shard
         env:
-          GRD_QA_TOTAL: '5000'
+          GRD_QA_TOTAL: '10000'
           GRD_QA_SHARDS: '20'
           GRD_QA_SHARD: ${{ matrix.shard }}
         run: |
@@ -59,6 +59,10 @@ jobs:
           for mode in ['easy','normal','hard','hell','endless','daily']:
               a=[r for r in rows if r['mode']==mode]
               if a: print(mode,len(a),'clear',sum(r['outcome']=='clear' for r in a),'mean round',round(sum(r['round'] for r in a)/len(a),2),dict(collections.Counter(r['outcome'] for r in a)))
+          for policy in sorted(set(r['policy'] for r in rows)):
+              for mode in ['normal','hard','hell','daily']:
+                  a=[r for r in rows if r['mode']==mode and r['policy']==policy]
+                  if a: print('POLICY',policy,mode,len(a),'clear',sum(r['outcome']=='clear' for r in a),'mean round',round(sum(r['round'] for r in a)/len(a),2),'MYTHIC',sum(r.get('firstMythic') is not None for r in a))
           for g in sorted(set(g for r in rows for g in r['pool'])):
               a=[r for r in rows if g in r['pool']]
               print(g,'appearances',len(a),'clear',sum(r['outcome']=='clear' for r in a),'mean round',round(sum(r['round'] for r in a)/len(a),2))
@@ -67,5 +71,5 @@ jobs:
               for field in ['firstGroup','firstTwo','firstThree','firstMythic']:
                   values=[r[field] for r in a if r.get(field) is not None]
                   print(mode,field,'count',len(values),'mean',round(sum(values)/len(values),2) if values else None)
-          assert len(rows)==len(keys)==5000
+          assert len(rows)==len(keys)==10000
           PY
