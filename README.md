@@ -197,3 +197,9 @@ Replaced FIFTY FIFTY in the canonical 30-group web roster with six-member 오마
 - Repeat reveals restore the 300ms battlefield logo overlay without pausing combat. Registered BGM plays for up to 6.5s independently; another reveal replaces current audio. First reveal unchanged.
 - End results show MVP debut art (same asset priority as pool preview) and challenge rewards.
 - Optional challenge boss offer on R6, 11, 16, 21, 26 and every fifth round thereafter; one attempt per offer, no entry cost. Diamonds 3/4/5/6/7..., HP = wave HP × 3.2/3.6/4.0/4.4/4.8 (cap 5), 40/38/36/34/32 seconds (floor 25). Challenge counts toward field cap, has boss control resistance but no regular boss patterns, augment or gold rewards; timeout removes challenge only. Independent of normal wave completion, persisted in run snapshots. Not offered in practice. Initial balance requires live playtesting.
+
+## v0.15.6 — Wide battlefield
+- Round counter centered at the top; gold/diamonds remain left and kills remain right.
+- Removed all three batch action buttons and visible automatic-operations controls, including mobile automatic casting. Team training moved to a full-width left roster button named 전체 강화 (same eight levels, gold costs and +12 percentage points attack multiplier per level). Ultimate auto-fire remains beside ultimate controls.
+- Desktop layout uses two columns, reclaiming the entire right rail for the field. Canvas retains its original 900:420 coordinate system and aspect ratio; desktop zoom and hit testing remain proportional. Mobile uses a single column.
+- Older saves resume with hidden automation disabled; unit lock flags and ultimate automation preference are preserved.
