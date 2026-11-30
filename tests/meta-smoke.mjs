@@ -18,6 +18,6 @@ try{
  await page.getByRole('button',{name:'도감 · 기록',exact:true}).click();assert.equal(await page.locator('.meta-group').count(),30);assert.equal(await page.locator('#profileAchievements > div').count(),10);await page.locator('#profileDialog').getByRole('button',{name:'닫기',exact:true}).click();
  await page.locator('#launchTour').click();await page.waitForFunction(()=>!state.setup&&!runConfig.practice);
  const result=await page.evaluate(()=>{const g=groups[0],u=addUnit('group',g.id);recordRunDamage(u,100);recordRunDamage(u,200);spendRunGold(100);state.units=state.units.filter(v=>v!==u);const result=makeShowResult(false);return {damage:result.lineup[0].damage,spent:result.summary.spent,collection:collectionLevel(g),board:result.board,aura:supportAura([.25,.20]),growth:rosterGrowth({members:Array(9)},{level:3,mythic:true},7)}});
- assert.equal(result.damage,300);assert.equal(result.spent,100);assert.equal(result.collection,1);assert.equal(result.board,'s4-normal');assert.equal(result.aura,.32);assert.equal(result.growth,1.12);assert.deepEqual(errors,[]);
+ assert.equal(result.damage,300);assert.equal(result.spent,100);assert.equal(result.collection,1);assert.equal(result.board,'normal');assert.equal(result.aura,.32);assert.equal(result.growth,1.12);assert.deepEqual(errors,[]);
  console.log('PASS isolated practice, collection, cumulative damage, achievements, daily UI and balance rules');
 }finally{await browser.close()}

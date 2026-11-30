@@ -18,7 +18,7 @@ try{
   let outcome='limit';finish=(win,reason)=>{outcome=win?'clear':reason||'loss';state.done=true;state.active=false;state.autoCast=false};
   try{
    const rng=hashSeed('QA:'+seed+':'+mode+':'+policy),source=fullGroups,chosen=selectReleasePool(source,[],rng).map(g=>g.id);
-   runConfig={season:3,rankSeason:4,balanceRevision:1,qa:true,mode,seed:rng,day:'',rules:activeCatalog.rules,pool:chosen};preparePool(chosen,source);restart();state.guideDismissed=true;state.autoCast=false;
+   runConfig={economyVersion:3,balanceRevision:1,qa:true,mode,seed:rng,day:'',rules:activeCatalog.rules,pool:chosen};preparePool(chosen,source);restart();state.guideDismissed=true;state.autoCast=false;
    let actions=0;const started=performance.now(),targetCap=mode==='endless'?60:modeLimit();
    function act(){
     for(const g of groups)if(materials(g).every(Boolean)&&state.gold>=combineCost(g)){combine(g.id);actions++}

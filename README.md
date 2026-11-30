@@ -169,3 +169,6 @@ Disable resume until the initial IndexedDB/local snapshot comparison completes (
 
 ### v0.14.8 — Season 04 foundations
 Group-size progression (up to +12% at high investment for 9-member groups), capped distinct-support aura stacking, targeted minor buffs and shared catalog rules including IVE. New runs use separate S4 leaderboards; old runs remain playable but cannot submit to S4. Practice, collection milestones, cosmetic achievements, cumulative show summaries and daily preview use existing profile storage. No assets or economy prices changed. Large-scale QA is separate from ordinary smoke tests. The 5,000-run workflow must complete before any final balance claim.
+
+### v0.14.9 — Unified rankings
+Remove season selection and new season identifiers. Use the existing unseasoned grd_scores table (both public score tables were empty at migration inspection), fold local/profile bests by difficulty and daily date, and retain legacy save format compatibility via economyVersion. Practice remains excluded. No combat or economy adjustments in this patch.
