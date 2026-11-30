@@ -1,0 +1,66 @@
+name: GRD 5000-run balance QA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/balance-qa.yml'
+permissions:
+  contents: read
+jobs:
+  balance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/grd-http.log 2>&1 &
+      - name: Run deterministic shard
+        env:
+          GRD_QA_TOTAL: '5000'
+          GRD_QA_SHARDS: '20'
+          GRD_QA_SHARD: ${{ matrix.shard }}
+        run: |
+          set -o pipefail
+          node tests/full-run-qa.mjs | tee balance-${{ matrix.shard }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balance-${{ matrix.shard }}
+          path: balance-*.jsonl
+  report:
+    runs-on: ubuntu-24.04
+    needs: balance
+    if: always()
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: balance-*
+          merge-multiple: true
+      - run: |
+          python3 - <<'PY'
+          import glob,json,collections
+          rows=[]
+          for path in glob.glob('balance-*.jsonl'):
+              for line in open(path):
+                  try:
+                      r=json.loads(line)
+                      if isinstance(r,dict) and 'mode' in r and 'policy' in r: rows.append(r)
+                  except ValueError: pass
+          keys={(r['mode'],r['policy'],r['seed']) for r in rows}
+          print('Runs:',len(rows),'unique:',len(keys))
+          for mode in ['easy','normal','hard','hell','endless','daily']:
+              a=[r for r in rows if r['mode']==mode]
+              if a: print(mode,len(a),'clear',sum(r['outcome']=='clear' for r in a),'mean round',round(sum(r['round'] for r in a)/len(a),2),dict(collections.Counter(r['outcome'] for r in a)))
+          for g in sorted(set(g for r in rows for g in r['pool'])):
+              a=[r for r in rows if g in r['pool']]
+              print(g,'appearances',len(a),'clear',sum(r['outcome']=='clear' for r in a),'mean round',round(sum(r['round'] for r in a)/len(a),2))
+          assert len(rows)==len(keys)==5000
+          PY

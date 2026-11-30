@@ -166,3 +166,6 @@ Versioned snapshots choose the newest local/IndexedDB value; legacy equal-versio
 
 ### v0.14.7 — Guard initial resume and exercise browser storage
 Disable resume until the initial IndexedDB/local snapshot comparison completes (unless a current in-memory save already exists). Add real Chromium storage/reload regression in addition to mocked failure tests.
+
+### v0.14.8 — Season 04 foundations
+Group-size progression (up to +12% at high investment for 9-member groups), capped distinct-support aura stacking, targeted minor buffs and shared catalog rules including IVE. New runs use separate S4 leaderboards; old runs remain playable but cannot submit to S4. Practice, collection milestones, cosmetic achievements, cumulative show summaries and daily preview use existing profile storage. No assets or economy prices changed. Large-scale QA is separate from ordinary smoke tests. The 5,000-run workflow must complete before any final balance claim.

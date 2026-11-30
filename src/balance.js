@@ -23,7 +23,7 @@ function groupBase(g){return g.combat?.damage??defaultGroupDamage(g)}
 function groupAttackProfile(role){return role==='저격'?{interval:1.05,range:320}:role==='광역'?{interval:1.05,range:205}:role==='감속'?{interval:.85,range:200}:role==='지원'?{interval:.65,range:195}:{interval:.75,range:220}}
 function recommendedGroupCombat(g){if(!g.members?.length)throw Error('멤버 이름을 먼저 입력하세요.');const bare={...g,combat:{}},base=groupAttackProfile(g.role);const original=groups.find(x=>x.id===g.id),skill=Object.hasOwn(skillProfiles,g.id)&&original?.role===g.role?groupSkill(bare):g.role==='속사'?{name:'TEMPO UP',kind:'tempo',every:5,power:1.45}:groupSkill({...bare,id:''});return {damage:Math.round(groupBase(bare)*100)/100,...base,skill:{...skill,radius:skill.radius??110}}}
 const trainingCosts=[1500,2500,3500,5000,6500,8500,11000,14000];
-function trainTeam(){if(!state||state.done||state.paused)return false;const cost=trainingCost();if(!cost||state.gold<cost)return false;state.gold-=cost;state.training++;soundEffect('upgrade');log('TEAM TRAINING +'+state.training,'good');render();return true}
+function trainTeam(){if(!state||state.done||state.paused)return false;const cost=trainingCost();if(!cost||state.gold<cost)return false;spendRunGold(cost);state.training++;soundEffect('upgrade');log('TEAM TRAINING +'+state.training,'good');render();return true}
 function teamBoost(){return 1+.12*(state.training||0)}
 // Control is independent of damage. Overlapping slows use the strongest live effect, not addition.
 const controlProfiles={
@@ -69,16 +69,18 @@ const supportProfiles={
  qwer:{aura:.20,radius:180,cheer:.18,skillRadius:220},
  bestie:{aura:.18,radius:170,cheer:.28,skillRadius:180},
  candytune:{aura:.25,radius:205,cheer:.23,skillRadius:240},
- cutiestreet:{aura:.22,radius:210,cheer:.22,skillRadius:230,skillSlow:[.35,2],slowRadius:100,ultimateSlow:[.55,5]},
+ cutiestreet:{aura:.22,radius:210,cheer:.22,skillRadius:230,skillSlow:[.40,2.2],slowRadius:110,ultimateSlow:[.55,5]},
  hearts2hearts:{aura:.24,radius:255,cheer:.20,skillRadius:270},
  gfriend:{aura:.22,radius:205,cheer:.34,skillRadius:240},
- isegye:{aura:.21,radius:205,cheer:.18,skillRadius:240,charge:.65},
- fiftyfifty:{aura:.19,radius:190,cheer:.18,skillRadius:220,ultimateSlow:[.50,5]}
+ isegye:{aura:.21,radius:205,cheer:.18,skillRadius:240,charge:.85},
+ fiftyfifty:{aura:.21,radius:195,cheer:.20,skillRadius:225,ultimateSlow:[.60,6]}
 };
 const defaultSupportProfile={aura:.20,radius:180,cheer:.18,skillRadius:220};
 function supportProfile(g){return supportProfiles[g.id]||defaultSupportProfile}
 function supportDescription(g){if(g.role!=='지원')return '';const p=supportProfile(g);return '지원 범위 '+p.radius+' · 공격 간격 '+Math.round(p.aura*100)+'% 감소 · 스킬 대기시간 '+p.cheer+'초 단축'+(p.charge?' · 주변 다른 그룹 궁극기 '+p.charge+'초 충전':'')+(p.skillSlow?' · 스킬 광역 감속 '+Math.round(p.skillSlow[0]*100)+'% / '+p.skillSlow[1]+'초':'')}
-function supportInterval(u,deployed){let strongest=0;const s=slots[u.slot];for(const v of deployed){if(v===u||v.type!=='group')continue;const g=groupOf(v);if(g?.role!=='지원')continue;const p=supportProfile(g);if(Math.hypot(slots[v.slot].x-s.x,slots[v.slot].y-s.y)<p.radius)strongest=Math.max(strongest,p.aura)}return strongest?(1-strongest)*(perk('harmonies')?.92:1):1}
+function supportAura(rates){return Math.min(.36,[...rates].sort((a,b)=>b-a).slice(0,4).reduce((s,v,i)=>s+v*[1,.35,.15,.05][i],0))}
+function supportInterval(u,deployed){const rates=new Map(),s=slots[u.slot];for(const v of deployed){if(v===u||v.type!=='group')continue;const g=groupOf(v);if(g?.role!=='지원'||g.id===u.gid)continue;const p=supportProfile(g);if(Math.hypot(slots[v.slot].x-s.x,slots[v.slot].y-s.y)<p.radius)rates.set(g.id,p.aura)}const reduction=supportAura([...rates.values()]);return reduction?Math.max(.60,(1-reduction)*(perk('harmonies')?.92:1)):1}
+function rosterGrowth(g,u,level){return 1+Math.max(0,Math.min(5,g.members.length-4))*.024*Math.min(1,(level/7+(u.level-1)*.30+(u.mythic?.2:0))/.95)}
 function cheerSkill(u,g,e,source,deployed){const p=supportProfile(g),nearby=deployed.filter(v=>v!==u&&Math.hypot(slots[v.slot].x-source.x,slots[v.slot].y-source.y)<p.skillRadius);for(const v of nearby)v.cd=Math.max(0,v.cd-p.cheer);if(p.charge&&state.wave){for(const id of new Set(nearby.filter(v=>v.type==='group'&&v.gid!==g.id).map(v=>v.gid))){const q=ultimateEntry(id),sk=ultimateFor(groupAny(id));q.charge=Math.min(sk.charge,q.charge+p.charge)}}if(p.skillSlow){const target=point(e.d);for(const other of state.enemies){const q=point(other.d);if(other.hp>0&&Math.hypot(q.x-target.x,q.y-target.y)<=p.slowRadius)applyControl(other,{slow:p.skillSlow})}}return nearby}
 function combatHit(u,e,st,source,deployed){const g=u.type==='group'?groupOf(u):null,d=g?dealerProfiles[g.id]:null;const critConfig=d?.crit||[.25,2.1];let damage=st.damage,crit=st.role==='치명타'&&runRandom()<Math.min(1,critConfig[0]+.12*perk('critical'));if(crit)damage*=critConfig[1];
  const p=point(e.d),skill=g?groupSkill(g):null;u.attacks=(u.attacks||0)+1;const proc=skill&&u.attacks%Math.max(2,skill.every-perk('encore')-perk('rehearsal')-synergyBoost(u).skill)===0;

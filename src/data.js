@@ -560,7 +560,7 @@ const releaseRoster=[
   "agency": "JYP",
   "country": "대한민국",
   "combat": {
-   "damage": 330,
+   "damage": 342,
    "interval": 1.12,
    "range": 215,
    "effect": "shockwave",
@@ -1023,7 +1023,7 @@ const releaseRoster=[
   "agency": "하이업",
   "country": "대한민국",
   "combat": {
-   "damage": 290,
+   "damage": 300,
    "interval": 0.7,
    "range": 210,
    "effect": "tempo",

@@ -10,6 +10,7 @@ on:
       - 'tests/freeze-smoke.mjs'
       - 'tests/full-run-qa.mjs'
       - 'tests/storage-regression.mjs'
+      - 'tests/meta-smoke.mjs'
       - '.github/workflows/mobile-qa.yml'
   workflow_dispatch:
 permissions:
@@ -38,6 +39,9 @@ jobs:
       - name: Save recovery regression
         if: always()
         run: node tests/storage-regression.mjs
+      - name: Collection, practice and summary regression
+        if: always()
+        run: node tests/meta-smoke.mjs
       - name: Desktop interaction regression
         if: always()
         run: node tests/battle-polish.mjs

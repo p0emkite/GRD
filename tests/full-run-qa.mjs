@@ -9,7 +9,8 @@ try{
  const catalog=await page.evaluate(()=>{const raw=normalizeCatalog({groups:releaseRoster});const g=raw.groups.find(g=>g.id==='aespa');g.combat.damage=999;g.reveal='assets/qa.png';const legacy=releaseCatalog(raw).groups.find(g=>g.id==='aespa');raw.balanceRevision=1;const edited=releaseCatalog(raw).groups.find(g=>g.id==='aespa');return {legacy:legacy.combat.damage,edited:edited.combat.damage,media:edited.reveal}});
  assert.deepEqual(catalog,{legacy:225,edited:999,media:'assets/qa.png'});
  const modes=['easy','normal','hard','hell','endless','daily'],policies=['early','late','gamble','balanced','upgrade','random'],seeds=Math.max(1,Math.min(1000,Number(process.env.GRD_QA_SEEDS)||1)),rows=[];
- for(const mode of modes)for(const policy of policies)for(let seed=1;seed<=seeds;seed++){
+ const cases=process.env.GRD_QA_TOTAL?Array.from({length:Number(process.env.GRD_QA_TOTAL)},(_,i)=>({mode:modes[Math.floor(i/policies.length)%modes.length],policy:policies[i%policies.length],seed:Math.floor(i/36)+1})).filter((_,i)=>i%Number(process.env.GRD_QA_SHARDS||1)===Number(process.env.GRD_QA_SHARD||0)):modes.flatMap(mode=>policies.flatMap(policy=>Array.from({length:seeds},(_,i)=>({mode,policy,seed:i+1}))));
+ for(const {mode,policy,seed} of cases){
  const out=await page.evaluate(({mode,policy,seed})=>{
   const stubs={render,log,toast,soundEffect,playCombatSFX,battleBanner,showGroupReveal,saveRun,showPendingAugment,finish,playRankImpact};
   const noop=()=>{};render=log=toast=soundEffect=playCombatSFX=battleBanner=saveRun=showPendingAugment=playRankImpact=noop;
@@ -17,7 +18,7 @@ try{
   let outcome='limit';finish=(win,reason)=>{outcome=win?'clear':reason||'loss';state.done=true;state.active=false;state.autoCast=false};
   try{
    const rng=hashSeed('QA:'+seed+':'+mode+':'+policy),source=fullGroups,chosen=selectReleasePool(source,[],rng).map(g=>g.id);
-   runConfig={season:3,balanceRevision:1,mode,seed:rng,day:'',rules:activeCatalog.rules,pool:chosen};preparePool(chosen,source);restart();state.guideDismissed=true;state.autoCast=false;
+   runConfig={season:3,rankSeason:4,balanceRevision:1,qa:true,mode,seed:rng,day:'',rules:activeCatalog.rules,pool:chosen};preparePool(chosen,source);restart();state.guideDismissed=true;state.autoCast=false;
    let actions=0;const started=performance.now(),targetCap=mode==='endless'?60:modeLimit();
    function act(){
     for(const g of groups)if(materials(g).every(Boolean)&&state.gold>=combineCost(g)){combine(g.id);actions++}
@@ -29,7 +30,7 @@ try{
     if(!canRecruit()&&state.gold>=300&&capacity()<18){if(expandStage()){actions++;return}}
     if(gs.length&&state.gold>=200){const u=gs.sort((a,b)=>policy==='upgrade'?stats(b).damage-stats(a).damage:progressFor(a.gid).level-progressFor(b.gid).level)[0];selected=u.id;const before=state.gold;upgrade();if(state.gold<before){actions++;return}}
     if(state.gold>=100&&!canRecruit()){const duplicates=state.units.filter(u=>u.type==='member'&&!u.locked&&state.units.some(v=>v.id!==u.id&&v.type==='member'&&v.name===u.name));const u=duplicates[0]||state.units.find(u=>u.type==='member'&&!goal?.members.includes(u.name));if(u){if(policy==='random'&&runRandom()<.5)sell(u.id);else recastMember(u.id);actions++;return}}
-    if(state.gold>=trainingCost()&&trainingCost()){trainTeam();actions++}
+    if(gs.some(u=>mythicCost(u))){const u=gs.find(u=>mythicCost(u));selected=u.id;if(ascendSelected()){actions++;return}}if(gs.some(u=>masteryCost(u)&&state.gold>=masteryCost(u))){selected=gs.find(u=>masteryCost(u)&&state.gold>=masteryCost(u)).id;if(masterSelected()){actions++;return}}if(state.gold>=trainingCost()&&trainingCost()){trainTeam();actions++}
     if(policy==='early'&&!gs.length&&state.gold>=100){const u=state.units.find(u=>u.type==='member'&&u.level<3);if(u){selected=u.id;upgrade();actions++}}
    }
    const maxTicks=targetCap*1100+2000;
