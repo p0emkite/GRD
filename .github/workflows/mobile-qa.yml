@@ -12,6 +12,7 @@ on:
       - 'tests/storage-regression.mjs'
       - 'tests/meta-smoke.mjs'
       - 'tests/late-game-qa.mjs'
+      - 'tests/evolution-regression.mjs'
       - '.github/workflows/mobile-qa.yml'
   workflow_dispatch:
 permissions:
@@ -43,6 +44,9 @@ jobs:
       - name: Collection, practice and summary regression
         if: always()
         run: node tests/meta-smoke.mjs
+      - name: Evolution economy regression
+        if: always()
+        run: node tests/evolution-regression.mjs
       - name: Desktop interaction regression
         if: always()
         run: node tests/battle-polish.mjs

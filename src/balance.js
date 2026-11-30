@@ -17,9 +17,10 @@ function setFocus(id){if(!state||state.done||state.paused||(id!==''&&!groups.som
 function castCost(kind){return kind==='normal'?100:kind==='gamble'?400:0}
 // The target bonus is one branch of the normal draw, not a separate paid casting mode.
 // Only missing, unlocked recipe materials qualify. The ordinary random pool remains available.
-function focusDrawRate(w){return w<=5?.32:w<=10?.28:w<=15?.22:.15}
+function focusDrawRate(w){return w<=5?.25:w<=10?.22:w<=15?.20:.15}
 function normalDraw(exclude=null){const pool=exclude===null?members:members.filter(n=>n!==exclude);if(!pool.length)return null;const target=focusGroup(),needed=target?target.members.filter(n=>pool.includes(n)&&!state.units.some(u=>u.type==='member'&&u.name===n&&!u.locked)):[];if(needed.length&&runRandom()<focusDrawRate(state.wave))return pick(needed);const missing=pool.filter(n=>!state.units.some(u=>u.type==='member'&&u.name===n));return pick(missing.length&&runRandom()<Math.min(.95,.65+.15*perk('talent')+.10*perk('contract'))?missing:pool)}
-function gambleTier(){const r=runRandom();return r<.01?3:r<.1?2:1}
+const gambleTierRates={three:.005,two:.09};
+function gambleTier(){const r=runRandom();return r<gambleTierRates.three?3:r<gambleTierRates.three+gambleTierRates.two?2:1}
 function duplicateFactor(u){if(u.slot<0)return 1;const copies=state.units.filter(v=>v.slot>=0&&v.type==='group'&&v.gid===u.gid).sort((a,b)=>b.level-a.level||a.id-b.id);const i=copies.findIndex(v=>v.id===u.id);return [1,.65,.38,.23,.16][i]??.10}
 function groupBase(g){return g.combat?.damage??defaultGroupDamage(g)}
 // Shared by the game engine and Creator Studio: unmodified base combat rules.

@@ -73,3 +73,5 @@ jobs:
                   print(mode,field,'count',len(values),'mean',round(sum(values)/len(values),2) if values else None)
           assert len(rows)==len(keys)==10000
           PY
+
+# v0.15.2 evolution economy: rerun the same 10,000 deterministic cases.
