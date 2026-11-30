@@ -27,7 +27,7 @@ function groupBase(g){return g.combat?.damage??defaultGroupDamage(g)}
 function groupAttackProfile(role){return role==='저격'?{interval:1.05,range:320}:role==='광역'?{interval:1.05,range:205}:role==='감속'?{interval:.85,range:200}:role==='지원'?{interval:.65,range:195}:{interval:.75,range:220}}
 function recommendedGroupCombat(g){if(!g.members?.length)throw Error('멤버 이름을 먼저 입력하세요.');const bare={...g,combat:{}},base=groupAttackProfile(g.role);const original=groups.find(x=>x.id===g.id),skill=Object.hasOwn(skillProfiles,g.id)&&original?.role===g.role?groupSkill(bare):g.role==='속사'?{name:'TEMPO UP',kind:'tempo',every:5,power:1.45}:groupSkill({...bare,id:''});return {damage:Math.round(groupBase(bare)*100)/100,...base,skill:{...skill,radius:skill.radius??110}}}
 const trainingCosts=[1000,1800,3000,4500,6500,8500,11000,14000];
-function trainTeam(){if(!state||state.done||state.paused)return false;const cost=trainingCost();if(!cost||state.gold<cost)return false;spendRunGold(cost);state.training++;soundEffect('upgrade');log('TEAM TRAINING +'+state.training,'good');render();return true}
+function trainTeam(){if(!state||state.done||state.paused||state.setup)return false;const cost=trainingCost();if(!cost||state.gold<cost)return false;spendRunGold(cost);state.training++;soundEffect('upgrade');log('전체 강화 +'+state.training+' · 전체 공격력 ×'+teamBoost().toFixed(2),'good');render();safeUI('save team training',()=>saveRun(false));return true}
 function teamBoost(){return 1+.12*(state.training||0)}
 // Control is independent of damage. Overlapping slows use the strongest live effect, not addition.
 const controlProfiles={
