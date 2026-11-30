@@ -1,10 +1,11 @@
-name: Normal balance audit (1000 runs)
+name: Normal balance audit v0.15.8 (1000 runs)
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - '.github/workflows/balance-audit-1000.yml'
+      - 'tests/balance-audit.mjs'
 permissions:
   contents: read
 jobs:
