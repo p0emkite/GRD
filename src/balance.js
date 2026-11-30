@@ -46,7 +46,7 @@ const dealerProfiles={
  bp:{desc:'보스 피해 +20%',boss:1.2},
  itzy:{desc:'스킬 2연타 · 총 스킬 피해 +10%',hits:2,burst:1.10},
  izna:{desc:'같은 적 연속 타격마다 +6% · 최대 +24%',focus:true},
- aespa:{desc:'집중 광역 · 일반 범위 72 / 스킬 130, 범위 피해 강화',splash:[72,.41,130,.87]},
+ aespa:{desc:'집중 광역 · 일반 범위 72 / 스킬 130, 범위 피해 41% / 87%',splash:[72,.41,130,.87]},
  babymonster:{desc:'넓은 폭발 · 일반 85 / 스킬 155 범위',splash:[85,.36,155,.77]},
  nmixx:{desc:'단일 강화와 광역 공격 교대 · 스킬은 광역',mix:true},
  rescene:{desc:'스킬에 3초 잔향 피해 · 총 공격력 45%',dot:true},

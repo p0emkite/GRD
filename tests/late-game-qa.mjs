@@ -52,4 +52,16 @@ try{
   await page.locator('#practiceDialog').getByRole('button',{name:'닫기',exact:true}).click();
  }
  assert.deepEqual(errors,[]);console.log('PASS five responsive practice dialog viewports and reduced-motion mode');
+ await page.setViewportSize({width:1920,height:1080});await page.locator('#launchTour').click();await page.waitForFunction(()=>!state.setup);
+ const frames=await page.evaluate(async()=>{
+  runConfig.qa=true;state.stageLevel=stageCaps.length;state.wave=25;state.cleared=24;state.speed=3;state.nextIn=600;state.units=[];state.enemies=[];state.batches=[{wave:25,total:50,spawned:50,pending:50,timer:0}];
+  for(let i=0;i<18;i++)addUnit('group',groups[i%groups.length].id,-1,0,3);
+  for(let i=0;i<50;i++)state.enemies.push({d:i*length/50,hp:1e9,max:1e9,shield:0,boss:false,kind:'basic',speed:80,slow:0,wave:25,timeLeft:Infinity,age:0,phase:0});
+  state.autoUltimate=true;for(const g of groups)ultimateEntry(g.id).charge=ultimateFor(g).charge;render();
+  const issues=runtimeIssues.length,begin=state.elapsed,samples=[];let prev=performance.now(),maxEffects=0,maxFX=0;
+  for(let i=0;i<120;i++){const now=await new Promise(requestAnimationFrame);samples.push(Math.max(0,now-prev));prev=now;maxEffects=Math.max(maxEffects,effects.length);maxFX=Math.max(maxFX,activeSkillFX.length)}
+  samples.sort((a,b)=>a-b);return {units:state.units.length,enemies:state.enemies.length,speed:state.speed,elapsed:state.elapsed-begin,medianMs:samples[60],p95Ms:samples[114],maxEffects,maxFX,fault:!!runtimeFault,issues:runtimeIssues.slice(issues)};
+ });
+ assert.equal(frames.units,18);assert.equal(frames.enemies,50);assert.equal(frames.speed,3);assert.ok(frames.elapsed>0);assert.equal(frames.fault,false);assert.deepEqual(frames.issues,[]);assert.ok(frames.maxEffects<=180&&frames.maxFX<=24);assert.deepEqual(errors,[]);
+ console.log('PASS 3x crowded battle headless frame sample',JSON.stringify(frames));
 }finally{await browser.close()}
