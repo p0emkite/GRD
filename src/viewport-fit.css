@@ -4,8 +4,8 @@ html.desktop-fit body{min-height:100dvh;height:auto;display:flex;flex-direction:
 html.desktop-fit body>header{zoom:var(--game-scale,1);width:auto;max-width:none;margin:0;flex:none;align-self:stretch}
 html.desktop-fit main.integrated-main{zoom:var(--game-scale,1);width:1840px;max-width:none;min-width:1840px;flex:0 0 auto;margin:0 auto;padding:8px 12px;box-sizing:border-box}
 html.desktop-fit .integrated-main .integrated-arena{width:100%;max-width:none}
-html.desktop-fit .integrated-arena .stage-row{display:grid;grid-template-columns:minmax(195px,16%) minmax(0,1fr) minmax(165px,14%);gap:8px}
-html.desktop-fit .integrated-arena .stage-rail{max-height:580px;min-height:0;overflow:auto}
+html.desktop-fit .integrated-arena .stage-row{display:grid;grid-template-columns:minmax(195px,16%) minmax(0,1fr);gap:8px}
+html.desktop-fit .integrated-arena .stage-rail{max-height:700px;min-height:0;overflow:hidden}
 html.desktop-fit .integrated-arena .stage-row .board{width:100%;max-width:none}
 html.desktop-fit .integrated-arena .battle-toolbar{flex-wrap:nowrap}
 #settingsDialog #audioTest{margin-top:8px;min-height:35px;width:100%;font-size:12px;background:#26394a;border:1px solid #52677f;box-shadow:none}
