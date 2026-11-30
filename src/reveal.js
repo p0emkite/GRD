@@ -1,9 +1,9 @@
 'use strict';
 // Preserve the original debut visuals and duration; pause ownership is scoped to one run.
 let revealTimer=0,revealAudio=null,revealEpoch=0,revealOwnsPause=false,revealRun=null,revealDeadline=0;
-const repeatRevealMs=6500;
+const repeatRevealMs=300,repeatAudioMs=6500;let repeatFlashTimer=0;
 function stopReveal(){
- revealEpoch++;clearTimeout(revealTimer);revealTimer=0;revealDeadline=0;
+ revealEpoch++;clearTimeout(revealTimer);clearTimeout(repeatFlashTimer);repeatFlashTimer=0;revealTimer=0;revealDeadline=0;
  const owner=revealRun,owned=revealOwnsPause;revealRun=null;revealOwnsPause=false;
  if(owned&&state===owner&&!state.done&&!state.setup)state.paused=false;
  const audio=revealAudio;revealAudio=null;if(audio)safeUI('stop reveal audio',()=>audio.pause());
@@ -13,13 +13,14 @@ function finishGroupReveal(epoch){if(epoch!==revealEpoch)return;stopReveal();ren
 function checkRevealDeadline(){if(revealDeadline&&Date.now()>=revealDeadline)finishGroupReveal(revealEpoch)}
 function showGroupReveal(g){
  if(!g||!state)return;
- const first=!state.revealed.has(g.id);stopReveal();const epoch=revealEpoch,ms=first?6500:repeatRevealMs;
+ const first=!state.revealed.has(g.id);stopReveal();const epoch=revealEpoch,ms=first?6500:repeatAudioMs;
  revealRun=state;revealDeadline=Date.now()+ms;revealTimer=setTimeout(()=>finishGroupReveal(epoch),ms);
  try{
- const layer=$('groupCinematic'),img=layer.querySelector('img'),name=layer.querySelector('.reveal-name'),art=first?(g.reveal||g.photo||g.logo):(g.logo||'');
- layer.classList.toggle('repeat-logo',!first);name.textContent=g.name;name.hidden=!first&&!!art;img.hidden=!art;if(art){img.onerror=()=>{if(epoch===revealEpoch){img.hidden=true;name.hidden=false}};img.src=art}layer.style.setProperty('--group-accent',g.color);
+ const layer=$(first?'groupCinematic':'groupFlash'),img=layer.querySelector('img'),name=layer.querySelector('.reveal-name'),art=first?(g.reveal||g.photo||g.logo):(g.logo||'');
+ name.textContent=g.name;name.hidden=!first&&!!art;img.hidden=!art;if(art){img.onerror=()=>{if(epoch===revealEpoch){img.hidden=true;name.hidden=false}};img.src=art}layer.style.setProperty('--group-accent',g.color);
  layer.hidden=false;void layer.offsetWidth;layer.classList.add('playing');
- {revealOwnsPause=!state.paused;state.paused=true;safeUI('reveal drag',clearDrag);safeUI('reveal choice',closeChoice);safeUI('reveal focus',()=>$('revealSkip').focus({preventScroll:true}))}
+ if(first){revealOwnsPause=!state.paused;state.paused=true;safeUI('reveal drag',clearDrag);safeUI('reveal choice',closeChoice);safeUI('reveal focus',()=>$('revealSkip').focus({preventScroll:true}))}
+ if(!first)repeatFlashTimer=setTimeout(()=>{if(epoch!==revealEpoch)return;layer.hidden=true;layer.classList.remove('playing')},repeatRevealMs);
  state.revealed.add(g.id);
  if(g.audio&&prefs.masterOn!==false&&prefs.bgmOn!==false){safeUI('reveal audio',()=>{const a=new Audio(g.audio);a.volume=Math.max(0,Math.min(1,Number(prefs.bgm)||0));revealAudio=a;void a.play().catch(()=>{})})}
  }catch(e){recordRuntimeIssue('group reveal',e);finishGroupReveal(epoch)}
