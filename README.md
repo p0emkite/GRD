@@ -191,3 +191,9 @@ Replaced FIFTY FIFTY in the canonical 30-group web roster with six-member 오마
 - A group missing exactly one unlocked material can be completed directly for 3 diamonds plus the existing group combination gold cost, even on a full board. No temporary deployment slot or additional random draw.
 - Ultimate auto-toggle sits beside ultimate chips; board sort uses Korean group names and member names, placing groups first within their group and preserving unit data/locks.
 - Field danger at 50/60 enemies: non-interactive red pulse and short siren, rate-limited to once per six seconds; respects audio and reduced-motion settings. No wave or combat stat changes.
+
+## v0.15.5 — Battle information and challenge bosses
+- Always-visible compact role/specialty labels in left roster from live combat profiles. Sort all completed groups first, then Korean group name and member name; no stat changes.
+- Repeat reveals restore the 300ms battlefield logo overlay without pausing combat. Registered BGM plays for up to 6.5s independently; another reveal replaces current audio. First reveal unchanged.
+- End results show MVP debut art (same asset priority as pool preview) and challenge rewards.
+- Optional challenge boss offer on R6, 11, 16, 21, 26 and every fifth round thereafter; one attempt per offer, no entry cost. Diamonds 3/4/5/6/7..., HP = wave HP × 3.2/3.6/4.0/4.4/4.8 (cap 5), 40/38/36/34/32 seconds (floor 25). Challenge counts toward field cap, has boss control resistance but no regular boss patterns, augment or gold rewards; timeout removes challenge only. Independent of normal wave completion, persisted in run snapshots. Not offered in practice. Initial balance requires live playtesting.
