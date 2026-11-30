@@ -1,0 +1,61 @@
+name: Normal balance audit (1000 runs)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/balance-audit-1000.yml'
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run 50 deterministic full simulations
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          node tests/balance-audit.mjs --runs=50 --offset=$((SHARD * 50)) > audit-${SHARD}.jsonl
+          tail -n 1 audit-${SHARD}.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: balance-shard-${{ matrix.shard }}
+          path: audit-${{ matrix.shard }}.jsonl
+          retention-days: 14
+  summarize:
+    needs: simulate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: balance-shard-*
+          path: audit
+          merge-multiple: true
+      - name: Validate and aggregate exactly 1000 unique conditions
+        run: |
+          node --input-type=module <<'NODE'
+          import {readdirSync,readFileSync,appendFileSync,writeFileSync} from 'node:fs';
+          const rows=readdirSync('audit').filter(x=>x.endsWith('.jsonl')).flatMap(file=>readFileSync('audit/'+file,'utf8').trim().split('\n').map(JSON.parse).filter(r=>Number.isInteger(r.seed)));
+          if(rows.length!==1000||new Set(rows.map(r=>r.seed+':'+r.policy)).size!==1000)throw Error('Incomplete or duplicate runs');
+          const sum=(rs,key)=>rs.reduce((s,r)=>s+r[key],0);
+          const summarize=rs=>({runs:rs.length,clears:rs.filter(r=>r.outcome==='clear').length,meanWave:sum(rs,'wave')/rs.length,challengeAttempts:sum(rs,'attempts'),challengeWins:sum(rs,'wins'),challengeDiamonds:sum(rs,'diaEarned'),failureWaves:rs.filter(r=>r.outcome!=='clear').reduce((a,r)=>(a[r.wave]=(a[r.wave]||0)+1,a),{}),earlyThree:rs.filter(r=>r.first[2]!==null&&r.first[2]<10).length});
+          const report={...summarize(rows),byPolicy:Object.fromEntries(['focus','diverse','gamble'].map(p=>[p,summarize(rows.filter(r=>r.policy===p))]))};
+          console.log(JSON.stringify(report,null,2));writeFileSync('balance-summary.json',JSON.stringify(report,null,2));
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## Normal balance audit — 1000 scripted runs\n\n'+JSON.stringify(report,null,2)+'\n');
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: balance-summary
+          path: balance-summary.json
+          retention-days: 30
