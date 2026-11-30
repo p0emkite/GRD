@@ -27,9 +27,10 @@ try{
   try{
    const rng=hashSeed('QA:'+seed+':'+mode+':'+policy),source=fullGroups,chosen=selectReleasePool(source,[],rng).map(g=>g.id);
    runConfig={economyVersion:3,balanceRevision:1,qa:true,mode,seed:rng,day:'',rules:activeCatalog.rules,pool:chosen};preparePool(chosen,source);restart();state.guideDismissed=true;state.autoCast=false;
-   let actions=0,firstGroup=null,firstTwo=null,firstThree=null,firstMythic=null;const started=performance.now(),targetCap=mode==='endless'?60:modeLimit();
+   let challengeAttempts=0,actions=0,firstGroup=null,firstTwo=null,firstThree=null,firstMythic=null;const started=performance.now(),targetCap=mode==='endless'?60:modeLimit();
    function act(){
-    for(const g of groups)if(materials(g).every(Boolean)&&state.gold>=combineCost(g)){combine(g.id);actions++}
+    if(mode==='normal'&&challengeOffer()&&state.enemies.length<20&&startChallenge())challengeAttempts++;
+    for(const g of groups){if(materials(g).every(Boolean)&&state.gold>=combineCost(g)){combine(g.id);actions++}else if(canInstantCombine(g)){instantCombine(g.id);actions++}}
     for(const u of [...state.units])if(mergePartner(u)&&state.gold>=evolutionCost(u)&&mergeGroup(u.id))actions++;
     if(['balanced','late','upgrade'].includes(policy)&&Number.isFinite(pendingEvolutionCost())&&state.gold<pendingEvolutionCost())return;
     const gs=state.units.filter(u=>u.type==='group'),goal=[...groups].sort((a,b)=>policy==='late'?b.members.length-a.members.length:policy==='balanced'?Number(gs.some(u=>groupOf(u).role===a.role))-Number(gs.some(u=>groupOf(u).role===b.role))||a.members.length-b.members.length:a.members.length-b.members.length)[0];
@@ -56,10 +57,10 @@ try{
     tick(.05);
     while(state.augmentQueue.length){const a=state.augmentQueue.shift(),id=a.picks.find(x=>['grant','world','fanclub','agency','audition','casting'].includes(x))||a.picks[0];if(id){state.perks[id]=(state.perks[id]||0)+1;applyPerk(id)}}
     for(const id of new Set(state.units.filter(u=>u.type==='group').map(u=>u.gid)))if(ultimateEntry(id).charge>=ultimateFor(groupAny(id)).charge)fireUltimate(id);
-    if(i%20===0){const slotsUsed=state.units.map(u=>u.slot);if(!Number.isFinite(state.gold)||state.gold<0||!Number.isFinite(state.dia)||state.dia<0||new Set(slotsUsed).size!==slotsUsed.length||slotsUsed.some(s=>!isSlotOpen(s))||state.enemies.some(e=>!Number.isFinite(e.hp)||!Number.isFinite(e.d))||state.batches.some(b=>b.pending!==state.enemies.filter(e=>e.wave===b.wave).length||b.spawned>b.total))throw Error('state invariant at round '+state.wave)}
+    if(i%20===0){const slotsUsed=state.units.map(u=>u.slot);if(!Number.isFinite(state.gold)||state.gold<0||!Number.isFinite(state.dia)||state.dia<0||new Set(slotsUsed).size!==slotsUsed.length||slotsUsed.some(s=>!isSlotOpen(s))||state.enemies.some(e=>!Number.isFinite(e.hp)||!Number.isFinite(e.d))||state.batches.some(b=>b.pending!==state.enemies.filter(e=>e.wave===b.wave&&!e.challenge).length||b.spawned>b.total))throw Error('state invariant at round '+state.wave)}
     if(mode==='endless'&&state.cleared>=targetCap){outcome='round cap';break}
    }
-   return {mode,policy,seed,pool:chosen,round:state.wave,cleared:state.cleared,kills:state.kills,gold:state.gold,outcome,actions,firstGroup,firstTwo,firstThree,firstMythic,mastery:Math.max(0,...state.units.map(u=>u.mastery||0)),policyVersion:3,formed:Object.keys(state.discoveries),metrics:runMetrics(),ms:Math.round(performance.now()-started)};
+   return {mode,policy,seed,pool:chosen,round:state.wave,cleared:state.cleared,kills:state.kills,gold:state.gold,outcome,actions,firstGroup,firstTwo,firstThree,firstMythic,mastery:Math.max(0,...state.units.map(u=>u.mastery||0)),policyVersion:4,challengeAttempts,challengeWins:state.challengeWins||0,challengeDiamonds:state.challengeDiamondTotal||0,formed:Object.keys(state.discoveries),metrics:runMetrics(),ms:Math.round(performance.now()-started)};
   }finally{Object.assign(globalThis,stubs)}
  },{mode,policy,seed});rows.push(out);console.log(JSON.stringify(out))}
  console.log('FULL RUN QA',JSON.stringify({runs:rows.length,clear:rows.filter(x=>x.outcome==='clear').length,byMode:modes.map(mode=>({mode,runs:rows.filter(x=>x.mode===mode).length,meanRound:rows.filter(x=>x.mode===mode).reduce((s,x)=>s+x.round,0)/rows.filter(x=>x.mode===mode).length}))}));
