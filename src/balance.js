@@ -77,6 +77,8 @@ const supportProfiles={
  hearts2hearts:{aura:.24,radius:255,cheer:.20,skillRadius:270},
  gfriend:{aura:.22,radius:205,cheer:.34,skillRadius:240},
  isegye:{aura:.21,radius:205,cheer:.18,skillRadius:240,charge:.85},
+ ohmygirl:{aura:.22,radius:205,cheer:.24,skillRadius:235,ultimateSlow:[.60,6]},
+ // Legacy save compatibility only; not present in the release roster.
  fiftyfifty:{aura:.21,radius:195,cheer:.20,skillRadius:225,ultimateSlow:[.60,6]}
 };
 const defaultSupportProfile={aura:.20,radius:180,cheer:.18,skillRadius:220};

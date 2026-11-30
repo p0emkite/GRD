@@ -181,3 +181,6 @@ Smooth R21–50+ HP growth, later boss HP and time limits, increased late clear 
 
 ### v0.15.2 — Slower star progression
 New games start with 1800G/3 diamonds. Focus-draw branch 25/22/20/15%; conditional gamble 3-star chance 0.5% (0.1% per base attempt), 2-star unchanged. All manual/drag/batch/automatic merges charge 300G (1→2) or 1000G (2→3), with insufficient-fund checks, displayed costs and auto-casting reservation. No hard round restriction; rare augment grants remain available. Existing saved balances and tiers are preserved, new merges use new rules. MYTHIC unchanged. Target first 3-star 12–17R is a hypothesis, not a verified result.
+
+### v0.15.3 — OH MY GIRL roster replacement
+Replaced FIFTY FIFTY in the canonical 30-group web roster with six-member 오마이걸 (효정, 미미, 유아, 승희, 유빈, 아린). Support/control: damage 251, interval 0.85s, range 205; Dolphin every five attacks reduces nearby cooldowns by 0.24s, 22% attack-interval aura in radius 205; 비밀정원 slows all enemies 60% for six seconds, charge 45s, existing boss resistance applies. New roster, selection, daily release and Studio use the new ID; old assets are not transferred. Existing saved runs retain their original group and legacy support tuning. New artwork/audio can be registered separately. Added roster replacement regression to full-run QA.

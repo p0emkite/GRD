@@ -1086,28 +1086,29 @@ const releaseRoster=[
   }
  },
  {
-  "id": "fiftyfifty",
-  "name": "FIFTY FIFTY",
+  "id": "ohmygirl",
+  "name": "오마이걸",
   "members": [
-   "키나",
-   "문샤넬",
-   "예원",
-   "하나",
-   "아테나"
+   "효정",
+   "미미",
+   "유아",
+   "승희",
+   "유빈",
+   "아린"
   ],
   "role": "지원",
-  "color": "#f3bbdf",
-  "generation": "4세대",
-  "agency": "어트랙트",
+  "color": "#c9b5ed",
+  "generation": "3세대",
+  "agency": "WM엔터테인먼트",
   "country": "대한민국",
   "combat": {
-   "damage": 213,
+   "damage": 251,
    "interval": 0.85,
    "range": 205,
-   "effect": "heart",
-   "effectColor": "#f3bbdf",
+   "effect": "petals",
+   "effectColor": "#c9b5ed",
    "skill": {
-    "name": "Pookie",
+    "name": "Dolphin",
     "kind": "cheer",
     "every": 5,
     "power": 1.25,
@@ -1115,12 +1116,12 @@ const releaseRoster=[
    }
   },
   "ultimate": {
-   "name": "Cupid",
+   "name": "비밀정원",
    "kind": "freeze",
    "power": 1,
-   "charge": 43,
-   "duration": 5,
-   "effect": "heart"
+   "charge": 45,
+   "duration": 6,
+   "effect": "petals"
   }
  },
  {

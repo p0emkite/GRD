@@ -8,6 +8,14 @@ try{
  assert.deepEqual(pageErrors,[],'initialization');assert.equal(await page.evaluate(()=>bossName(5)),'악성 댓글러');
  const catalog=await page.evaluate(()=>{const raw=normalizeCatalog({groups:releaseRoster});const g=raw.groups.find(g=>g.id==='aespa');g.combat.damage=999;g.reveal='assets/qa.png';const legacy=releaseCatalog(raw).groups.find(g=>g.id==='aespa');raw.balanceRevision=1;const edited=releaseCatalog(raw).groups.find(g=>g.id==='aespa');return {legacy:legacy.combat.damage,edited:edited.combat.damage,media:edited.reveal}});
  assert.deepEqual(catalog,{legacy:225,edited:999,media:'assets/qa.png'});
+ const replacement=await page.evaluate(()=>{
+  const raw=normalizeCatalog({groups:releaseRoster.map(g=>g.id==='ohmygirl'?{...g,id:'fiftyfifty',name:'FIFTY FIFTY',members:['키나','문샤넬','예원','하나','아테나'],photo:'assets/old-group.png',audio:'assets/old-group.mp3'}:g),memberPhotos:{'키나':'assets/old-member.png'}});
+  raw.balanceRevision=1;
+  const cat=releaseCatalog(raw),g=cat.groups.find(g=>g.id==='ohmygirl'),p=supportProfile(g);
+  const pool=selectReleasePool(cat.groups,['ohmygirl'],42);
+  return {count:cat.groups.length,old:cat.groups.some(g=>g.id==='fiftyfifty'),members:g.members,damage:groupBase(g),skill:groupSkill(g).name,ultimate:ultimateFor(g).name,charge:ultimateFor(g).charge,slow:p.ultimateSlow,aura:p.aura,media:[g.photo,g.audio],oldPhoto:!!cat.memberPhotos['키나'],randomCount:pool.length,oldRandom:pool.some(g=>g.id==='fiftyfifty')};
+ });
+ assert.deepEqual(replacement,{count:30,old:false,members:['효정','미미','유아','승희','유빈','아린'],damage:251,skill:'Dolphin',ultimate:'비밀정원',charge:45,slow:[.60,6],aura:.22,media:['',''],oldPhoto:false,randomCount:7,oldRandom:false});
  const modes=['easy','normal','hard','hell','endless','daily'],policies=['early','late','gamble','balanced','upgrade','random'],seeds=Math.max(1,Math.min(1000,Number(process.env.GRD_QA_SEEDS)||1)),rows=[];
  const cases=process.env.GRD_QA_TOTAL?Array.from({length:Number(process.env.GRD_QA_TOTAL)},(_,i)=>({mode:modes[Math.floor(i/policies.length)%modes.length],policy:policies[i%policies.length],seed:Math.floor(i/36)+1})).filter((_,i)=>i%Number(process.env.GRD_QA_SHARDS||1)===Number(process.env.GRD_QA_SHARD||0)):modes.flatMap(mode=>policies.flatMap(policy=>Array.from({length:seeds},(_,i)=>({mode,policy,seed:i+1}))));
  for(const {mode,policy,seed} of cases){
