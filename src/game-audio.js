@@ -5,6 +5,7 @@ function audioOn(k){return prefs.masterOn!==false&&prefs[k+'On']!==false&&Number
 function ctxAudio(){try{if(!audioContext||audioContext.state==='closed'){audioContext=new (window.AudioContext||window.webkitAudioContext)();lastHitAudio=-10;if(typeof combatBus!=='undefined'){combatBus=null;combatNoise=null;combatLast.clear()}}return audioContext}catch(e){return null}}
 function tone(ctx,bus,frequency,at,duration,amp,type='sine',end=frequency){if(!ctx||amp<=0)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(frequency,at);o.frequency.exponentialRampToValueAtTime(Math.max(1,end),at+duration);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),at+.008);g.gain.exponentialRampToValueAtTime(.0001,at+duration);o.connect(g);g.connect(bus);o.start(at);o.stop(at+duration+.02);return o}
 function playSynthSFX(kind){if(!audioOn('sfx')||document.hidden)return;const ctx=ctxAudio();if(!ctx||ctx.state!=='running')return;const t=ctx.currentTime,v=.11*prefs.sfx;if(kind==='hit'){if(t-lastHitAudio<.085)return;lastHitAudio=t;tone(ctx,ctx.destination,560,t,.055,v*.18,'triangle',185);return}
+if(kind==='dangerSiren'){tone(ctx,ctx.destination,420,t,.28,v*.85,'triangle',880);tone(ctx,ctx.destination,880,t+.30,.30,v*.85,'triangle',420);return}
 const cues={cast:[523,784,1047],sell:[880,660,440],upgrade:[392,523,659,784],rare:[392,494,587,784,988],boss:[165,220,330,440],wave:[330,440,660],warning:[196,196,147],fail:[330,220,110],clear:[523,659,784,1047,1319],ultimate:[220,440,880,1320],skill:[659,988]};(cues[kind]||[440,660]).forEach((f,i)=>tone(ctx,ctx.destination,f,t+i*.075,kind==='clear'||kind==='rare'?.28:.14,v,kind==='warning'?'triangle':'sine',f*.96))}
 
 let audioActivated=false,audioResumeTask=null,observedAudio=null,mediaMode='',mediaRequest=null,mediaEpoch=0;
@@ -43,7 +44,7 @@ function playFallbackCue(kind){
  if(now-last<(key==='hit'?125:90)||activeCueMedia.size>=8)return false;mediaLast.set(key,now);
  try{const a=new Audio(fallbackCueMedia[key]);a.volume=Math.min(1,Number(prefs.sfx)*.65);activeCueMedia.add(a);const release=()=>activeCueMedia.delete(a);a.addEventListener('ended',release,{once:true});a.addEventListener('error',release,{once:true});void a.play().catch(release);setTimeout(release,1800);return true}catch{return false}
 }
-function playGameSFX(kind){if(!audioOn('sfx')||document.hidden)return;try{if(ctxAudio()?.state==='running'){playSynthSFX(kind);return}}catch(e){console.warn('SFX fallback',e)}playFallbackCue(kind)}
+function playGameSFX(kind){if(!audioOn('sfx')||document.hidden)return;try{if(ctxAudio()?.state==='running'){playSynthSFX(kind);return}}catch(e){console.warn('SFX fallback',e)}playFallbackCue(kind==='dangerSiren'?'warning':kind)}
 for(const event of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(event,e=>{if(e.isTrusted)void unlockGameAudio()},{capture:true,passive:true});
 window.addEventListener('pageshow',recoverGameAudio);window.addEventListener('focus',recoverGameAudio);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseOriginalMusic();for(const a of activeCueMedia)a.pause();activeCueMedia.clear()}else recoverGameAudio()});
