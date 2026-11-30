@@ -60,7 +60,8 @@ try{
     if(i%20===0){const slotsUsed=state.units.map(u=>u.slot);if(!Number.isFinite(state.gold)||state.gold<0||!Number.isFinite(state.dia)||state.dia<0||new Set(slotsUsed).size!==slotsUsed.length||slotsUsed.some(s=>!isSlotOpen(s))||state.enemies.some(e=>!Number.isFinite(e.hp)||!Number.isFinite(e.d))||state.batches.some(b=>b.pending!==state.enemies.filter(e=>e.wave===b.wave&&!e.challenge).length||b.spawned>b.total))throw Error('state invariant at round '+state.wave)}
     if(mode==='endless'&&state.cleared>=targetCap){outcome='round cap';break}
    }
-   return {mode,policy,seed,pool:chosen,round:state.wave,cleared:state.cleared,kills:state.kills,gold:state.gold,outcome,actions,firstGroup,firstTwo,firstThree,firstMythic,mastery:Math.max(0,...state.units.map(u=>u.mastery||0)),policyVersion:4,challengeAttempts,challengeWins:state.challengeWins||0,challengeDiamonds:state.challengeDiamondTotal||0,formed:Object.keys(state.discoveries),metrics:runMetrics(),ms:Math.round(performance.now()-started)};
+   if(firstThree!==null&&firstThree<10)throw Error('Early 3-star regression: '+firstThree);
+   return {mode,policy,seed,pool:chosen,round:state.wave,cleared:state.cleared,kills:state.kills,gold:state.gold,outcome,actions,firstGroup,firstTwo,firstThree,firstMythic,mastery:Math.max(0,...state.units.map(u=>u.mastery||0)),policyVersion:5,challengeAttempts,challengeWins:state.challengeWins||0,challengeDiamonds:state.challengeDiamondTotal||0,formed:Object.keys(state.discoveries),metrics:runMetrics(),ms:Math.round(performance.now()-started)};
   }finally{Object.assign(globalThis,stubs)}
  },{mode,policy,seed});rows.push(out);console.log(JSON.stringify(out))}
  console.log('FULL RUN QA',JSON.stringify({runs:rows.length,clear:rows.filter(x=>x.outcome==='clear').length,byMode:modes.map(mode=>({mode,runs:rows.filter(x=>x.mode===mode).length,meanRound:rows.filter(x=>x.mode===mode).reduce((s,x)=>s+x.round,0)/rows.filter(x=>x.mode===mode).length}))}));
