@@ -15,7 +15,7 @@ function groupPreviewData(g){
  case 'tempo':skillType=d?.steady?'속사 강화':'연속 공격';skillText='공격 피해 ×'+previewNumber(sk.power)+(d?.steady?'':' · 다음 공격 대기시간 65% 감소');break;
  case 'cheer':skillType='지원';skillText='범위 '+sp.skillRadius+' 내 아군 공격 대기시간 '+sp.cheer+'초 감소'+(sp.charge?' · 다른 그룹 궁극기 '+sp.charge+'초 충전':'')+(sp.skillSlow?' · 적 '+previewCC({slow:sp.skillSlow}):'');break;
  case 'freeze':skillType=cc?.skill?.stun?'광역 스턴':'광역 슬로우';skillText='주변 적 추가 피해 · '+previewCC(cc?.skill||{slow:[.4,3.2]});break;
- case 'blast':skillType=d?.chain?'연쇄 공격':'광역 공격';skillText=d?.chain?'근처 적 최대 5명 추가 타격 · 연쇄마다 피해 감소':'주변 적에게 공격 피해의 '+previewPercent(d?.splash?.[3]??sk.power*.65)+' 추가 피해';break;
+ case 'blast':skillType=d?.chain?'연쇄 공격':'광역 공격';skillText=d?.chain?'근처 적 최대 5명 추가 타격 · 연쇄마다 피해 22% 감소':'주변 적에게 공격 피해의 '+previewPercent(d?.splash?.[3]??sk.power*.65)+' 추가 피해';break;
  default:skillType='공격';skillText='공격 시 발동';
  }
  if(d?.hits){skillType=d.hits+'연타';skillText='동일 적에게 '+d.hits+'회 타격 · 총 기본 스킬 피해 ×'+previewNumber(d.burst)}
