@@ -172,3 +172,6 @@ Group-size progression (up to +12% at high investment for 9-member groups), capp
 
 ### v0.14.9 — Unified rankings
 Remove season selection and new season identifiers. Use the existing unseasoned grd_scores table (both public score tables were empty at migration inspection), fold local/profile bests by difficulty and daily date, and retain legacy save format compatibility via economyVersion. Practice remains excluded. No combat or economy adjustments in this patch.
+
+### v0.15.0 — Early/mid-game balance
+Start 1800G/6 diamonds; focus casting and recasting favor missing unlocked recipe materials (45/35/25/15% branch by wave); normal/gamble/choice/recast prices unchanged. First four group upgrades, stage expansions and training levels reduced; combination cost through R10 reduced 20%. R1–24 monotonic raw HP curve reconnects to original R25+; extra early kill and clear income plus one diamond at R3/R8 clears. Existing saves do not receive starting resources again. Full-run telemetry tracks first formation, rank and MYTHIC; rerun 5000 seeds. No claim of final balance until validation.

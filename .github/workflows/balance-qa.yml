@@ -62,5 +62,10 @@ jobs:
           for g in sorted(set(g for r in rows for g in r['pool'])):
               a=[r for r in rows if g in r['pool']]
               print(g,'appearances',len(a),'clear',sum(r['outcome']=='clear' for r in a),'mean round',round(sum(r['round'] for r in a)/len(a),2))
+          for mode in ['easy','normal','hard','hell','endless','daily']:
+              a=[r for r in rows if r['mode']==mode]
+              for field in ['firstGroup','firstTwo','firstThree','firstMythic']:
+                  values=[r[field] for r in a if r.get(field) is not None]
+                  print(mode,field,'count',len(values),'mean',round(sum(values)/len(values),2) if values else None)
           assert len(rows)==len(keys)==5000
           PY

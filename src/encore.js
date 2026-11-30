@@ -23,7 +23,7 @@ function optimizeDeploy(mode=state.autoDeployMode==='off'?'vacant':state.autoDep
  if(mode!=='vacant'){const synergy=mode==='synergy';for(let pass=0;pass<1;pass++){const bench=state.units.filter(u=>u.slot<0&&!u.locked).sort((a,b)=>rawPower(b)-rawPower(a)).slice(0,6),field=state.units.filter(u=>u.slot>=0&&!u.locked).sort((a,b)=>rawPower(a)-rawPower(b)).slice(0,4);const initial=deploymentScore(synergy);let best=initial*1.035,pair=null;for(const u of bench)for(const v of field){const i=v.slot;u.slot=i;v.slot=-1;const score=deploymentScore(synergy);u.slot=-1;v.slot=i;if(score>best){best=score;pair=[u,v]}}if(!pair)break;pair[0].slot=pair[1].slot;pair[1].slot=-1;changed=true}}
  selected=before;if(changed)render();return changed}
 function rawPower(u){const s=stats(u);return s.damage/s.interval}
-function combineCost(g){return Math.ceil(g.members.length*50*(perk('discount')?.8:1))}
+function combineCost(g){return Math.ceil(g.members.length*(state.wave<=10?40:50)*(perk('discount')?.8:1))}
 function trainingCost(){return trainingCosts[state.training]===undefined?0:Math.ceil(trainingCosts[state.training]*(perk('fasttrack')?.8:1))}
 function applyPerk(id){if(id==='audition')state.gold+=1000;if(id==='casting')state.gold+=600;if(id==='grant')state.gold+=1800;if(id==='gem')state.dia+=3;if(id==='diamondrain')state.dia+=8;if(id==='center')state.centerId=state.focusId}
 function chooseTier(){if(perk('miracle')){state.perks.miracle=0;return 3}if(perk('comeback')){state.perks.comeback=0;return 2}return 1}

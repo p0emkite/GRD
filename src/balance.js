@@ -15,14 +15,17 @@ function groupSkill(g){if(g.combat?.skill)return g.combat.skill;return Object.ha
 function focusGroup(){return groups.find(g=>g.id===state.focusId)||null}
 function setFocus(id){if(!state||state.done||state.paused||(id!==''&&!groups.some(g=>g.id===id)))return;state.focusId=id;render()}
 function castCost(kind){return kind==='normal'?100:kind==='gamble'?400:0}
-function normalDraw(exclude=null){const pool=exclude===null?members:members.filter(n=>n!==exclude);if(!pool.length)return null;const missing=pool.filter(n=>!state.units.some(u=>u.type==='member'&&u.name===n));return pick(missing.length&&runRandom()<Math.min(.95,.65+.15*perk('talent')+.10*perk('contract'))?missing:pool)}
+// The target bonus is one branch of the normal draw, not a separate paid casting mode.
+// Only missing, unlocked recipe materials qualify. The ordinary random pool remains available.
+function focusDrawRate(w){return w<=5?.45:w<=10?.35:w<=15?.25:.15}
+function normalDraw(exclude=null){const pool=exclude===null?members:members.filter(n=>n!==exclude);if(!pool.length)return null;const target=focusGroup(),needed=target?target.members.filter(n=>pool.includes(n)&&!state.units.some(u=>u.type==='member'&&u.name===n&&!u.locked)):[];if(needed.length&&runRandom()<focusDrawRate(state.wave))return pick(needed);const missing=pool.filter(n=>!state.units.some(u=>u.type==='member'&&u.name===n));return pick(missing.length&&runRandom()<Math.min(.95,.65+.15*perk('talent')+.10*perk('contract'))?missing:pool)}
 function gambleTier(){const r=runRandom();return r<.01?3:r<.1?2:1}
 function duplicateFactor(u){if(u.slot<0)return 1;const copies=state.units.filter(v=>v.slot>=0&&v.type==='group'&&v.gid===u.gid).sort((a,b)=>b.level-a.level||a.id-b.id);const i=copies.findIndex(v=>v.id===u.id);return [1,.65,.38,.23,.16][i]??.10}
 function groupBase(g){return g.combat?.damage??defaultGroupDamage(g)}
 // Shared by the game engine and Creator Studio: unmodified base combat rules.
 function groupAttackProfile(role){return role==='저격'?{interval:1.05,range:320}:role==='광역'?{interval:1.05,range:205}:role==='감속'?{interval:.85,range:200}:role==='지원'?{interval:.65,range:195}:{interval:.75,range:220}}
 function recommendedGroupCombat(g){if(!g.members?.length)throw Error('멤버 이름을 먼저 입력하세요.');const bare={...g,combat:{}},base=groupAttackProfile(g.role);const original=groups.find(x=>x.id===g.id),skill=Object.hasOwn(skillProfiles,g.id)&&original?.role===g.role?groupSkill(bare):g.role==='속사'?{name:'TEMPO UP',kind:'tempo',every:5,power:1.45}:groupSkill({...bare,id:''});return {damage:Math.round(groupBase(bare)*100)/100,...base,skill:{...skill,radius:skill.radius??110}}}
-const trainingCosts=[1500,2500,3500,5000,6500,8500,11000,14000];
+const trainingCosts=[1000,1800,3000,4500,6500,8500,11000,14000];
 function trainTeam(){if(!state||state.done||state.paused)return false;const cost=trainingCost();if(!cost||state.gold<cost)return false;spendRunGold(cost);state.training++;soundEffect('upgrade');log('TEAM TRAINING +'+state.training,'good');render();return true}
 function teamBoost(){return 1+.12*(state.training||0)}
 // Control is independent of damage. Overlapping slows use the strongest live effect, not addition.

@@ -19,7 +19,7 @@ try{
   try{
    const rng=hashSeed('QA:'+seed+':'+mode+':'+policy),source=fullGroups,chosen=selectReleasePool(source,[],rng).map(g=>g.id);
    runConfig={economyVersion:3,balanceRevision:1,qa:true,mode,seed:rng,day:'',rules:activeCatalog.rules,pool:chosen};preparePool(chosen,source);restart();state.guideDismissed=true;state.autoCast=false;
-   let actions=0;const started=performance.now(),targetCap=mode==='endless'?60:modeLimit();
+   let actions=0,firstGroup=null,firstTwo=null,firstThree=null,firstMythic=null;const started=performance.now(),targetCap=mode==='endless'?60:modeLimit();
    function act(){
     for(const g of groups)if(materials(g).every(Boolean)&&state.gold>=combineCost(g)){combine(g.id);actions++}
     for(const u of [...state.units])if(mergePartner(u)){mergeGroup(u.id);actions++}
@@ -27,7 +27,7 @@ try{
     if(goal)setFocus(goal.id);
     if(state.dia>=3&&canRecruit()&&goal){const missing=goal.members.find(n=>!state.units.some(u=>u.type==='member'&&u.name===n));if(missing){cast('choose',missing);actions++}}
     if(state.gold>=castCost('normal')&&canRecruit()){cast(policy==='gamble'&&state.gold>=400?'gamble':'normal');actions++;return}
-    if(!canRecruit()&&state.gold>=300&&capacity()<18){if(expandStage()){actions++;return}}
+    if(!canRecruit()&&state.gold>=(stageCosts[state.stageLevel-1]??Infinity)&&capacity()<18){if(expandStage()){actions++;return}}
     if(gs.length&&state.gold>=200){const u=gs.sort((a,b)=>policy==='upgrade'?stats(b).damage-stats(a).damage:progressFor(a.gid).level-progressFor(b.gid).level)[0];selected=u.id;const before=state.gold;upgrade();if(state.gold<before){actions++;return}}
     if(state.gold>=100&&!canRecruit()){const duplicates=state.units.filter(u=>u.type==='member'&&!u.locked&&state.units.some(v=>v.id!==u.id&&v.type==='member'&&v.name===u.name));const u=duplicates[0]||state.units.find(u=>u.type==='member'&&!goal?.members.includes(u.name));if(u){if(policy==='random'&&runRandom()<.5)sell(u.id);else recastMember(u.id);actions++;return}}
     if(gs.some(u=>mythicCost(u))){const u=gs.find(u=>mythicCost(u));selected=u.id;if(ascendSelected()){actions++;return}}if(gs.some(u=>masteryCost(u)&&state.gold>=masteryCost(u))){selected=gs.find(u=>masteryCost(u)&&state.gold>=masteryCost(u)).id;if(masterSelected()){actions++;return}}if(state.gold>=trainingCost()&&trainingCost()){trainTeam();actions++}
@@ -35,14 +35,14 @@ try{
    }
    const maxTicks=targetCap*1100+2000;
    for(let i=0;i<maxTicks&&!state.done&&state.wave<=targetCap;i++){
-    if(i%10===0)act();
+    if(i%10===0){act();const formed=state.units.filter(u=>u.type==='group');if(firstGroup===null&&formed.length)firstGroup=state.wave;if(firstTwo===null&&formed.some(u=>u.level>=2))firstTwo=state.wave;if(firstThree===null&&formed.some(u=>u.level>=3))firstThree=state.wave;if(firstMythic===null&&formed.some(u=>u.mythic))firstMythic=state.wave}
     tick(.05);
     while(state.augmentQueue.length){const a=state.augmentQueue.shift(),id=a.picks.find(x=>['grant','world','fanclub','agency','audition','casting'].includes(x))||a.picks[0];if(id){state.perks[id]=(state.perks[id]||0)+1;applyPerk(id)}}
     for(const id of new Set(state.units.filter(u=>u.type==='group').map(u=>u.gid)))if(ultimateEntry(id).charge>=ultimateFor(groupAny(id)).charge)fireUltimate(id);
     if(i%20===0){const slotsUsed=state.units.map(u=>u.slot);if(!Number.isFinite(state.gold)||state.gold<0||!Number.isFinite(state.dia)||state.dia<0||new Set(slotsUsed).size!==slotsUsed.length||slotsUsed.some(s=>!isSlotOpen(s))||state.enemies.some(e=>!Number.isFinite(e.hp)||!Number.isFinite(e.d))||state.batches.some(b=>b.pending!==state.enemies.filter(e=>e.wave===b.wave).length||b.spawned>b.total))throw Error('state invariant at round '+state.wave)}
     if(mode==='endless'&&state.cleared>=targetCap){outcome='round cap';break}
    }
-   return {mode,policy,seed,pool:chosen,round:state.wave,cleared:state.cleared,kills:state.kills,gold:state.gold,outcome,actions,formed:Object.keys(state.discoveries),metrics:runMetrics(),ms:Math.round(performance.now()-started)};
+   return {mode,policy,seed,pool:chosen,round:state.wave,cleared:state.cleared,kills:state.kills,gold:state.gold,outcome,actions,firstGroup,firstTwo,firstThree,firstMythic,formed:Object.keys(state.discoveries),metrics:runMetrics(),ms:Math.round(performance.now()-started)};
   }finally{Object.assign(globalThis,stubs)}
  },{mode,policy,seed});rows.push(out);console.log(JSON.stringify(out))}
  console.log('FULL RUN QA',JSON.stringify({runs:rows.length,clear:rows.filter(x=>x.outcome==='clear').length,byMode:modes.map(mode=>({mode,runs:rows.filter(x=>x.mode===mode).length,meanRound:rows.filter(x=>x.mode===mode).reduce((s,x)=>s+x.round,0)/rows.filter(x=>x.mode===mode).length}))}));
