@@ -8,7 +8,7 @@ try{
 const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
 const errors=[];const forceBake=process.env.GRD_BAKE==='1';let requestedThree=0;page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='warning'&&m.text().includes('GRD premium'))console.log(m.text())});
 await page.route('**/*',async route=>{const u=route.request().url();if(u.startsWith(origin)){if(forceBake&&/\/assets\/premium\/venue-.*\.webp$/.test(u))return route.abort();return route.continue()}if(u.startsWith('https://cdn.jsdelivr.net/npm/three@0.180.0/build/')){requestedThree++;if(!forceBake)return route.abort();const file=u.split('/').at(-1);if(!['three.module.js','three.core.js'].includes(file))return route.abort();return route.fulfill({path:'node_modules/three/build/'+file,contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'}})}return route.abort()});
-await page.goto(origin+'/index.html');await page.locator('#launchTour').waitFor({state:'visible',timeout:30000});
+await page.goto(origin+'/index.html');await page.locator('#entryGuest').click();await page.waitForFunction(()=>!$('profileDialog').open);await page.locator('#launchTour').waitFor({state:'visible',timeout:30000});
 await page.waitForFunction(()=>!!premiumStageArt&&premiumStageKey==='concert',undefined,{timeout:90000});
 await page.screenshot({path:'art-qa/lobby.png'});
 await page.locator('#launchTour').click();

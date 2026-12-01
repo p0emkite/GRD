@@ -4,7 +4,7 @@ const origin='http://127.0.0.1:8765',browser=await chromium.launch({headless:tru
 try{
  const page=await browser.newPage({viewport:{width:1648,height:800}});
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.goto(origin+'/index.html');await page.locator('#poolGrid .pool-tile[data-group="fromis9"] .pool-card').click();await page.locator('#launchTour').click();await page.waitForFunction(()=>!state.setup);
+ await page.goto(origin+'/index.html');await page.locator('#entryGuest').click();await page.waitForFunction(()=>!$('profileDialog').open);await page.locator('#poolGrid .pool-tile[data-group="fromis9"] .pool-card').click();await page.locator('#launchTour').click();await page.waitForFunction(()=>!state.setup);
  // Inject a one-shot rendering error on the exact wave transition. Do not alter game logic.
  for(const speed of [1,2,3]){
  await page.evaluate(speed=>{state.wave=3;state.cleared=3;state.batches=[];state.enemies=[];state.nextIn=.1;state.speed=speed;state.units=[];const orig=renderExtras;renderExtras=function(){renderExtras=orig;throw Error('injected wave render failure')};},speed);

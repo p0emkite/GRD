@@ -11,7 +11,7 @@ console.log('PASS storage recovery',result);
  try{
   const origin='http://127.0.0.1:8765',page=await browser.newPage();
   await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
-  const boot=async()=>{await page.goto(origin+'/index.html');await page.locator('#launchTour').waitFor({state:'visible'})};
+  const boot=async()=>{await page.goto(origin+'/index.html');if(await page.locator('#entryGuest').isVisible())await page.locator('#entryGuest').click();await page.waitForFunction(()=>!$('profileDialog').open);await page.locator('#launchTour').waitFor({state:'visible'})};
   await boot();
   const key='grd-storage-qa-isolated';
   await page.evaluate(async key=>{

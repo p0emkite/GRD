@@ -5,7 +5,7 @@ try {
  const page=await browser.newPage({viewport:{width:1920,height:1080},acceptDownloads:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.goto(origin+'/index.html');
+ await page.goto(origin+'/index.html');await page.locator('#entryGuest').waitFor({state:'visible'});assert.equal(await page.locator('#profileDialog').evaluate(e=>e.open),true);assert.equal(await page.locator('#entryIntro').isVisible(),true);await page.locator('#entryGuest').click();await page.waitForFunction(()=>!$('profileDialog').open);assert.equal(await page.locator('#setupAccount').textContent(),'프로필');assert.equal(await page.locator('#lobbyMenu .lobby-menu-list').isVisible(),false);await page.locator('#lobbyMenu summary').click();assert.equal(await page.locator('#lobbyMenu .lobby-menu-list').isVisible(),true);await page.locator('#lobbyMenu summary').click();
  await page.locator('#launchTour').waitFor({state:'visible'});
  assert.equal(await page.locator('#setupStudio').isVisible(),false);
  assert.equal(await page.locator('#producerAdmin').isVisible(),false);
@@ -25,13 +25,13 @@ try {
   assert.ok(r.desktop&&r.main[2]>=r.body-3&&r.main[0]>=-1&&r.main[1]<=r.body+2,'main fills available width');
   assert.ok(r.arena[0]<=15&&r.body-r.arena[1]<=15,'no large outer margins');
   assert.ok(r.scroll<=w+2&&r.board[0]>r.board[1]&&r.all&&r.circle,'no horizontal overflow, correct hit mapping and glyph ratio');
-  const layout=await page.evaluate(()=>{const rect=id=>{const el=$(id),r=el.getBoundingClientRect(),st=getComputedStyle(el);return {top:r.top,bottom:r.bottom,w:r.width,h:r.height,font:parseFloat(st.fontSize),bg:st.backgroundColor}};const el=document.querySelector('.battle-toolbar'),t=el.getBoundingClientRect(),dock=document.querySelector('.cast-dock').getBoundingClientRect();return {scroll:[document.documentElement.scrollHeight,document.body.scrollHeight],cast:['normal','normal5','gamble','choose'].map(rect),speed:rect('s1'),next:rect('nextWave'),hud:rect('enemyCount'),gap:dock.top-t.bottom,zoom:getComputedStyle(document.querySelector('main')).zoom,names:['normal','normal5','gamble','choose'].map(id=>$(id).querySelector('span').textContent),gold:rect('normal5').bg,plain:rect('normal').bg}});
+  const layout=await page.evaluate(()=>{const rect=id=>{const el=$(id),r=el.getBoundingClientRect(),st=getComputedStyle(el);return {top:r.top,bottom:r.bottom,w:r.width,h:r.height,font:parseFloat(st.fontSize),bg:st.backgroundColor}};const el=document.querySelector('.battle-toolbar'),t=el.getBoundingClientRect(),dock=document.querySelector('.cast-dock').getBoundingClientRect();return {scroll:[document.documentElement.scrollHeight,document.body.scrollHeight],cast:['normal','normal5','gamble'].map(rect),speed:rect('s1'),next:rect('nextWave'),hud:rect('enemyCount'),gap:dock.top-t.bottom,zoom:getComputedStyle(document.querySelector('main')).zoom,names:['normal','normal5','gamble'].map(id=>$(id).querySelector('span').textContent),gold:rect('normal5').bg,plain:rect('normal').bg}});
   console.log('desktop fit',w,h,JSON.stringify(layout));
   assert.ok(layout.scroll.every(x=>x<=h+2),'no vertical page overflow');
   assert.ok(layout.cast.every(x=>x.bottom<=h&&x.h>=40&&x.font>=15),'all casting buttons readable and visible');
   assert.ok(layout.speed.w>=48&&layout.speed.h>=36&&layout.speed.font>=15&&layout.next.w>=120,'large speed and wave buttons');
   assert.ok(layout.gap>=0&&layout.gap<=7&&layout.hud.font>=20&&Number(layout.zoom)===1,'compact toolbar and unscaled readable HUD');
-  assert.equal(layout.names[0],'1회 캐스팅');assert.match(layout.names[1],/^\d+회 캐스팅$/);assert.match(layout.names[2],/^도박 캐스팅/);assert.equal(layout.names[3],'선택 캐스팅');assert.equal(layout.gold,'rgb(216, 195, 156)');assert.equal(layout.plain,'rgb(41, 55, 75)');
+  assert.equal(layout.names[0],'1회 캐스팅');assert.match(layout.names[1],/^\d+회 캐스팅$/);assert.match(layout.names[2],/^도박 캐스팅/);assert.equal(await page.locator('#choose').isVisible(),false);assert.equal(layout.gold,'rgb(216, 195, 156)');assert.equal(layout.plain,'rgb(41, 55, 75)');
  }
  await page.setViewportSize({width:1920,height:1080});await page.waitForTimeout(180);
  // Real keyboard events; the number row and keypad are independent bindings.
@@ -44,6 +44,12 @@ try {
  assert.equal(geometry.content,'"Q"');assert.equal(geometry.pointer,'none');
  for(const n of [2,3,1]){await page.keyboard.press(String(n));assert.equal(await speed(),n,'top row speed '+n)}
  await page.keyboard.press('Numpad3');assert.equal(await speed(),1,'numpad distinct from top row');
+ assert.equal(await page.locator('#sellZone,#rerollZone,#stageForecast').count(),0);
+ assert.equal(await page.locator('#challengeStart').isVisible(),true);assert.equal(await page.locator('#challengeStart').isDisabled(),true);
+ const challenge=await page.evaluate(()=>{const w=state.wave;state.wave=6;render();return w});
+ assert.equal(await page.locator('#challengeStart').isEnabled(),true);
+ await page.locator('#challengeStart').click();assert.equal(await page.evaluate(()=>!!challengeEnemy()),true);
+ await page.evaluate(w=>{state.enemies=state.enemies.filter(e=>!e.challenge);state.challengeAttempt=null;state.wave=w;render()},challenge);
  const prevLevel=await page.evaluate(()=>state.stageLevel);
  await page.keyboard.press('f');assert.equal(await page.evaluate(()=>state.stageLevel),prevLevel+1,'expand via F');
  const migrated=await page.evaluate(()=>producerEffectiveKeys({normal:'1',batch:'',train:'f'}));
@@ -115,11 +121,11 @@ try {
  await page.waitForTimeout(150);const after=await page.locator('#board').boundingBox();
  for(const k of ['x','y','width','height'])assert.ok(Math.abs(before[k]-after[k])<1,'stable board '+k);
  await page.evaluate(()=>{state.done=true;openNewTour()});
- await page.getByRole('button',{name:'설정',exact:true}).last().click();
+ await page.locator('#lobbyMenu summary').click();await page.locator('#lobbyMenu').getByRole('button',{name:'설정',exact:true}).click();
  await page.locator('#qualitySelect').selectOption('low');await page.locator('#batchLimit').fill('3');
  await page.locator('#settingsDialog').getByRole('button',{name:'저장',exact:true}).click();
  assert.equal(await page.evaluate(()=>qualityMode()),'low');
- await page.getByRole('button',{name:'체험 튜토리얼'}).click();
+ await page.locator('#lobbyMenu summary').click();await page.getByRole('button',{name:'체험 튜토리얼'}).click();
  for(let i=0;i<12;i++){
   const step=await page.evaluate(()=>state.tutorialStep);
   if(step>=6)break;

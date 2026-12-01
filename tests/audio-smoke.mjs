@@ -5,7 +5,7 @@ try{
  const page=await browser.newPage({viewport:{width:1920,height:930}});
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
  await page.addInitScript(()=>{localStorage.setItem('grd-prefs-v09',JSON.stringify({masterOn:false,bgmOn:false,sfxOn:false,bgm:0,sfx:0}));window.audioOscillators=0;const p=AudioContext.prototype,original=p.createOscillator;p.createOscillator=function(){window.audioOscillators++;return original.call(this)}});
- await page.goto(origin+'/index.html');
+ await page.goto(origin+'/index.html');await page.locator('#entryGuest').click();await page.waitForFunction(()=>!$('profileDialog').open);
  await page.locator('#launchTour').waitFor({state:'visible'});await page.locator('#launchTour').click();
  await page.waitForFunction(()=>!state.setup&&bgmPlayer&&!bgmPlayer.paused&&bgmPlayer.currentTime>.1&&audioContext?.state==='running',null,{timeout:12000});
  const before=await page.evaluate(()=>({t:bgmPlayer.currentTime,osc:window.audioOscillators,src:bgmPlayer.src,vol:bgmPlayer.volume}));assert.ok(before.src.includes('grd-battle.wav')&&before.vol>.1);

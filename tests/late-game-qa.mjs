@@ -4,7 +4,7 @@ const origin='http://127.0.0.1:8765',browser=await chromium.launch({headless:tru
 try{
  const page=await browser.newPage({viewport:{width:1920,height:930},reducedMotion:'reduce'}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.goto(origin+'/index.html');await page.locator('#launchTour').waitFor({state:'visible'});
+ await page.goto(origin+'/index.html');await page.locator('#entryGuest').click();await page.waitForFunction(()=>!$('profileDialog').open);await page.locator('#launchTour').waitFor({state:'visible'});
  const audit=await page.evaluate(()=>{
   const saved={render,log,toast,soundEffect,playCombatSFX,battleBanner,showGroupReveal,saveRun,showPendingAugment,playRankImpact},noop=()=>{};
   render=log=toast=soundEffect=playCombatSFX=battleBanner=showGroupReveal=saveRun=showPendingAugment=playRankImpact=noop;

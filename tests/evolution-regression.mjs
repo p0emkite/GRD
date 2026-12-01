@@ -5,7 +5,7 @@ try{
  const page=await browser.newPage({viewport:{width:1920,height:930}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.goto(origin+'/index.html');await page.locator('#launchTour').waitFor({state:'visible'});
+ await page.goto(origin+'/index.html');await page.locator('#entryGuest').click();await page.waitForFunction(()=>!$('profileDialog').open);await page.locator('#launchTour').waitFor({state:'visible'});
  await page.locator('#launchTour').click();await page.waitForFunction(()=>!state.setup);
  const result=await page.evaluate(()=>{
   runConfig.qa=true;state.nextIn=900;state.enemies=[];state.batches=[];

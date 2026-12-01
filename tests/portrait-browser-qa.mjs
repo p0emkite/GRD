@@ -5,7 +5,7 @@ try{
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.goto(origin+'/index.html');
+ await page.goto(origin+'/index.html');await page.locator('#entryGuest').click();await page.waitForFunction(()=>!$('profileDialog').open);
  await page.locator('#launchTour').waitFor({state:'visible'});
  await page.locator('#launchTour').tap();
  await page.locator('#tourSetup').waitFor({state:'hidden'});
@@ -17,7 +17,7 @@ try{
   await page.waitForTimeout(180);
   const r=await page.evaluate(()=>{
    const box=id=>{const e=$(id),r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,right:r.right,visible:!!e.getClientRects().length}};
-   return {view:[innerWidth,innerHeight],scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight,document.body.scrollWidth,document.body.scrollHeight,scrollX,scrollY],board:box('board'),shell:(()=>{const r=document.querySelector('.board-shell').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}})(),rail:box('rosterRail'),actions:box('portraitActions'),btns:['portraitNormal','portraitBatch','portraitGamble','portraitTrain','portraitUltimate','portraitNext','portraitSort','portraitExpand','portraitChoose'].map(box)}
+   return {view:[innerWidth,innerHeight],scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight,document.body.scrollWidth,document.body.scrollHeight,scrollX,scrollY],board:box('board'),shell:(()=>{const r=document.querySelector('.board-shell').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}})(),rail:box('rosterRail'),actions:box('portraitActions'),btns:['portraitNormal','portraitBatch','portraitGamble','portraitTrain','portraitUltimate','portraitNext','portraitSort','portraitExpand'].map(box)}
   });
   console.log('portrait layout',w,h,JSON.stringify(r));
   assert.ok(r.scroll[0]<=w+2&&r.scroll[1]<=h+2&&r.scroll[2]<=w+2&&r.scroll[3]<=h+2,'no page scroll');
@@ -35,14 +35,14 @@ try{
  const rect=()=>page.locator('#board').boundingBox();
  const before=await rect();
  // No empty HUD reserve, and active events must not push the field down.
- const compact=await page.evaluate(()=>{const f=$('stageForecast').getBoundingClientRect(),p=document.querySelector('.wave-timer').getBoundingClientRect();return {gap:p.top-f.bottom,row:getComputedStyle($('stageStatusRow')).display}});
- assert.ok(compact.gap<=28&&compact.row==='none','empty status reserve removed');
+ const compact=await page.evaluate(()=>{const f=$('portraitStatusToggle'),p=document.querySelector('.stage-forecast-wrap');return {hidden:f.hidden,wrap:getComputedStyle(p).display,row:getComputedStyle($('stageStatusRow')).display}});
+ assert.ok(compact.hidden&&compact.wrap==='none'&&compact.row==='none','empty status reserve removed');
  const originalWave=await page.evaluate(()=>{const w=state.wave;state.wave=6;state.nextIn=999;render();portraitStatusHUD();return w});
- assert.equal(await page.locator('#portraitStatusToggle').isVisible(),true);
- await page.locator('#portraitStatusToggle').tap();assert.equal(await page.locator('#stageStatusRow').isVisible(),true);assert.equal(await page.locator('#challengeStart').isVisible(),true);assert.equal(await page.locator('#challengeStart').isEnabled(),true);
- assert.deepEqual(await rect(),before,'event panel does not resize the field');
- await page.locator('#portraitStatusToggle').tap();assert.equal(await page.locator('#stageStatusRow').isVisible(),false);
- await page.evaluate(w=>{state.wave=w;render();portraitStatusHUD()},originalWave);
+ assert.equal(await page.locator('#challengeStart').isVisible(),true);assert.equal(await page.locator('#challengeStart').isEnabled(),true);
+ assert.deepEqual(await rect(),before,'challenge offer does not resize the field');
+ await page.locator('#challengeStart').tap();assert.equal(await page.evaluate(()=>!!challengeEnemy()),true);
+ assert.equal(await page.locator('#challengeHP').isVisible(),true);
+ await page.evaluate(w=>{state.enemies=state.enemies.filter(e=>!e.challenge);state.challengeAttempt=null;state.wave=w;render();portraitStatusHUD()},originalWave);
  assert.deepEqual(await rect(),before,'closing events preserves field position');
  await page.locator('#portraitRosterToggle').tap();assert.equal(await page.locator('#portraitRosterToggle').getAttribute('aria-expanded'),'true');assert.deepEqual(await rect(),before,'expanded rail does not move field');
  await page.locator('#portraitRosterToggle').tap();

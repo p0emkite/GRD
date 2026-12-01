@@ -4,7 +4,7 @@ const origin='http://127.0.0.1:8765',browser=await chromium.launch({headless:tru
 try{
  const page=await browser.newPage({viewport:{width:1280,height:720}}),pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.goto(origin+'/index.html');await page.locator('#launchTour').waitFor({state:'visible'});
+ await page.goto(origin+'/index.html');await page.locator('#entryGuest').click();await page.waitForFunction(()=>!$('profileDialog').open);await page.locator('#launchTour').waitFor({state:'visible'});
  assert.deepEqual(pageErrors,[],'initialization');assert.equal(await page.evaluate(()=>bossName(5)),'악성 댓글러');
  const catalog=await page.evaluate(()=>{const raw=normalizeCatalog({groups:releaseRoster});const g=raw.groups.find(g=>g.id==='aespa');g.combat.damage=999;g.reveal='assets/qa.png';const legacy=releaseCatalog(raw).groups.find(g=>g.id==='aespa');raw.balanceRevision=1;const edited=releaseCatalog(raw).groups.find(g=>g.id==='aespa');return {legacy:legacy.combat.damage,edited:edited.combat.damage,media:edited.reveal}});
  assert.deepEqual(catalog,{legacy:225,edited:999,media:'assets/qa.png'});

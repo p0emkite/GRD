@@ -17,13 +17,13 @@ for(const [name,engine,config] of cases){
  // Isolated guest run, no network requests to Supabase, external fonts or CDN.
  await context.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(origin+'/index.html');
+ await page.goto(origin+'/index.html');await page.locator('#entryGuest').click();await page.waitForFunction(()=>!$('profileDialog').open);
  await page.locator('#launchTour').waitFor({state:'visible',timeout:30000});
  await page.locator('#launchTour').tap();
  await page.waitForFunction(()=>document.documentElement.classList.contains('touch-portrait')&&!state.setup);await page.evaluate(()=>{state.nextIn=60;dismissGuide();render()});
  const check=async (v,msg)=>assert.ok(await v,msg);
  const visible=async id=>page.locator('#'+id).evaluate(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1});
- for(const id of ['normal','normal5','gamble','choose']){await page.locator('#'+id).scrollIntoViewIfNeeded();await check(visible(id),name+' casting button '+id)}
+ for(const id of ['normal','normal5','gamble']){await page.locator('#'+id).scrollIntoViewIfNeeded();await check(visible(id),name+' casting button '+id)}
  await check(page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');
  await check(page.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return r('.battle-top').bottom<=r('#board').top&&r('.battle-toolbar').top>=r('#board').bottom&&!document.querySelector('header #gold')}),'battle wallet and controls order');
  const before=await page.evaluate(()=>state.gold);
