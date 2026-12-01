@@ -33,7 +33,18 @@ try{
  for(const [w,h] of [[390,844],[390,640],[360,640],[320,568],[430,932],[768,1024]])await fit(w,h);
  await fit(390,844);
  const rect=()=>page.locator('#board').boundingBox();
- const before=await rect();await page.locator('#portraitRosterToggle').tap();assert.equal(await page.locator('#portraitRosterToggle').getAttribute('aria-expanded'),'true');assert.deepEqual(await rect(),before,'expanded rail does not move field');
+ const before=await rect();
+ // No empty HUD reserve, and active events must not push the field down.
+ const compact=await page.evaluate(()=>{const f=$('stageForecast').getBoundingClientRect(),p=document.querySelector('.wave-timer').getBoundingClientRect();return {gap:p.top-f.bottom,row:getComputedStyle($('stageStatusRow')).display}});
+ assert.ok(compact.gap<=28&&compact.row==='none','empty status reserve removed');
+ await page.evaluate(()=>{state.paused=true;$('bossTimer').hidden=false;$('bossClock').textContent='40s';$('challengePanel').hidden=false;$('challengeStart').hidden=false;portraitStatusHUD()});
+ assert.equal(await page.locator('#portraitStatusToggle').isVisible(),true);
+ await page.locator('#portraitStatusToggle').tap();assert.equal(await page.locator('#stageStatusRow').isVisible(),true);
+ assert.deepEqual(await rect(),before,'event panel does not resize the field');
+ await page.locator('#portraitStatusToggle').tap();assert.equal(await page.locator('#stageStatusRow').isVisible(),false);
+ await page.evaluate(()=>{$('bossTimer').hidden=true;$('challengePanel').hidden=true;portraitStatusHUD();state.paused=false;render()});
+ assert.deepEqual(await rect(),before,'closing events preserves field position');
+ await page.locator('#portraitRosterToggle').tap();assert.equal(await page.locator('#portraitRosterToggle').getAttribute('aria-expanded'),'true');assert.deepEqual(await rect(),before,'expanded rail does not move field');
  await page.locator('#portraitRosterToggle').tap();
  assert.equal(await page.locator('#portraitRosterToggle').getAttribute('aria-expanded'),'false');
  assert.deepEqual(await rect(),before);
