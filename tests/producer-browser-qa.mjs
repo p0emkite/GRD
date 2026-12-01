@@ -175,6 +175,8 @@ try {
  }
  assert.ok(await page.evaluate(()=>state.tutorialStep>=6),'tutorial proceeds');
  await page.evaluate(()=>{state.done=false;finish(false,'QA')});
+ const posterLayouts=await page.evaluate(()=>Array.from({length:8},(_,n)=>{const l=posterLayout(n),bounds=b=>{const t=(b.angle||0)*Math.PI/180,w=Math.abs(Math.cos(t))*b.w+Math.abs(Math.sin(t))*b.h,h=Math.abs(Math.sin(t))*b.w+Math.abs(Math.cos(t))*b.h;return {x:b.x+(b.w-w)/2,y:b.y+(b.h-h)/2,w,h}},r=l.supports.map(bounds),hero={x:l.hero.x-5,y:l.hero.y-5,w:l.hero.w+10,h:l.hero.h+10},overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;return r.length===n&&r.every((b,i)=>b.x>=28&&b.x+b.w<=972&&b.y>=240&&b.y+b.h<=1040&&!overlap(b,hero)&&r.slice(i+1).every(v=>!overlap(b,v)))}));
+ assert.ok(posterLayouts.every(Boolean),'all 1–8 team layouts retain unobscured supporting photos');
  const download=page.waitForEvent('download');
  await page.getByRole('button',{name:'공연 포스터 저장'}).click();assert.match((await download).suggestedFilename(),/-hybrid\.png$/);
  assert.deepEqual(errors,[]);
