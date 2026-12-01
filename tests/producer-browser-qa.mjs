@@ -59,6 +59,7 @@ try {
  }
  await page.locator('#settingsDialog').getByRole('button',{name:'저장',exact:true}).click();
  assert.equal(await page.evaluate(()=>prefs.keys.speed3),'Tab');
+ await page.waitForFunction(()=>!state.paused&&!$('settingsDialog').open);
  await page.evaluate(()=>document.activeElement?.blur());
  for(const [key,n] of [['Space',2],['Tab',3],['Enter',1]]){
   await page.keyboard.press(key);assert.equal(await speed(),n,'custom speed '+key)
@@ -68,6 +69,7 @@ try {
  assert.equal(await speed(),1,'Tab does not change speed in settings');
  await page.getByRole('button',{name:'기본값 복원'}).click();
  await page.locator('#settingsDialog').getByRole('button',{name:'저장',exact:true}).click();
+ await page.waitForFunction(()=>!state.paused&&!$('settingsDialog').open);
  await page.evaluate(()=>{document.activeElement?.blur();state.units=[];state.stageLevel=1;state.gold=1800;state.dia=3;render()});
  console.log('Extended hotkeys browser QA passed');
 
