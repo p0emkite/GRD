@@ -25,3 +25,6 @@ html.desktop-fit .integrated-arena .ultimate-strip{height:36px;min-height:36px;m
 html.desktop-fit .integrated-arena .ultimate-strip:has(#ultimateBar:empty){display:flex;visibility:hidden}
 html.desktop-fit .integrated-arena #ultimateBar{display:flex;flex-wrap:nowrap;min-width:0;overflow-x:auto;overflow-y:hidden}
 html.desktop-fit .integrated-arena #ultimateBar>*{flex-shrink:0}
+
+/* Preserve the original child order when the wrapper is flattened on touch/narrow layouts. */
+.stage-status-row>*{order:0!important;min-width:0;flex-shrink:0}
