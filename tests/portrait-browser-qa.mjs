@@ -17,15 +17,20 @@ try{
   await page.waitForTimeout(180);
   const r=await page.evaluate(()=>{
    const box=id=>{const e=$(id),r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,right:r.right,visible:!!e.getClientRects().length}};
-   return {view:[innerWidth,innerHeight],scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight,document.body.scrollWidth,document.body.scrollHeight,scrollX,scrollY],board:box('board'),rail:box('rosterRail'),actions:box('portraitActions'),btns:['portraitNormal','portraitBatch','portraitGamble','portraitTrain','portraitUltimate','portraitNext','portraitSort','portraitExpand','portraitChoose'].map(box)}
+   return {view:[innerWidth,innerHeight],scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight,document.body.scrollWidth,document.body.scrollHeight,scrollX,scrollY],board:box('board'),shell:(()=>{const r=document.querySelector('.board-shell').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}})(),rail:box('rosterRail'),actions:box('portraitActions'),btns:['portraitNormal','portraitBatch','portraitGamble','portraitTrain','portraitUltimate','portraitNext','portraitSort','portraitExpand','portraitChoose'].map(box)}
   });
   console.log('portrait layout',w,h,JSON.stringify(r));
   assert.ok(r.scroll[0]<=w+2&&r.scroll[1]<=h+2&&r.scroll[2]<=w+2&&r.scroll[3]<=h+2,'no page scroll');
   assert.equal(r.scroll[4],0);assert.equal(r.scroll[5],0);
-  assert.ok(r.board.h>r.board.w&&r.board.h>=h*.40&&r.board.w>=120,'large portrait field');
+  assert.ok(r.board.h>=h*.40&&r.board.w>=120,'large portrait field');
+  assert.ok(Math.abs(r.board.x-r.shell.x)<=2&&Math.abs(r.board.right-r.shell.right)<=2,'full field width');
+  assert.ok(Math.abs(r.board.y-r.shell.y)<=2&&Math.abs(r.board.bottom-r.shell.bottom)<=2,'full field height');
+  assert.ok(r.board.x-r.rail.right<=5,'no unused lateral gap');
+  const mapping=await page.evaluate(()=>{const r=canvas.getBoundingClientRect(),g=portraitGlyphScale(r);return {all:slots.every((s,i)=>{const p=boardScreenPoint(s,r);return slotAt(pointer({clientX:p.x,clientY:p.y}))===i}),circle:Math.abs(g.x*r.width/PORTRAIT_W-g.y*r.height/PORTRAIT_H)<.001}});
+  assert.ok(mapping.all&&mapping.circle,'all 18 touch positions and proportional portraits');
   for(const b of r.btns)assert.ok(b.visible&&b.y>=0&&b.bottom<=h+1&&b.right<=w+1,'all controls visible');
  }
- for(const [w,h] of [[390,844],[360,640],[320,568],[430,932],[768,1024]])await fit(w,h);
+ for(const [w,h] of [[390,844],[390,640],[360,640],[320,568],[430,932],[768,1024]])await fit(w,h);
  await fit(390,844);
  const rect=()=>page.locator('#board').boundingBox();
  const before=await rect();await page.locator('#portraitRosterToggle').tap();assert.equal(await page.locator('#portraitRosterToggle').getAttribute('aria-expanded'),'true');assert.deepEqual(await rect(),before,'expanded rail does not move field');
