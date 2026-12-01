@@ -33,7 +33,18 @@ try{
  for(const [w,h] of [[390,844],[390,640],[360,640],[320,568],[430,932],[768,1024]])await fit(w,h);
  await fit(390,844);
  const rect=()=>page.locator('#board').boundingBox();
- const before=await rect();await page.locator('#portraitRosterToggle').tap();assert.equal(await page.locator('#portraitRosterToggle').getAttribute('aria-expanded'),'true');assert.deepEqual(await rect(),before,'expanded rail does not move field');
+ const before=await rect();
+ // No empty HUD reserve, and active events must not push the field down.
+ const compact=await page.evaluate(()=>{const f=$('stageForecast').getBoundingClientRect(),p=document.querySelector('.wave-timer').getBoundingClientRect();return {gap:p.top-f.bottom,row:getComputedStyle($('stageStatusRow')).display}});
+ assert.ok(compact.gap<=28&&compact.row==='none','empty status reserve removed');
+ const originalWave=await page.evaluate(()=>{const w=state.wave;state.wave=6;state.nextIn=999;render();portraitStatusHUD();return w});
+ assert.equal(await page.locator('#portraitStatusToggle').isVisible(),true);
+ await page.locator('#portraitStatusToggle').tap();assert.equal(await page.locator('#stageStatusRow').isVisible(),true);assert.equal(await page.locator('#challengeStart').isVisible(),true);assert.equal(await page.locator('#challengeStart').isEnabled(),true);
+ assert.deepEqual(await rect(),before,'event panel does not resize the field');
+ await page.locator('#portraitStatusToggle').tap();assert.equal(await page.locator('#stageStatusRow').isVisible(),false);
+ await page.evaluate(w=>{state.wave=w;render();portraitStatusHUD()},originalWave);
+ assert.deepEqual(await rect(),before,'closing events preserves field position');
+ await page.locator('#portraitRosterToggle').tap();assert.equal(await page.locator('#portraitRosterToggle').getAttribute('aria-expanded'),'true');assert.deepEqual(await rect(),before,'expanded rail does not move field');
  await page.locator('#portraitRosterToggle').tap();
  assert.equal(await page.locator('#portraitRosterToggle').getAttribute('aria-expanded'),'false');
  assert.deepEqual(await rect(),before);

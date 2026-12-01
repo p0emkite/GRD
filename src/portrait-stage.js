@@ -47,8 +47,32 @@ function portraitProxy(id){const el=$(id);if(el&&!el.disabled)el.click();portrai
 function portraitMenuAction(action){$('portraitMenu').close();if(action==='choose'){portraitRosterOpen(true);showRoster(state.focusId)}else if(action==='settings')openSettings();else if(action==='profile')openProfile();else if(action==='auto')autoSettings();else if(action==='unit')openMobileDetail();else if(action==='stats'){renderDamage();openLegacyDrawer('log')}else if(action==='ult')portraitOpenUltimates();else if(action==='lobby')openNewTour()}
 function portraitOpenUltimates(){portraitHUD();$('portraitUltDialog').showModal()}
 function portraitFireUltimate(){const b=$('ultimateBar').querySelector('button:not(:disabled)');if(b)b.click();else portraitOpenUltimates();portraitHUD()}
+function portraitToggleStatus(force){
+ const row=$('stageStatusRow'),button=$('portraitStatusToggle');
+ if(!row||!button)return;
+ const open=typeof force==='boolean'?force:row.dataset.open!=='true';
+ row.dataset.open=String(open&&!button.hidden);button.setAttribute('aria-expanded',row.dataset.open);
+}
+function portraitStatusHUD(){
+ const button=$('portraitStatusToggle'),row=$('stageStatusRow');if(!button||!row)return;
+ const active=[...row.children].filter(el=>!el.hidden);
+ const boss=$('bossTimer'),challenge=$('challengePanel'),event=$('stageEventBar');
+ const offer=!challenge.hidden&&!$('challengeStart').hidden,contract=!event.hidden&&!!event.querySelector('button');
+ const names=[];
+ if(!boss.hidden)names.push('보스 '+$('bossClock').textContent);
+ if(offer)names.push('도전하기');else if(!challenge.hidden)names.push('도전 보스');
+ if(contract)names.push('계약 선택');else if(!event.hidden)names.push('미션·효과');
+ if(!$('rookieGuide').hidden)names.push('가이드');
+ if(!$('practicePanel').hidden)names.push('연습');
+ button.hidden=active.length===0;
+ if(button.hidden){if(row.dataset.open==='true')portraitToggleStatus(false);return}
+ const text=(names.join(' · ')||'공연 안내')+(row.dataset.open==='true'?' ▴':' ▾');
+ if(button.textContent!==text)button.textContent=text;
+ button.dataset.urgent=String(offer||contract||!boss.hidden);
+}
 function portraitHUD(){
  if(!portraitBattle()||!state)return;
+ portraitStatusHUD();
  const pairs={portraitNormal:'normal',portraitBatch:'normal5',portraitGamble:'gamble',portraitTrain:'trainTeam',portraitExpand:'expandStage',portraitSort:'sortBoard',portraitNext:'nextWave',portraitChoose:'choose'};
  for(const [id,src] of Object.entries(pairs)){const b=$(id),a=$(src);if(!b||!a)continue;b.disabled=a.disabled;const sub=b.querySelector('small'),label=b.querySelector('span');if(sub){const price=a.querySelector('b')?.textContent||'';sub.textContent=id==='portraitExpand'?a.textContent.replace('확장 ',''):price}if(label&&id==='portraitBatch')label.textContent=a.querySelector('span').textContent;if(label&&id==='portraitTrain')label.textContent=a.querySelector('span').textContent}
  for(const n of [1,2,3])$('portraitSpeed'+n).classList.toggle('active',state.speed===n);
@@ -61,6 +85,6 @@ function portraitHUD(){
 }
 function portraitSyncMode(active){
  const root=document.documentElement,changed=portraitBattle()!==active;root.classList.toggle('portrait-battle',active);if(!changed)return;
- portraitBackdrop=null;stageBackdrop=null;stageScale=0;hideUnitMenu();portraitRosterOpen(false);for(const id of ['portraitMenu','portraitUltDialog'])if($(id)?.open)$(id).close();
+ portraitBackdrop=null;stageBackdrop=null;stageScale=0;portraitToggleStatus(false);hideUnitMenu();portraitRosterOpen(false);for(const id of ['portraitMenu','portraitUltDialog'])if($(id)?.open)$(id).close();
  if(!active){canvas.width=BOARD_W;canvas.height=BOARD_H}else{canvas.width=PORTRAIT_W;canvas.height=PORTRAIT_H}
 }
