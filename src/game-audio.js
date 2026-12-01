@@ -12,7 +12,7 @@ let audioActivated=false,audioResumeTask=null,observedAudio=null,mediaMode='',me
 const mediaLast=new Map(),activeCueMedia=new Set();
 function currentMusicMode(){return !state||state.setup||state.done?'lobby':state.enemies?.some(e=>e.boss)?'boss':'battle'}
 function pauseOriginalMusic(){if(bgmPlayer)bgmPlayer.pause();musicTimer=0;musicBus=null}
-function musicVolume(){return Math.max(0,Math.min(1,Number(prefs.bgm)*(revealAudio&&!revealAudio.paused?.20:1)))}
+function musicVolume(){return Math.max(0,Math.min(1,Number(prefs.bgm)*((revealAudio&&!revealAudio.paused||typeof hallAudio!=='undefined'&&hallAudio&&!hallAudio.paused)?.20:1)))}
 function syncGameMusic(force=false){
  if(!audioOn('bgm')||document.hidden){pauseOriginalMusic();return Promise.resolve(false)}
  if(!audioActivated&&!force)return Promise.resolve(false);

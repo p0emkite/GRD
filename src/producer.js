@@ -63,10 +63,10 @@ function producerSetKeycap(btn,key){
 }
 function producerReadyKeycap(keys=producerEffectiveKeys()){
  const buttons=$('combineReady')?.querySelectorAll('button.ready-group');if(!buttons)return;
- let first=true;for(const btn of buttons){const eligible=first&&!btn.disabled;if(eligible)first=false;producerSetKeycap(btn,eligible?keys.combine:'')}
+ let first=true;for(const btn of buttons){const eligible=first&&!btn.disabled;if(eligible)first=false;producerSetKeycap(btn,eligible&&!mobileLayout()?keys.combine:'')}
 }
 function producerRefreshKeycaps(){
- const keys=producerEffectiveKeys();for(const [action,ids] of Object.entries(producerKeycapTargets))for(const id of ids)producerSetKeycap($(id),keys[action]);producerReadyKeycap(keys)
+ const keys=producerEffectiveKeys();for(const [action,ids] of Object.entries(producerKeycapTargets))for(const id of ids)producerSetKeycap($(id),mobileLayout()?'':keys[action]);producerReadyKeycap(keys)
 }
 let producerCaptureKey='';
 function producerShowKey(id,value){const b=$('key-'+id);b.dataset.key=value;b.textContent=producerKeyLabel(value);b.classList.remove('capturing');b.setAttribute('aria-pressed','false')}
@@ -74,8 +74,8 @@ function producerCancelCapture(){if(!producerCaptureKey)return;const id=producer
 function producerStartCapture(id){if(!Object.hasOwn(producerKeys,id)||!$('settingsDialog').open)return;const same=producerCaptureKey===id;producerCancelCapture();if(same)return;producerCaptureKey=id;const b=$('key-'+id);b.focus();b.classList.add('capturing');b.setAttribute('aria-pressed','true');b.textContent='키를 누르세요';$('settingsMessage').textContent='원하는 키를 누르세요. Esc로 취소할 수 있습니다.'}
 function producerClearKey(id){if(!Object.hasOwn(producerKeys,id))return;producerCancelCapture();producerShowKey(id,'');$('settingsMessage').textContent=''}
 function producerResetKeys(){producerCancelCapture();for(const [id,key] of Object.entries(producerKeys))producerShowKey(id,key);$('settingsMessage').textContent='기본 단축키로 설정했습니다. 저장을 눌러 적용하세요.'}
-function producerSettingsOpen(){producerCancelCapture();const keys=producerEffectiveKeys();for(const id of Object.keys(producerKeys))producerShowKey(id,keys[id]);$('qualitySelect').value=prefs.quality||'auto';$('batchLimit').value=prefs.batchLimit||0;$('combineAlert').checked=!!prefs.combineAlert;$('telemetryConsent').checked=!!prefs.telemetry;}
-function producerSettingsSave(){producerCancelCapture();const keys={};for(const id of Object.keys(producerKeys))keys[id]=producerNormalizeKey($('key-'+id).dataset.key||'');const used=Object.values(keys).filter(Boolean);if(new Set(used).size!==used.length)throw Error('단축키 중복 · 같은 키를 다른 기능에 지정할 수 없습니다.');prefs.keys=keys;prefs.quality=$('qualitySelect').value;prefs.batchLimit=Math.max(0,Math.min(18,Number($('batchLimit').value)||0));prefs.combineAlert=$('combineAlert').checked;prefs.telemetry=$('telemetryConsent').checked;producerRefreshKeycaps();}
+function producerSettingsOpen(){producerCancelCapture();const mobile=mobileLayout();$('desktopKeySettings').hidden=mobile;$('desktopKeySettings').inert=mobile;$('sfxSettingLabel').textContent=mobile?'버튼 클릭음':'효과음';$('sfxVolumeLabel').textContent=mobile?'버튼 클릭음 볼륨':'효과음 볼륨';if(!mobile){const keys=producerEffectiveKeys();for(const id of Object.keys(producerKeys))producerShowKey(id,keys[id]);}$('qualitySelect').value=prefs.quality||'auto';$('batchLimit').value=prefs.batchLimit||0;$('combineAlert').checked=!!prefs.combineAlert;$('telemetryConsent').checked=!!prefs.telemetry;}
+function producerSettingsSave(){producerCancelCapture();if(!mobileLayout()){const keys={};for(const id of Object.keys(producerKeys))keys[id]=producerNormalizeKey($('key-'+id).dataset.key||'');const used=Object.values(keys).filter(Boolean);if(new Set(used).size!==used.length)throw Error('단축키 중복 · 같은 키를 다른 기능에 지정할 수 없습니다.');prefs.keys=keys;}prefs.quality=$('qualitySelect').value;prefs.batchLimit=Math.max(0,Math.min(18,Number($('batchLimit').value)||0));prefs.combineAlert=$('combineAlert').checked;prefs.telemetry=$('telemetryConsent').checked;producerRefreshKeycaps();}
 function producerCapture(e){
  if(!producerCaptureKey)return false;
  if(!$('settingsDialog').open||document.activeElement!==$('key-'+producerCaptureKey)){producerCancelCapture();return false}
@@ -88,6 +88,7 @@ function producerCapture(e){
  producerCancelCapture();producerShowKey(id,key);$('settingsMessage').textContent='단축키 변경 · 저장을 눌러 적용하세요.';return true
 }
 function producerKeydown(e){
+ if(mobileLayout())return;
  if(producerCapture(e))return;
  if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.isComposing||!state||state.setup||state.paused||state.done||document.querySelector('dialog[open]')||e.target?.closest?.('input,textarea,select,[contenteditable],a[href]')||drag||!$('selectpop').hidden||!$('groupCinematic').hidden)return;
  const key=producerEventKey(e);if(!key)return;
