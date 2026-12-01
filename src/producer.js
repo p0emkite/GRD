@@ -90,14 +90,89 @@ function producerCapture(e){
 function producerKeydown(e){
  if(producerCapture(e))return;
  if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.isComposing||!state||state.setup||state.paused||state.done||document.querySelector('dialog[open]')||e.target?.closest?.('input,textarea,select,[contenteditable],a[href]')||drag||!$('selectpop').hidden||!$('groupCinematic').hidden)return;
- const key=producerEventKey(e);if(!key)return;const keys=producerEffectiveKeys(),k=Object.keys(producerKeys).find(id=>keys[id]===key);if(!k)return;
+ const key=producerEventKey(e);if(!key)return;
+ // Contextual R takes precedence only for a currently selected, eligible member.
+ if(key==='r'&&selected!=null){const unit=state.units.find(u=>u.id===selected);if(canRecast(unit)){e.preventDefault();if(!e.repeat)recastMember(unit.id);return}}
+ const keys=producerEffectiveKeys(),k=Object.keys(producerKeys).find(id=>keys[id]===key);if(!k)return;
  e.preventDefault();if(e.repeat)return;
  ({normal:()=>cast('normal'),batch:()=>castMany('normal'),gamble:()=>cast('gamble'),train:trainTeam,sort:sortBoardUnits,skip:skipWave,speed1:()=>setSpeed(1),speed2:()=>setSpeed(2),speed3:()=>setSpeed(3),expand:expandStage,combine:quickCombineReady})[k]()
 }
 async function producerPreload(names,photos){const el=$('setupNotice'),urls=[...new Set(names.map(n=>photos[n]).filter(Boolean))];let done=0,active=true;if(!urls.length)return;const show=()=>{if(active&&el)el.textContent='출전 이미지 로딩 '+done+'/'+urls.length};show();let timer;const clean=[];try{await Promise.race([Promise.all(urls.map(url=>new Promise(resolve=>{cachedPortrait(url);const im=portraitCache.get(url);let finished=false;const complete=()=>{if(finished)return;finished=true;done++;show();resolve()};im.addEventListener('load',complete,{once:true});im.addEventListener('error',complete,{once:true});clean.push(()=>{im.removeEventListener('load',complete);im.removeEventListener('error',complete);complete()});if(im.complete)complete()}))),new Promise(resolve=>{timer=setTimeout(resolve,3500)})])}finally{active=false;clearTimeout(timer);for(const fn of clean)fn();if(el)el.textContent=''} }
 let producerPosterResult=null;
 function producerRememberPoster(result){producerPosterResult=result}
-async function savePerformancePoster(){const r=producerPosterResult;if(!r)return;const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=1200;const c=canvas.getContext('2d'),gradient=c.createLinearGradient(0,0,1000,1200);gradient.addColorStop(0,'#141d31');gradient.addColorStop(1,'#483456');c.fillStyle=gradient;c.fillRect(0,0,1000,1200);c.fillStyle='#e9d5ad';c.font='bold 36px sans-serif';c.textAlign='center';c.fillText('GIRL GROUP RANDOM DEFENSE',500,100);c.font='bold 66px sans-serif';c.fillText(r.clear?'STAGE CLEAR':'FINAL STAGE',500,200);c.font='32px sans-serif';c.fillStyle='#fff';c.fillText(String(r.board).toUpperCase()+' · ROUND '+r.round,500,270);c.fillText(fmt(r.kills)+' KILL · 도전 보스 '+(r.summary?.challengeWins||0),500,330);const rows=(r.finalGroups||[]).slice(0,8),images=await Promise.all(rows.map(g=>{const group=groupAny(g.id)||fullGroups.find(x=>x.id===g.id);return producerPosterImage(group?.photo||group?.logo||'')}));c.textAlign='left';rows.forEach((g,i)=>{const x=80+(i%2)*430,y=410+Math.floor(i/2)*145;c.fillStyle='#ffffff20';c.fillRect(x,y,410,120);const im=images[i];let offset=18;if(im){const d=Math.min(im.naturalWidth,im.naturalHeight);c.drawImage(im,(im.naturalWidth-d)/2,(im.naturalHeight-d)/2,d,d,x+10,y+10,100,100);offset=122}c.fillStyle='#fff';c.font='bold 28px sans-serif';c.fillText(g.name.slice(0,22),x+offset,y+46,390-offset);c.font='24px sans-serif';c.fillStyle='#ead1a2';c.fillText(g.mythic?'초월 +'+g.mastery:'★'.repeat(g.level),x+offset,y+87)});c.textAlign='center';c.fillStyle='#e9d5ad';c.font='bold 42px sans-serif';c.fillText('GRD.ASIA',500,1120);canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='GRD-'+r.board+'-R'+r.round+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)},'image/png')}
+// The result lineup is sorted by actual cumulative group damage, not final star rank.
+function producerPosterGroups(r){
+ const unique=new Map(),rank=g=>(g.mythic?4:Number(g.level)||0)*1000+(Number(g.mastery)||0);
+ for(const g of r.finalGroups||[]){const prev=unique.get(g.id);if(!prev||rank(g)>rank(prev))unique.set(g.id,g)}
+ const order=new Map((r.lineup||[]).map((g,i)=>[g.id,i]));
+ const others=[...unique.values()].sort((a,b)=>(order.get(a.id)??Infinity)-(order.get(b.id)??Infinity)||rank(b)-rank(a));
+ const mvp=(r.lineup||[]).find(g=>Number(g.damage)>0);
+ const lead=mvp?{...mvp,...unique.get(mvp.id)}:others[0]||null;
+ return {lead,isMvp:!!mvp,support:others.filter(g=>g.id!==lead?.id).slice(0,7)}
+}
+async function producerPosterArt(row){
+ const g=groupAny(row.id)||fullGroups.find(x=>x.id===row.id);
+ for(const url of new Set([g?.reveal,g?.photo,g?.logo].filter(Boolean))){
+  const im=await producerPosterImage(url);if(im&&im.naturalWidth>0&&im.naturalHeight>0)return im
+ }
+ return null
+}
+function producerPosterFit(c,im,x,y,w,h){
+ if(!im)return;
+ const scale=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*scale,dh=im.naturalHeight*scale;
+ c.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh)
+}
+function producerPosterCard(c,row,im,{x,y,w,h,angle=0,hero=false,mvp=false}){
+ c.save();c.translate(x,y);c.rotate(angle*Math.PI/180);
+ const left=-w/2,top=-h/2,pad=hero?14:9,captionH=hero?96:38;
+ c.shadowColor=hero?'#e9c78a66':'#050611bb';c.shadowBlur=hero?42:20;c.shadowOffsetY=hero?14:8;
+ c.fillStyle=hero?'#e9c78a':'#777184';c.fillRect(left,top,w,h);
+ c.shadowBlur=0;c.shadowOffsetY=0;
+ const bg=c.createLinearGradient(0,top,0,top+h);bg.addColorStop(0,'#25263c');bg.addColorStop(1,'#111222');
+ c.fillStyle=bg;c.fillRect(left+2,top+2,w-4,h-4);
+ c.save();c.beginPath();c.rect(left+pad,top+pad,w-pad*2,h-captionH-pad);c.clip();
+ if(im){
+  // Keep the entire original artwork visible; no face or member is cropped out.
+  producerPosterFit(c,im,left+pad,top+pad,w-pad*2,h-captionH-pad)
+ }else{
+  c.textAlign='center';c.textBaseline='middle';c.font=(hero?'bold 76px':'bold 36px')+' Freesentation, sans-serif';c.fillStyle='#b5a8c0';
+  c.fillText(row.name||row.id,0,top+(h-captionH)/2,w-pad*4)
+ }
+ c.restore();
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle=hero?'#fff5e1':'#e7e1ed';
+ c.font=(hero?'bold 42px':'bold 20px')+' Freesentation, sans-serif';
+ c.fillText(row.name||row.id,0,top+h-(hero?57:19),w-pad*4);
+ if(hero){
+  const rank=row.mythic?'초월 +'+(row.mastery||0):'★'.repeat(Math.max(0,Math.min(3,Number(row.level)||0)));
+  if(rank){c.font='bold 25px Freesentation, sans-serif';c.fillStyle='#f2d499';c.fillText(rank,0,top+h-24,w-pad*4)}
+  if(mvp){c.fillStyle='#e9c78a';c.fillRect(-72,top-20,144,40);c.fillStyle='#201a29';c.font='bold 24px Freesentation, sans-serif';c.fillText('MVP',0,top,130)}
+ }
+ c.restore()
+}
+async function savePerformancePoster(){
+ const r=producerPosterResult;if(!r)return;
+ const {lead,isMvp,support}=producerPosterGroups(r),rows=lead?[lead,...support]:support;
+ const images=await Promise.all(rows.map(producerPosterArt));
+ const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=1200;
+ const c=canvas.getContext('2d');if(!c)return;
+ const base=c.createLinearGradient(0,0,1000,1200);base.addColorStop(0,'#101524');base.addColorStop(.52,'#28213b');base.addColorStop(1,'#100f1c');c.fillStyle=base;c.fillRect(0,0,1000,1200);
+ const halo=c.createRadialGradient(500,570,80,500,570,610);halo.addColorStop(0,'#b997775c');halo.addColorStop(.55,'#70528a33');halo.addColorStop(1,'#12122200');c.fillStyle=halo;c.fillRect(0,0,1000,1200);
+ c.strokeStyle='#e9c78a40';c.lineWidth=1; c.strokeRect(29,29,942,1142);
+ // Subtle stage spotlights and gold dust, deterministic for repeat exports.
+ c.fillStyle='#f4d4ad0d';for(const [x,tip] of [[120,690],[880,310]]){c.beginPath();c.moveTo(x,200);c.lineTo(tip-150,1010);c.lineTo(tip+150,1010);c.closePath();c.fill()}
+ for(let i=0;i<56;i++){const x=52+(i*193)%896,y=232+(i*113)%770;c.fillStyle=i%5?'#f8dfa738':'#f8dfa77a';c.beginPath();c.arc(x,y,i%5===0?2:1,0,Math.PI*2);c.fill()}
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e9c78a';c.font='bold 20px Freesentation, sans-serif';c.fillText('GIRL GROUP RANDOM DEFENSE',500,76);
+ c.fillStyle='#fff3dc';c.font='bold 84px Freesentation, sans-serif';c.fillText(r.clear?'STAGE CLEAR':'FINAL STAGE',500,143,880);
+ c.fillStyle='#c9bcd3';c.font='28px Freesentation, sans-serif';c.fillText(String(r.board).toUpperCase()+'  /  ROUND '+r.round,500,206,880);
+ // Place every distinct supporting act behind the lead in a staggered fan.
+ const slots=[{x:218,y:399,angle:-13},{x:782,y:399,angle:13},{x:195,y:621,angle:-9},{x:805,y:621,angle:9},{x:235,y:842,angle:-12},{x:765,y:842,angle:12},{x:500,y:925,angle:0}];
+ support.forEach((g,i)=>{const s=slots[i];producerPosterCard(c,g,images[i+(lead?1:0)],{...s,w:340,h:244})});
+ if(lead)producerPosterCard(c,lead,images[0],{x:500,y:605,w:638,h:480,hero:true,mvp:isMvp});
+ else {c.fillStyle='#e9c78a';c.font='bold 62px Freesentation, sans-serif';c.fillText('GRD',500,590);c.fillStyle='#c9bcd3';c.font='28px Freesentation, sans-serif';c.fillText('NEXT STAGE AWAITS',500,650)}
+ c.fillStyle='#e5d8e6';c.font='27px Freesentation, sans-serif';c.fillText(fmt(r.kills)+' KILL  ·  도전 보스 '+(r.summary?.challengeWins||0),500,1090,850);
+ c.fillStyle='#e9c78a';c.font='bold 31px Freesentation, sans-serif';c.fillText('GRD.ASIA',500,1139);
+ canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='GRD-'+r.board+'-R'+r.round+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)},'image/png')
+}
 function producerPosterImage(url){return new Promise(resolve=>{if(!url)return resolve(null);const im=new Image();im.crossOrigin='anonymous';let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);resolve(v)},timer=setTimeout(()=>finish(null),1800);im.onload=()=>finish(im);im.onerror=()=>finish(null);im.src=url})}
 function producerFinalGroups(){return state.units.filter(u=>u.type==='group').sort((a,b)=>Number(b.mythic)-Number(a.mythic)||b.level-a.level).map(u=>({id:u.gid,name:nameOf(u),level:u.level,mythic:!!u.mythic,mastery:u.mastery||0}))}
 function producerInit(){producerRefreshKeycaps();document.addEventListener('keydown',producerKeydown,true);$('settingsDialog').addEventListener('close',producerCancelCapture);$('settingsDialog').addEventListener('focusout',e=>{if(producerCaptureKey&&e.target===$('key-'+producerCaptureKey))producerCancelCapture()});void producerNotice();window.addEventListener('error',()=>producerError('window'));window.addEventListener('unhandledrejection',()=>producerError('promise','unhandled rejection'))}
