@@ -12,13 +12,16 @@ const skillProfiles={
  misamo:{name:'Do not touch',kind:'freeze',every:5,power:1.2,radius:95}
 };
 function groupSkill(g){if(g.combat?.skill)return g.combat.skill;return Object.hasOwn(skillProfiles,g.id)?skillProfiles[g.id]:({광역:{name:'ENCORE',kind:'blast',every:5,power:1.2,radius:110},감속:{name:'SPOTLIGHT',kind:'freeze',every:5,power:1.1,radius:100},지원:{name:'CHEER',kind:'cheer',every:5,power:1.25},저격:{name:'FINALE',kind:'pierce',every:5,power:2.1}}[g.role]||{name:'SHOWTIME',kind:'critical',every:5,power:2})}
-function focusGroup(){return groups.find(g=>g.id===state.focusId)||null}
-function setFocus(id){if(!state||state.done||state.paused||(onePick()&&id!==onePick())||(id!==''&&!groups.some(g=>g.id===id)))return;state.focusId=id;render()}
+function focusIds(){if(!state)return [];const only=onePick();if(only)return [only];const primary=state.focusId||'';if(!primary)return [];const ids=Array.isArray(state.focusIds)&&state.focusIds.includes(primary)?state.focusIds:[primary];return [...new Set(ids)].filter(id=>groups.some(g=>g.id===id)).slice(0,3)}
+function focusGroups(){return focusIds().map(id=>groups.find(g=>g.id===id)).filter(Boolean)}
+function isFocusGroup(id){return focusIds().includes(id)}
+function focusGroup(){return focusGroups()[0]||null}
+function setFocus(id,toggle=false){if(!state||state.done||state.paused||state.setup||(onePick()&&id!==onePick())||(id!==''&&!groups.some(g=>g.id===id)))return false;let ids=focusIds();if(!id)ids=[];else if(ids.includes(id)){if(toggle)ids=ids.filter(x=>x!==id)}else{if(ids.length>=3){toast('목표 그룹 최대 3팀','기존 목표를 해제한 후 선택하세요','bad');render();return false}ids.push(id)}state.focusIds=ids;state.focusId=ids[0]||'';render();autoCombineFocus();return true}
 function castCost(kind){return kind==='normal'?100:kind==='gamble'?400:0}
 // Focus is a collection safeguard, never a modifier of recruitment odds.
-function isFocusMember(u){return !!(u?.type==='member'&&state&&focusGroup()?.members.includes(u.name))}
+function isFocusMember(u){return !!(u?.type==='member'&&state&&focusGroups().some(g=>g.members.includes(u.name)))}
 function isFocusProtected(u){return isFocusMember(u)&&!state.units.some(v=>v.id!==u.id&&v.type==='member'&&v.name===u.name)}
-function normalDraw(exclude=null){const pool=exclude===null?members:members.filter(n=>n!==exclude);if(!pool.length)return null;const missing=pool.filter(n=>!state.units.some(u=>u.type==='member'&&u.name===n));return pick(missing.length&&runRandom()<Math.min(.95,.65+.15*perk('talent')+.10*perk('contract'))?missing:pool)}
+function normalDraw(exclude=null){const pool=exclude===null?members:members.filter(n=>n!==exclude);if(!pool.length)return null;const favorites=(runConfig.startPicks||[]).map(id=>groups.find(g=>g.id===id)).filter(Boolean).map(g=>g.members.filter(n=>pool.includes(n))).filter(a=>a.length);if(favorites.length&&runRandom()<.05)return pick(pick(favorites));const missing=pool.filter(n=>!state.units.some(u=>u.type==='member'&&u.name===n));return pick(missing.length&&runRandom()<Math.min(.95,.65+.15*perk('talent')+.10*perk('contract'))?missing:pool)}
 const gambleTierRates={three:.005,two:.09};
 const threeStarUnlockRound=10;
 function threeStarUnlocked(){return state.wave>=threeStarUnlockRound}

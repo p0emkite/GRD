@@ -19,7 +19,7 @@ function portraitCachedTile(c,p,open,occupied,glyph,ratio){
  c.drawImage(layer,p.x-42,p.y-42,84,84)
 }
 function portraitCachedIdol(c,u,p,glyph,ratio){
- const url=portraitURL(u),art=cachedPortrait(url),key=JSON.stringify([u.type,u.name,u.gid,u.level,u.mythic,u.mastery,state.focusId,url,!!art,!!spriteFrames]);
+ const url=portraitURL(u),art=cachedPortrait(url),key=JSON.stringify([u.type,u.name,u.gid,u.level,u.mythic,u.mastery,focusIds(),url,!!art,!!spriteFrames]);
  let item=portraitUnitCache.get(u.id);
  if(!item||item.key!==key){portraitPerf.unitPaints++;const layer=portraitBitmap(96,100,ratio,b=>{b.translate(48,43);b.scale(.89*glyph.x,.89*glyph.y);drawIdol(b,u,0,-6,1,true)});item={key,layer};portraitUnitCache.set(u.id,item)}
  c.drawImage(item.layer,p.x-48,p.y-43,96,100);
