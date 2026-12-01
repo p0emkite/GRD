@@ -3,3 +3,8 @@
 
 /* Late-stage UI/FX polish: bounded overlays; no full-screen debut changes. */
 .rank-impact-playing[data-rank='three'] .rank-impact-core{box-shadow:0 0 22px #ffdb8270,0 0 0 3px #ffdb8280}.rank-impact-playing[data-rank='mythic'] .rank-impact-core{box-shadow:0 0 28px #ff9ad888,0 0 0 4px #ffb2ef88}.rank-impact-playing[data-rank='mythic'] .rank-impact-title{letter-spacing:.05em}.practice-fields input,.practice-fields select{max-width:100%;min-width:0}.meta-group b,.show-summary,.daily-info{overflow-wrap:anywhere}.result-damage{min-width:0}.result-damage span{min-width:0;overflow-wrap:anywhere}.result-damage b{flex-shrink:0}.ultimate-chip:focus-visible,.meta-lobby-actions button:focus-visible{outline:2px solid #e6c889;outline-offset:2px}@media(prefers-reduced-motion:reduce){.rank-impact-playing,.rank-impact-playing *{animation-duration:.12s!important;transition-duration:.12s!important}}
+
+/* The lobby entry is hidden until the same server-side admin check used by Studio succeeds. */
+#setupStudio[hidden]{display:none!important}
+#setupStudio:not([hidden]){border-color:#b99d71;color:#f3dfb8;background:#363344;white-space:nowrap}
+.meta-lobby-actions{flex-wrap:wrap}
