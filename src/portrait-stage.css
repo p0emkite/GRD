@@ -128,3 +128,9 @@ html.portrait-battle #stageStatusRow #stageEventBar{flex-wrap:wrap}
 /* Avoid expensive live compositing on the mobile battlefield; cinematic dialogs retain their styling. */
 html.portrait-battle .integrated-main,html.portrait-battle .integrated-main *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.portrait-battle .stage-row,html.portrait-battle .stage-row *,html.portrait-battle .battlehud *,html.portrait-battle .live-ticker *,html.portrait-battle #portraitActions *{filter:none!important;animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important}
+
+/* Keep instant-combine actions visible above canvas overlays. */
+html.portrait-battle #combineReady:not(:empty){display:flex!important;visibility:visible!important;opacity:1!important;position:absolute!important;inset:4px 4px auto auto!important;width:min(65%,190px)!important;max-height:42%!important;z-index:18!important;pointer-events:auto!important;overflow:auto!important}
+html.portrait-battle #combineReady .ready-group{min-height:44px!important;flex-shrink:0;grid-template-columns:24px minmax(0,1fr) auto;white-space:normal}
+html.portrait-battle #combineReady .ready-group.near:not(:disabled){background:#58394e!important;border:2px solid #ffd08a!important;color:#fff!important}
+html.portrait-battle #combineReady .ready-group small{font-size:10px;white-space:normal!important;line-height:12px}

@@ -218,7 +218,7 @@ function frame(t){
  safeUI('pause reconciliation',reconcileClosedDuplicate);
  const perfStart=mobilePerfMark();let perfPhase=perfStart,cleanFrame=false;
  if(!state.paused&&!runtimeFault){try{if(mobileFastCombat()&&state.wave>0){const elapsed=dt*state.speed,steps=Math.max(1,Math.ceil(elapsed/.05)),step=elapsed/steps;for(let j=0;j<steps&&!state.paused&&!state.done;j++)tick(step)}else{const steps=Math.max(1,Math.ceil(dt/.05)),step=dt/steps;for(let j=0;j<steps&&!state.paused&&!state.done;j++)for(let i=0;i<(state.wave===0?1:state.speed)&&!state.paused&&!state.done;i++)tick(step);}cleanFrame=true}catch(e){handleRuntimeFault('simulation',e)}
- safeUI('effects',()=>{effects.forEach(e=>e.t-=dt*state.speed);effects=effects.filter(e=>e.t>0);if(mobileFastCombat()&&effects.length>32)effects=effects.slice(-32);advanceSkillFX(dt)})}
+ safeUI('effects',()=>{effects.forEach(e=>e.t-=dt*state.speed);effects=effects.filter(e=>e.t>0);advanceSkillFX(dt)})}
  mobilePerfAdd('sim',perfPhase);perfPhase=mobilePerfMark();
  if(!runtimeFault){try{autoTour(dt*state.speed);autoCastTick(dt);autoUltimateTick()}catch(e){cleanFrame=false;handleRuntimeFault('automation',e)}}
  if(cleanFrame)advanceRuntimeRecovery(dt);

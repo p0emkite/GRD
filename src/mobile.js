@@ -5,7 +5,7 @@ const touchDevice=matchMedia('(pointer: coarse)');
 function mobileLayout(){return touchDevice.matches}
 function qualityMode(){const q=typeof prefs!=='undefined'?prefs.quality:'auto';return ['low','normal','high'].includes(q)?q:mobileLayout()?'normal':'high'}
 function mobileFastCombat(){return mobileLayout()&&typeof state!=='undefined'&&state?.speed===3&&qualityMode()!=='high'}
-function mobileRenderCap(){return mobileFastCombat()?1:(({low:1,normal:1.75,high:3})[qualityMode()]||1.75)}
+function mobileRenderCap(){return ({low:1,normal:1.75,high:3})[qualityMode()]||1.75}
 let touchMoveId=null,lastMobilePaint=-100,lastMobileHud=-100,mobileAudioWasPlaying=false,mobileRevealWasPlaying=false;
 function isTouchInput(e){return e.pointerType==='touch'||e.pointerType==='pen'}
 function mobileTapSlot(ev){if(!state||state.done||state.paused||!ev.isPrimary)return;const i=slotAt(pointer(ev));if(i<0){clearUnitSelection();render();return}if(!isSlotOpen(i)){toast('잠긴 배치칸','스테이지 확장 후 배치 가능','bad');return}const u=state.units.find(v=>v.slot===i);if(touchMoveId!==null){const id=touchMoveId;clearUnitSelection();moveToSlot(id,i);render();return}clearUnitSelection();if(u){selectUnit(u.id);showUnitMenu(u.id)}else render()}
