@@ -64,7 +64,7 @@ function buildVenue3D(T,key,scale=2){
  const geometries=new Set(),materials=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material)});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());renderer.dispose();renderer.forceContextLoss();return out;
 }
 // Ship the actual rendered art locally. Runtime 3D is an optional developer/failure path.
-async function requestPremiumStage(){const key='concert',serial=++premiumStageSerial,root=document.documentElement;
+async function requestPremiumStage(){const key=venueKey(),serial=++premiumStageSerial,root=document.documentElement;
  premiumStageArt=null;premiumStageKey='';stageBackdrop=null;root.classList.remove('premium-stage-ready');root.style.removeProperty('--arena-keyart');
  const quality=qualityMode(),scale=quality==='high'?2:quality==='normal'?1.5:1,asset='assets/premium/venue-'+key+'.webp',cacheKey=key+':'+scale;
  try{let entry=premiumStageCache.get(cacheKey);
