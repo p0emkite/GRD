@@ -36,7 +36,7 @@ function groupPreviewData(g){
  if(g.role==='치명타'&&!d?.crit)traits.push('기본 치명타 25% · 피해 210%');
  if(g.role==='지원')traits.push('범위 '+sp.radius+' 내 아군 공격 간격 '+previewPercent(sp.aura)+' 감소 · 다른 그룹 오라 점감 중첩');
  if(g.role==='저격')traits.push('장갑 적에 유리한 장거리 공격');
- return {role,skill:sk.name,skillType,skillText,times,ultimate:ult.name,ultType,ultText,charge:previewNumber(ult.charge)+'초 충전',trait:traits.join(' / '),art:g.reveal||g.photo||g.logo||''}
+ return {role,skill:sk.name,skillType,skillText,times,ultimate:ult.name,ultType,ultText,charge:previewNumber(ult.charge)+'초 충전',trait:[...traits,rankTraitText(g)].join(' / '),art:g.reveal||g.photo||g.logo||''}
 }
 function hidePoolPreview(){clearTimeout(poolPreviewTimer);poolPreviewTimer=0;const el=$('poolPreview');if(!el)return;if(typeof el.hidePopover==='function'&&el.matches(':popover-open'))el.hidePopover();el.hidden=true;poolPreviewAnchor?.removeAttribute('aria-describedby');poolPreviewAnchor=null;poolPreviewTouch=false}
 function positionPoolPreview(){const el=$('poolPreview'),a=poolPreviewAnchor;if(el.hidden||!a?.isConnected)return;const gap=10,w=el.offsetWidth,h=el.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight,r=a.getBoundingClientRect();let x,y;
