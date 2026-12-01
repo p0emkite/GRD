@@ -61,7 +61,7 @@ try{
  assert.equal(await page.evaluate(id=>state.units.find(u=>u.id===id).slot,a.id),a.dest,'touch move');
  await page.evaluate(()=>{hideUnitMenu();state.gold=10000;state.dia=3;state.stageLevel=stageCaps.length;state.units=[];const g=groups[0];state.revealed.add(g.id);for(const n of g.members.slice(0,-1))addUnit('member',n);render()});
  const combo=page.locator('#combineReady .ready-group:not(:disabled)').first();await combo.waitFor({state:'visible'});
- const br=await rect(),cr=await combo.boundingBox();assert.ok(cr.x>=br.x+br.width*.45&&cr.y<br.y+br.height*.25,'combine overlay top right');
+ const br=await rect(),cr=await combo.boundingBox();assert.ok(cr.x>=br.x+br.width*.45&&cr.y>br.y+br.height*.50,'combine overlay bottom right avoids boss HUD');
  await combo.tap();assert.equal(await page.evaluate(()=>state.units.filter(u=>u.type==='group').length),1);assert.equal(await page.evaluate(()=>state.dia),0);
  await page.evaluate(()=>{stopReveal();state.guideDismissed=true;state.nextIn=999;render()});
  await page.locator('#portraitAutoUlt').check();assert.equal(await page.evaluate(()=>state.autoUltimate),true);

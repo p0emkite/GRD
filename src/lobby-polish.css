@@ -47,7 +47,7 @@ html.portrait-battle .board .board-challenge .challenge-hp{flex-basis:12px}
 @media(max-width:700px){#tourSetup .hero-lobby{padding-right:90px}#tourSetup .lobby-corner{min-width:65px}#tourSetup .hero-lobby h2{font-size:clamp(20px,5.5vw,32px)}.board .board-challenge{width:24%;min-width:85px;padding:3px}.board .board-challenge button{min-height:36px;font-size:11px}.board .board-challenge #challengeInfo{font-size:9px}}
 
 /* Stack independent regular and optional boss HUDs without changing board dimensions. */
-.board .board-boss-stack{position:absolute;right:1.1%;bottom:3%;z-index:5;width:clamp(116px,13%,190px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.board .board-boss-stack{position:absolute;right:1.1%;top:3%;bottom:auto;z-index:5;width:clamp(116px,13%,190px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
 .board .board-boss-stack .board-challenge{position:relative;inset:auto;width:100%;min-height:0;box-sizing:border-box;pointer-events:auto}
 .board .regular-boss-panel{display:flex;flex-direction:column;gap:6px;padding:8px 7px;background:linear-gradient(145deg,#382b3ded,#201b2bf5);border:1px solid #dcac83;border-radius:8px;color:#f6e0cf;box-shadow:0 4px 15px #0007;font-size:clamp(10px,.9vw,14px);box-sizing:border-box}
 .board .regular-boss-panel[hidden]{display:none!important}
@@ -59,7 +59,11 @@ html.portrait-battle .board .board-challenge .challenge-hp{flex-basis:12px}
 .regular-boss-panel[data-urgent="true"]{border-color:#ff929d;box-shadow:0 0 14px #ff667666}
 .regular-boss-panel[data-urgent="true"] #bossClock{color:#ff9ba5}
 @media(max-width:700px){.board .board-boss-stack{width:24%;min-width:85px;gap:3px}.board .regular-boss-panel{padding:4px;gap:3px;font-size:10px}}
-html.portrait-battle .board .board-boss-stack{right:3px;bottom:3px;width:35%;min-width:86px;gap:3px}
+html.portrait-battle .board .board-boss-stack{right:3px;top:3px;bottom:auto;width:35%;min-width:86px;gap:3px}
 html.portrait-battle .board .board-boss-stack .board-challenge{inset:auto;width:100%;min-width:0}
 html.portrait-battle .board .regular-boss-panel{padding:4px;gap:3px;font-size:10px}
 html.portrait-battle .regular-boss-hp{height:6px}
+
+/* Keep the combination actions separate from the new top-right boss stack. */
+.board .board-boss-stack{flex-direction:column-reverse}
+html.portrait-battle .board #combineReady{inset:auto 4px 4px auto;max-height:36%}

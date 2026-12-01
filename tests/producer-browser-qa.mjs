@@ -55,6 +55,22 @@ try {
  assert.equal(await page.locator('#challengeStart').isEnabled(),true);
  await page.locator('#challengeStart').click();assert.equal(await page.evaluate(()=>!!challengeEnemy()),true);
  await page.evaluate(w=>{state.enemies=state.enemies.filter(e=>!e.challenge);state.challengeAttempt=null;state.wave=w;render()},challenge);
+ // Recruitment must not select a member; R without a visible wheel must honor user settings.
+ const selectionTest=await page.evaluate(()=>{state.units=[];clearUnitSelection();state.gold=10000;const a=addUnit('member',members[0]),b=addUnit('member',members[1]);prefs.keys={...producerEffectiveKeys(),train:'',sort:'r'};render();return {ids:[a.id,b.id],selected,slots:state.units.map(u=>u.slot),gold:state.gold}});
+ assert.equal(selectionTest.selected,null);
+ const blank=await page.evaluate(()=>boardScreenPoint(slots[bestFreeSlot()]));
+ await page.mouse.click(blank.x,blank.y);
+ assert.deepEqual(await page.evaluate(()=>state.units.map(u=>u.slot)),selectionTest.slots,'empty tile never moves an automatically recruited member');
+ await page.keyboard.press('r');
+ assert.equal(await page.evaluate(()=>state.gold),selectionTest.gold,'R sorting does not spend gold');
+ assert.deepEqual(await page.evaluate(()=>state.units.map(u=>u.id).sort((a,b)=>a-b)),selectionTest.ids,'R sorting preserves members');
+ const point=await page.evaluate(id=>boardScreenPoint(slots[state.units.find(u=>u.id===id).slot]),selectionTest.ids[0]);
+ await page.mouse.click(point.x,point.y);assert.equal(await page.locator('#unitWheel').isVisible(),true);
+ await page.keyboard.press('r');assert.equal(await page.evaluate(()=>state.gold),selectionTest.gold-100);
+ assert.equal(await page.locator('#unitWheel').isVisible(),false);
+ assert.equal(await page.evaluate(()=>selected),null);
+ await page.keyboard.press('r');assert.equal(await page.evaluate(()=>state.gold),selectionTest.gold-100,'second R without a fresh click sorts');
+ await page.evaluate(()=>{state.units=[];clearUnitSelection();prefs.keys={...producerKeys};producerRefreshKeycaps();render()});
  const prevLevel=await page.evaluate(()=>state.stageLevel);
  await page.keyboard.press('f');assert.equal(await page.evaluate(()=>state.stageLevel),prevLevel+1,'expand via F');
  const migrated=await page.evaluate(()=>producerEffectiveKeys({normal:'1',batch:'',train:'f'}));

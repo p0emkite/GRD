@@ -91,8 +91,8 @@ function producerKeydown(e){
  if(producerCapture(e))return;
  if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.isComposing||!state||state.setup||state.paused||state.done||document.querySelector('dialog[open]')||e.target?.closest?.('input,textarea,select,[contenteditable],a[href]')||drag||!$('selectpop').hidden||!$('groupCinematic').hidden)return;
  const key=producerEventKey(e);if(!key)return;
- // Contextual R takes precedence only for a currently selected, eligible member.
- if(key==='r'&&selected!=null){const unit=state.units.find(u=>u.id===selected);if(canRecast(unit)){e.preventDefault();if(!e.repeat)recastMember(unit.id);return}}
+ // R is contextual only while the explicitly opened radial menu is visible.
+ if(key==='r'&&wheelId!==null&&selected===wheelId&&!$('unitWheel').hidden){const unit=state.units.find(u=>u.id===wheelId);if(canRecast(unit)){e.preventDefault();if(!e.repeat)recastMember(unit.id);return}}
  const keys=producerEffectiveKeys(),k=Object.keys(producerKeys).find(id=>keys[id]===key);if(!k)return;
  e.preventDefault();if(e.repeat)return;
  ({normal:()=>cast('normal'),batch:()=>castMany('normal'),gamble:()=>cast('gamble'),train:trainTeam,sort:sortBoardUnits,skip:skipWave,speed1:()=>setSpeed(1),speed2:()=>setSpeed(2),speed3:()=>setSpeed(3),expand:expandStage,combine:quickCombineReady})[k]()
@@ -161,7 +161,7 @@ async function savePerformancePoster(){
  // Subtle stage spotlights and gold dust, deterministic for repeat exports.
  c.fillStyle='#f4d4ad0d';for(const [x,tip] of [[120,690],[880,310]]){c.beginPath();c.moveTo(x,200);c.lineTo(tip-150,1010);c.lineTo(tip+150,1010);c.closePath();c.fill()}
  for(let i=0;i<56;i++){const x=52+(i*193)%896,y=232+(i*113)%770;c.fillStyle=i%5?'#f8dfa738':'#f8dfa77a';c.beginPath();c.arc(x,y,i%5===0?2:1,0,Math.PI*2);c.fill()}
- c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e9c78a';c.font='bold 20px Freesentation, sans-serif';if(brand)producerPosterFit(c,brand,393,46,214,50);else c.fillText('GIRL GROUP RANDOM DEFENSE',500,76);
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e9c78a';c.font='bold 20px Freesentation, sans-serif';if(brand)producerPosterFit(c,brand,446.5,58.5,107,25);else c.fillText('GIRL GROUP RANDOM DEFENSE',500,76);
  c.fillStyle='#fff3dc';c.font='bold 84px Freesentation, sans-serif';c.fillText(r.clear?'STAGE CLEAR':'FINAL STAGE',500,143,880);
  c.fillStyle='#c9bcd3';c.font='28px Freesentation, sans-serif';c.fillText(String(r.board).toUpperCase()+'  /  ROUND '+r.round,500,206,880);
  // Place every distinct supporting act behind the lead in a staggered fan.
