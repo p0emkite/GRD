@@ -81,9 +81,9 @@ html.portrait-battle #portraitActions{display:grid!important;order:7!important;f
 .portrait-primary button{height:54px;min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:3px 1px;font-size:11px;font-weight:850;border:1px solid #7c789b;background:linear-gradient(160deg,#3b4d73,#25334e);color:#edf2ff}
 .portrait-primary button span,.portrait-secondary button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .portrait-primary button small,.portrait-secondary button small{font-size:10px;color:#f1dbb8;white-space:nowrap}
-#portraitNormal{background:linear-gradient(160deg,#eed5a0,#c4a778);color:#1c263c;border-color:#f4dfb9}
-#portraitNormal small{color:#30273a}
-#portraitBatch{background:linear-gradient(160deg,#7772b5,#403f73);border-color:#c4b5f2}
+#portraitNormal{background:linear-gradient(160deg,#3b4d73,#25334e);color:#edf2ff;border-color:#7c789b}
+#portraitNormal small{color:#f1dbb8}
+#portraitBatch{background:linear-gradient(160deg,#eed5a0,#c4a778);color:#1c263c;border-color:#f4dfb9}
 #portraitGamble{background:linear-gradient(160deg,#73455f,#442c51);border-color:#b887ad}
 #portraitTrain{background:linear-gradient(160deg,#455c63,#293e4d);border-color:#9ec5be}
 #portraitUltimate{background:linear-gradient(160deg,#593d85,#32244f);border-color:#c1a0ed}
@@ -109,3 +109,6 @@ html.portrait-battle .board .sell-zone b{white-space:nowrap}
 html.portrait-battle .roster-rail .roster-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;word-break:normal;min-width:0;max-width:100%;height:auto;max-height:none;-webkit-line-clamp:unset}
 html.portrait-battle .roster-rail:not(.portrait-expanded) .roster-expand{height:auto;max-height:none;overflow:visible;flex-shrink:0}
 html.portrait-battle .roster-rail:not(.portrait-expanded) .roster-name{line-height:10px}
+
+#portraitBatch small{color:#30273a}
+#portraitActions :is(#portraitNormal,#portraitBatch,#portraitGamble) span,#portraitActions #portraitChoose{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.1;text-align:center;text-overflow:clip}

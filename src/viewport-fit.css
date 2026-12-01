@@ -1,33 +1,79 @@
-/* Desktop: fill the available width while keeping the vertical combat budget stable. */
-html.desktop-fit{overflow-x:hidden;overflow-y:auto}
-html.desktop-fit body{min-height:100dvh;height:auto;display:flex;flex-direction:column;align-items:stretch}
-html.desktop-fit body>header{zoom:var(--game-scale,1);width:auto;max-width:none;margin:0;flex:none;align-self:stretch}
-html.desktop-fit main.integrated-main{zoom:var(--game-scale,1);width:var(--desktop-game-width,1840px);max-width:none;min-width:0;flex:0 0 auto;margin:0 auto;padding:8px 12px;box-sizing:border-box}
-html.desktop-fit .integrated-main .integrated-arena{width:100%;max-width:none}
-html.desktop-fit .integrated-arena .stage-row{display:grid;grid-template-columns:clamp(195px,16%,340px) minmax(0,1fr);gap:8px}
-html.desktop-fit .integrated-arena .stage-rail{max-height:700px;min-height:0;overflow:hidden}
-html.desktop-fit .integrated-arena .stage-row .board{width:100%;max-width:none}
-html.desktop-fit .integrated-arena .battle-toolbar{flex-wrap:nowrap}
+/* Desktop uses the real viewport; only the battlefield flexes, never the text. */
+html.desktop-fit{height:100%;max-height:100%;overflow:hidden!important;scrollbar-gutter:auto;overflow-anchor:none}
+html.desktop-fit body{height:100dvh;min-height:0;max-height:100dvh;overflow:hidden!important;display:flex;flex-direction:column;align-items:stretch}
+html.desktop-fit body>header{zoom:1;width:100%;max-width:none;margin:0;flex:0 0 44px;min-height:44px;height:44px;padding:4px 16px;align-self:stretch}
+html.desktop-fit header .brand-emblem{width:32px;height:32px}
+html.desktop-fit header .brand h1.grd-wordmark{font-size:21px}
+html.desktop-fit header .header-actions button{min-height:33px;height:33px;font-size:14px;padding:3px 12px}
+html.desktop-fit main.integrated-main{zoom:1;display:flex;flex:1 1 0;width:100%;max-width:none;min-width:0;min-height:0;height:auto;margin:0;padding:5px 8px 8px;box-sizing:border-box;overflow:hidden}
+html.desktop-fit .integrated-main .integrated-arena{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);grid-template-rows:36px 46px 36px 20px 3px minmax(0,1fr) 36px 44px 56px;align-items:stretch;flex:1 1 0;width:100%;height:100%;min-height:0;max-width:none;margin:0;padding:7px;gap:5px;overflow:hidden}
+html.desktop-fit .integrated-arena>[hidden],html.desktop-fit .stage-status-row>[hidden]{display:none!important}
+html.desktop-fit .integrated-arena>.battle-top{grid-area:1/1/2/3;min-height:0;height:100%;padding:0}
+html.desktop-fit .integrated-arena>.battlehud{grid-area:2/1/3/3;min-height:0;height:100%}
+html.desktop-fit .integrated-arena>.stage-forecast{grid-area:3/1/4/2;min-height:0;height:100%;display:flex;align-items:center;box-sizing:border-box;font-size:13px;white-space:nowrap;overflow:hidden}
+html.desktop-fit .stage-status-row{grid-area:3/2/4/3;display:flex;align-items:center;gap:5px;min-width:0;min-height:0;height:100%;overflow:auto;box-sizing:border-box;scrollbar-width:thin}
+html.desktop-fit .stage-status-row>#bossTimer{flex:0 0 auto;min-width:75px;margin:0;white-space:nowrap;font-size:13px}
+html.desktop-fit .stage-status-row>#challengePanel{flex:0 1 330px;min-width:0;margin:0;overflow:auto;box-sizing:border-box;padding:2px 4px;font-size:12px}
+html.desktop-fit .stage-status-row>#stageEventBar,html.desktop-fit .stage-status-row>#rookieGuide{flex:1 1 0;min-width:0;max-height:100%;overflow:auto;box-sizing:border-box;margin:0;padding:2px 5px;font-size:12px}
+html.desktop-fit .stage-status-row>#practicePanel{flex:1 1 auto;min-width:0;max-height:100%;overflow:auto;margin:0}
+html.desktop-fit .stage-status-row button{min-height:24px;padding:2px 6px;font-size:12px;white-space:nowrap}
+html.desktop-fit .stage-status-row #stageEventBar span{padding:1px 3px}
+html.desktop-fit .integrated-arena>.live-ticker{grid-area:4/1/5/3;height:100%;min-height:0;line-height:18px;font-size:12px}
+html.desktop-fit .integrated-arena>.wave-timer{grid-area:5/1/6/3;height:3px;margin:0}
+html.desktop-fit .integrated-arena .stage-row{grid-area:6/1/7/3;display:grid;grid-template-columns:clamp(196px,15%,310px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px;min-height:0;height:100%;align-items:stretch}
+html.desktop-fit .integrated-arena .stage-row .board-shell{display:flex;min-height:0;height:100%;align-self:stretch}
+html.desktop-fit .integrated-arena .stage-row .battle-deck{display:flex;flex:1 1 0;min-height:0;height:100%}
+html.desktop-fit .integrated-arena .stage-row .board{width:100%;height:100%;min-height:0;max-width:none;max-height:none;aspect-ratio:auto}
+html.desktop-fit .integrated-arena .board #board{width:100%;height:100%;max-height:none;aspect-ratio:auto}
+html.desktop-fit .integrated-arena .stage-rail{height:100%;min-height:0;max-height:none;overflow:hidden;gap:4px;padding:5px}
+html.desktop-fit .integrated-arena .roster-rail #liveRoster{flex:1 1 auto;min-height:0;overflow:auto;gap:4px}
+html.desktop-fit .integrated-arena .roster-group{flex:0 0 auto;padding:3px 5px}
+html.desktop-fit .integrated-arena .roster-name{font-size:14px;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;line-height:1.25}
+html.desktop-fit .integrated-arena .roster-expand b{font-size:13px}
+html.desktop-fit .integrated-arena .roster-traits span,html.desktop-fit .integrated-arena .roster-traits small,html.desktop-fit .integrated-arena .roster-specialty{font-size:12px}
+html.desktop-fit .integrated-arena .roster-expand{min-height:25px}
+html.desktop-fit .integrated-arena .rail-training{padding-top:3px}
+html.desktop-fit #trainTeam{min-height:36px;margin:0;font-size:14px}
+html.desktop-fit #trainTeam b{font-size:16px}
+html.desktop-fit .integrated-arena>.producer-combat{grid-area:7/1/8/2;height:100%;min-height:0;max-height:none;font-size:13px;gap:6px}
+html.desktop-fit .producer-combat select{font-size:13px;min-height:26px}
+html.desktop-fit .producer-combat small{display:none}
+html.desktop-fit .integrated-arena>.ultimate-strip,html.desktop-fit .integrated-arena>.ultimate-strip:has(#ultimateBar:empty){grid-area:7/2/8/3;display:flex;visibility:visible;height:100%;min-height:0;max-height:none;box-sizing:border-box;overflow:hidden;flex-wrap:nowrap;align-items:center;gap:5px;font-size:13px;padding:2px 5px}
+html.desktop-fit .ultimate-strip .ultimate-auto{font-size:12px;padding:2px 5px;flex:none}
+html.desktop-fit .integrated-arena #ultimateBar{display:flex;flex-wrap:nowrap;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+html.desktop-fit .integrated-arena #ultimateBar>*{flex-shrink:0;font-size:12px;min-height:26px;padding:2px 6px}
+html.desktop-fit .integrated-arena #ultimateBar:empty::before{content:'완성 그룹 없음';color:#abb9cd;font-size:12px;white-space:nowrap}
+html.desktop-fit .integrated-arena>.battle-toolbar{grid-area:8/1/9/3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;min-height:0;height:100%;align-items:stretch}
+html.desktop-fit .integrated-arena .battle-toolbar .controls{display:flex;align-items:stretch;gap:6px;min-width:0;margin:0}
+html.desktop-fit .integrated-arena .battle-toolbar .controls button{min-height:0;height:100%;font-size:16px;font-weight:850;padding:4px 10px;box-shadow:none}
+html.desktop-fit .integrated-arena .battle-toolbar .controls .speed{flex:0 0 clamp(55px,5vw,90px);width:auto;min-width:0}
+html.desktop-fit .integrated-arena .battle-toolbar #nextWave{flex:1 1 0;min-width:0;margin:0;white-space:nowrap}
+html.desktop-fit .integrated-arena .battle-toolbar .stage-control{min-height:0;min-width:0;height:100%;margin:0;padding:3px 6px;gap:6px}
+html.desktop-fit .integrated-arena .battle-toolbar .stage-control button{height:100%;min-height:0;font-size:14px;padding:3px 10px;white-space:nowrap}
+html.desktop-fit .integrated-arena .stage-cap strong{font-size:18px}
+html.desktop-fit .integrated-arena .stage-cap span,html.desktop-fit .integrated-arena .stage-cap span b{font-size:13px}
+html.desktop-fit .integrated-arena>.cast-dock{grid-area:9/1/10/3;min-height:0;height:100%;gap:6px}
+html.desktop-fit .integrated-arena .cast-main{height:100%;min-height:0;padding:6px 12px;font-size:17px;font-weight:800}
+html.desktop-fit .integrated-arena .cast-main b{font-size:20px}
+html.desktop-fit .integrated-arena .cast-main small{font-size:12px}
+html.desktop-fit .integrated-arena .battle-top .wallet .stat b{font-size:28px}
+html.desktop-fit .integrated-arena .battle-top .wallet .stat{padding:2px 5px;min-height:0}
+html.desktop-fit .integrated-arena .round-center #wave{font-size:clamp(24px,2vw,34px)}
+html.desktop-fit .integrated-arena .wave-info span{font-size:14px}
+html.desktop-fit .integrated-arena .battlehud>div{padding:3px 9px;min-height:0}
+html.desktop-fit .integrated-arena .battlehud small{font-size:12px;line-height:14px}
+html.desktop-fit .integrated-arena .battlehud b{font-size:22px;line-height:1.1}
+html.desktop-fit .integrated-arena button[data-hotkey-label]::after{font-size:11px;height:15px;line-height:13px;top:1px;right:3px}
+html.desktop-fit .integrated-arena .board .sell-zone{font-size:13px}
+html.desktop-fit .integrated-arena .board .sell-zone b{font-size:17px}
+html.desktop-fit .integrated-arena>.mobile-move-row,html.desktop-fit .integrated-arena>.legacy-focus,html.desktop-fit .integrated-arena>#portraitActions{display:none!important}
 #settingsDialog #audioTest{margin-top:8px;min-height:35px;width:100%;font-size:12px;background:#26394a;border:1px solid #52677f;box-shadow:none}
 #settingsDialog #settingsMessage{font-size:12px;line-height:1.5;color:#c5d2e2;overflow-wrap:anywhere}
 #settingsDialog #settingsMessage:empty{display:none}
-
-/* Stable combat geometry. Dynamic HUD content occupies one reserved row on desktop. */
 .stage-status-row{display:contents}
-html.desktop-fit{scrollbar-gutter:stable;overflow-anchor:none}
-html.desktop-fit .stage-status-row{display:flex;align-items:center;gap:6px;height:52px;min-height:52px;max-height:52px;overflow:hidden;flex:none;box-sizing:border-box}
-html.desktop-fit .stage-status-row>#bossTimer{flex:0 0 auto;min-width:100px;margin:0;white-space:nowrap}
-html.desktop-fit .stage-status-row>#challengePanel{flex:0 1 470px;min-width:0;max-height:50px;margin:0;overflow:auto;box-sizing:border-box}
-html.desktop-fit .stage-status-row>#stageEventBar,html.desktop-fit .stage-status-row>#rookieGuide{flex:1 1 0;min-width:0;max-height:50px;overflow:auto;box-sizing:border-box;margin:0}
-html.desktop-fit .stage-status-row>#practicePanel{flex:1 1 auto;min-width:0;max-height:50px;overflow:auto;margin:0}
-html.desktop-fit .integrated-arena .stage-forecast{height:20px;min-height:20px;box-sizing:border-box;white-space:nowrap}
-html.desktop-fit .integrated-arena .ultimate-strip{height:36px;min-height:36px;max-height:36px;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap}
-html.desktop-fit .integrated-arena .ultimate-strip:has(#ultimateBar:empty){display:flex;visibility:hidden}
-html.desktop-fit .integrated-arena #ultimateBar{display:flex;flex-wrap:nowrap;min-width:0;overflow-x:auto;overflow-y:hidden}
-html.desktop-fit .integrated-arena #ultimateBar>*{flex-shrink:0}
-
-/* Preserve the original child order when the wrapper is flattened on touch/narrow layouts. */
 .stage-status-row>*{order:0!important;min-width:0;flex-shrink:0}
+@media(max-height:740px){html.desktop-fit .integrated-main .integrated-arena{grid-template-rows:32px 40px 32px 18px 3px minmax(0,1fr) 32px 40px 48px;gap:4px;padding:5px}html.desktop-fit .integrated-arena .battle-top .wallet .stat b{font-size:25px}html.desktop-fit .integrated-arena .battlehud b{font-size:20px}html.desktop-fit .integrated-arena .battlehud small{font-size:11px}html.desktop-fit .integrated-arena .roster-name{font-size:13px}html.desktop-fit .integrated-arena .roster-traits span,html.desktop-fit .integrated-arena .roster-traits small{font-size:11px}html.desktop-fit .integrated-arena .cast-main{font-size:15px}html.desktop-fit .integrated-arena .cast-main b{font-size:18px}html.desktop-fit .integrated-arena .roster-expand{min-height:21px}}
+@media(max-width:1200px){html.desktop-fit .integrated-arena .battle-toolbar .controls .speed{flex-basis:48px}html.desktop-fit .integrated-arena .battle-toolbar .stage-control button{font-size:12px;padding:3px 5px}html.desktop-fit .integrated-arena .cast-main{padding:5px 8px;font-size:15px}html.desktop-fit .integrated-arena .cast-main b{font-size:17px}}
 
-/* A wide screen expands the stage horizontally, not the page height. */
-html.desktop-fit:not(.portrait-battle) .integrated-arena .board #board{width:100%;height:auto;max-height:700px;aspect-ratio:900/420}
+/* Remove inherited toolbar and casting margins; the grid gap is the only spacing. */
+html.desktop-fit .integrated-arena>.battle-toolbar,html.desktop-fit .integrated-arena>.cast-dock{margin:0!important;align-self:stretch}
