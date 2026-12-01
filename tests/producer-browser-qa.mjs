@@ -16,6 +16,17 @@ try {
  assert.equal(await page.evaluate(()=>runConfig.mode),'random');
  assert.equal(await page.evaluate(()=>!!stageRule()),true);
 
+ // Full-width desktop at laptop, FHD, QHD and ultrawide sizes.
+ await page.evaluate(()=>{state.nextIn=999;state.guideDismissed=true;render()});
+ for(const [w,h] of [[1366,768],[1920,1080],[2560,1440],[2560,1080],[1666,790]]){
+  await page.setViewportSize({width:w,height:h});await page.waitForTimeout(180);
+  const r=await page.evaluate(()=>{const m=document.querySelector('main.integrated-main').getBoundingClientRect(),a=document.querySelector('.integrated-arena').getBoundingClientRect(),b=canvas.getBoundingClientRect(),g=desktopGlyphScale(b),body=document.body.clientWidth;return {body,main:[m.left,m.right,m.width],arena:[a.left,a.right],board:[b.width,b.height],scroll:document.documentElement.scrollWidth,all:slots.every((s,i)=>{const p=boardScreenPoint(s,b);return slotAt(pointer({clientX:p.x,clientY:p.y}))===i}),circle:Math.abs(g.x*b.width/BOARD_W-g.y*b.height/BOARD_H)<.001,desktop:document.documentElement.classList.contains('desktop-fit')}});
+  console.log('desktop full width',w,h,JSON.stringify(r));
+  assert.ok(r.desktop&&r.main[2]>=r.body-3&&r.main[0]>=-1&&r.main[1]<=r.body+2,'main fills available width');
+  assert.ok(r.arena[0]<=15&&r.body-r.arena[1]<=15,'no large outer margins');
+  assert.ok(r.scroll<=w+2&&r.board[0]>r.board[1]&&r.all&&r.circle,'no horizontal overflow, correct hit mapping and glyph ratio');
+ }
+ await page.setViewportSize({width:1920,height:1080});await page.waitForTimeout(180);
  // Real keyboard events; the number row and keypad are independent bindings.
  await page.evaluate(()=>{state.nextIn=999;state.guideDismissed=true;document.activeElement?.blur()});
  const speed=()=>page.evaluate(()=>state.speed);

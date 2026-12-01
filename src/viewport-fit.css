@@ -1,10 +1,10 @@
-/* Desktop: fit the same 1840px-wide game surface to the available browser viewport. */
+/* Desktop: fill the available width while keeping the vertical combat budget stable. */
 html.desktop-fit{overflow-x:hidden;overflow-y:auto}
 html.desktop-fit body{min-height:100dvh;height:auto;display:flex;flex-direction:column;align-items:stretch}
 html.desktop-fit body>header{zoom:var(--game-scale,1);width:auto;max-width:none;margin:0;flex:none;align-self:stretch}
-html.desktop-fit main.integrated-main{zoom:var(--game-scale,1);width:1840px;max-width:none;min-width:1840px;flex:0 0 auto;margin:0 auto;padding:8px 12px;box-sizing:border-box}
+html.desktop-fit main.integrated-main{zoom:var(--game-scale,1);width:var(--desktop-game-width,1840px);max-width:none;min-width:0;flex:0 0 auto;margin:0 auto;padding:8px 12px;box-sizing:border-box}
 html.desktop-fit .integrated-main .integrated-arena{width:100%;max-width:none}
-html.desktop-fit .integrated-arena .stage-row{display:grid;grid-template-columns:minmax(195px,16%) minmax(0,1fr);gap:8px}
+html.desktop-fit .integrated-arena .stage-row{display:grid;grid-template-columns:clamp(195px,16%,340px) minmax(0,1fr);gap:8px}
 html.desktop-fit .integrated-arena .stage-rail{max-height:700px;min-height:0;overflow:hidden}
 html.desktop-fit .integrated-arena .stage-row .board{width:100%;max-width:none}
 html.desktop-fit .integrated-arena .battle-toolbar{flex-wrap:nowrap}
@@ -28,3 +28,6 @@ html.desktop-fit .integrated-arena #ultimateBar>*{flex-shrink:0}
 
 /* Preserve the original child order when the wrapper is flattened on touch/narrow layouts. */
 .stage-status-row>*{order:0!important;min-width:0;flex-shrink:0}
+
+/* A wide screen expands the stage horizontally, not the page height. */
+html.desktop-fit:not(.portrait-battle) .integrated-arena .board #board{width:100%;height:auto;max-height:700px;aspect-ratio:900/420}

@@ -14,9 +14,11 @@ function initViewportFit(){
   if(desktop===lastDesktop&&width===lastWidth&&height===lastHeight)return;
   lastDesktop=desktop;lastWidth=width;lastHeight=height;
   root.classList.toggle('desktop-fit',desktop);
-  if(!desktop){root.style.removeProperty('--game-scale');lastScale=0;return}
+  if(!desktop){root.style.removeProperty('--game-scale');root.style.removeProperty('--desktop-game-width');lastScale=0;return}
   const scale=desktopFitScale(width,height);
   if(scale!==lastScale){lastScale=scale;root.style.setProperty('--game-scale',String(scale))}
+  // The unzoomed body width excludes the reserved scrollbar gutter.
+  root.style.setProperty('--desktop-game-width',Math.floor(document.body.clientWidth/scale)+'px');
  };
  const schedule=()=>{if(!raf)raf=requestAnimationFrame(apply)};
  apply();
