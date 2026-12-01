@@ -16,7 +16,7 @@ export function makeAudit(f){
  return new Function(pre+src+stubcode+`
 safeUI=()=>{};const showGroupReveal=g=>state.revealed.add(g.id);let outcome;finish=(win,reason)=>{outcome=win?'clear':reason;state.done=true};fullGroups=releaseRoster;
 function reset(mode,seed,chosen,options={}){runConfig={mode,seed,qa:true,rules:{hidden:[],synergies:[]},...options};preparePool(chosen,fullGroups);restart()}
-function simulate(seed,policy,challenge=true,mode='normal',options={}){const rng=hashSeed('audit:'+seed),chosen=selectReleasePool(fullGroups,[],rng).map(g=>g.id);reset(mode,rng,chosen,mode==='onepick'?{onePick:chosen[0],...options}:mode==='special'?{specialRule:'tough',...options}:options);outcome='limit';let first=[null,null,null,null],peak=0,attempts=0;const marks=[];let lastWave=0;
+function simulate(seed,policy,challenge=true,mode='normal',options={}){const rng=hashSeed('audit:'+seed),chosen=mode==='onepick'&&options.onePick?[options.onePick,...selectReleasePool(fullGroups,[options.onePick],rng).map(g=>g.id)]:selectReleasePool(fullGroups,[],rng).map(g=>g.id);reset(mode,rng,chosen,mode==='onepick'?{onePick:chosen[0],...options}:mode==='special'?{specialRule:'tough',...options}:options);outcome='limit';let first=[null,null,null,null],peak=0,attempts=0;const marks=[];let lastWave=0;
  function act(){
   if(options.contract&&state.stageEvents?.contract?.status==='offer')chooseStageContract(options.contract);
   for(const g of groups.filter(g=>typeof allowedGroup!=='function'||allowedGroup(g.id))){if(materials(g).every(Boolean)&&state.gold>=combineCost(g)){combine(g.id);return}if(canInstantCombine(g)){instantCombine(g.id);return}}
