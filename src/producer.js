@@ -24,17 +24,65 @@ function producerTargetChange(){if(!state||state.done||state.setup||!producerRul
 function producerCombatUI(){const e=$('targetMode');if(e){e.disabled=!producerRules()||state.done||state.setup;e.value=state.targetMode||'front'}const el=$('producerDPS');if(!el)return;const m=runMetrics(),now=state.elapsed;if(!el._sample||el._sample.run!==state||now<el._sample.time){el._sample={run:state,time:now,damage:{...m.damage}};el._dps={}}else if(now-el._sample.time>=2){const dt=now-el._sample.time;el._dps=Object.fromEntries(Object.entries(m.damage).map(([id,v])=>[id,Math.max(0,(v-(el._sample.damage[id]||0))/dt)]));el._sample={run:state,time:now,damage:{...m.damage}}}const rows=Object.entries(el._dps||{}).sort((a,b)=>b[1]-a[1]).slice(0,4);el.textContent=rows.length?'실시간 DPS · '+rows.map(([id,d])=>(groupAny(id)?.name||id)+' '+fmt(Math.round(d))).join(' / '):'실시간 DPS · 대기';}
 let producerReadySeen=new Set(),producerReadyRun=null;
 function producerReadyAlert(near){if(producerReadyRun!==state){producerReadyRun=state;producerReadySeen=new Set()}const now=new Set(near.filter(x=>!x.missing.length&&state.gold>=combineCost(x.g)).map(x=>x.g.id));if(prefs.combineAlert&&!state.setup&&!state.done&&!state.paused)for(const id of now)if(!producerReadySeen.has(id))safeUI('ready alert',()=>toast('조합 가능',groupAny(id)?.name||id,'good'));producerReadySeen=now}
-const producerKeys={normal:'q',batch:'w',gamble:'e',train:'r',sort:'t',skip:'n'};
-function producerSettingsOpen(){for(const k of Object.keys(producerKeys))$('key-'+k).value=prefs.keys?.[k]??producerKeys[k];$('qualitySelect').value=prefs.quality||'auto';$('batchLimit').value=prefs.batchLimit||0;$('combineAlert').checked=!!prefs.combineAlert;$('telemetryConsent').checked=!!prefs.telemetry;}
-function producerSettingsSave(){const keys={};for(const k of Object.keys(producerKeys)){const v=$('key-'+k).value.trim().toLowerCase();if(v&&!/^[a-z0-9]$/.test(v))throw Error('단축키는 영문 또는 숫자 1글자');keys[k]=v}const used=Object.values(keys).filter(Boolean);if(new Set(used).size!==used.length)throw Error('단축키 중복');prefs.keys=keys;prefs.quality=$('qualitySelect').value;prefs.batchLimit=Math.max(0,Math.min(18,Number($('batchLimit').value)||0));prefs.combineAlert=$('combineAlert').checked;prefs.telemetry=$('telemetryConsent').checked;}
-function producerKeydown(e){if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.isComposing||!state||state.setup||state.paused||state.done||document.querySelector('dialog[open]')||e.target?.closest?.('input,textarea,select,button,[contenteditable]'))return;const k=Object.keys(producerKeys).find(k=>(prefs.keys?.[k]??producerKeys[k])===e.key.toLowerCase());if(!k)return;e.preventDefault();({normal:()=>cast('normal'),batch:()=>castMany('normal'),gamble:()=>cast('gamble'),train:trainTeam,sort:sortBoardUnits,skip:skipWave})[k]()}
+
+const producerKeys={normal:'q',batch:'w',gamble:'e',train:'r',sort:'t',skip:'n',speed1:'1',speed2:'2',speed3:'3',expand:'f',combine:'`'};
+const producerKeyCodes={Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Space:'Space',Tab:'Tab',Enter:'Enter',NumpadEnter:'NumpadEnter',NumpadAdd:'NumpadAdd',NumpadSubtract:'NumpadSubtract',NumpadMultiply:'NumpadMultiply',NumpadDivide:'NumpadDivide',NumpadDecimal:'NumpadDecimal'};
+const producerSpecialKeys=new Set(['Space','Tab','Enter','Backspace','Delete','Insert','Home','End','PageUp','PageDown','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','NumpadEnter','NumpadAdd','NumpadSubtract','NumpadMultiply','NumpadDivide','NumpadDecimal']);
+function producerNormalizeKey(v){
+ if(typeof v!=='string')return '';if(v===' ')return 'Space';
+ if(/^[a-z0-9]$/i.test(v))return v.toLowerCase();
+ if(Object.values(producerKeyCodes).includes(v)||producerSpecialKeys.has(v)||/^Numpad[0-9]$/.test(v))return v;
+ return ''
+}
+function producerEventKey(e){
+ const code=e.code||'';
+ if(/^Key[A-Z]$/.test(code))return code.slice(3).toLowerCase();
+ if(/^Digit[0-9]$/.test(code))return code.slice(5);
+ if(/^Numpad[0-9]$/.test(code))return code;
+ if(Object.hasOwn(producerKeyCodes,code))return producerKeyCodes[code];
+ return producerNormalizeKey(e.key)
+}
+function producerEffectiveKeys(saved=prefs.keys){
+ const keys={},used=new Set(),old=saved&&typeof saved==='object'?saved:{};
+ // Preserve explicit user preferences first; a new default never steals an existing binding.
+ for(const id of Object.keys(producerKeys))if(Object.hasOwn(old,id)){const key=producerNormalizeKey(old[id]);keys[id]=key&&!used.has(key)?key:'';if(keys[id])used.add(key)}
+ for(const id of Object.keys(producerKeys))if(!Object.hasOwn(keys,id)){const key=producerKeys[id];keys[id]=used.has(key)?'':key;if(keys[id])used.add(key)}
+ return keys
+}
+function producerKeyLabel(v){return !v?'미지정':v==='Space'?'Space':v==='Tab'?'Tab':v==='Enter'?'Enter':v.startsWith('Numpad')?'Num '+v.slice(6):v.length===1?v.toUpperCase():v}
+let producerCaptureKey='';
+function producerShowKey(id,value){const b=$('key-'+id);b.dataset.key=value;b.textContent=producerKeyLabel(value);b.classList.remove('capturing');b.setAttribute('aria-pressed','false')}
+function producerCancelCapture(){if(!producerCaptureKey)return;const id=producerCaptureKey;producerCaptureKey='';const b=$('key-'+id);if(b)producerShowKey(id,b.dataset.key||'')}
+function producerStartCapture(id){if(!Object.hasOwn(producerKeys,id)||!$('settingsDialog').open)return;const same=producerCaptureKey===id;producerCancelCapture();if(same)return;producerCaptureKey=id;const b=$('key-'+id);b.focus();b.classList.add('capturing');b.setAttribute('aria-pressed','true');b.textContent='키를 누르세요';$('settingsMessage').textContent='원하는 키를 누르세요. Esc로 취소할 수 있습니다.'}
+function producerClearKey(id){if(!Object.hasOwn(producerKeys,id))return;producerCancelCapture();producerShowKey(id,'');$('settingsMessage').textContent=''}
+function producerResetKeys(){producerCancelCapture();for(const [id,key] of Object.entries(producerKeys))producerShowKey(id,key);$('settingsMessage').textContent='기본 단축키로 설정했습니다. 저장을 눌러 적용하세요.'}
+function producerSettingsOpen(){producerCancelCapture();const keys=producerEffectiveKeys();for(const id of Object.keys(producerKeys))producerShowKey(id,keys[id]);$('qualitySelect').value=prefs.quality||'auto';$('batchLimit').value=prefs.batchLimit||0;$('combineAlert').checked=!!prefs.combineAlert;$('telemetryConsent').checked=!!prefs.telemetry;}
+function producerSettingsSave(){producerCancelCapture();const keys={};for(const id of Object.keys(producerKeys))keys[id]=producerNormalizeKey($('key-'+id).dataset.key||'');const used=Object.values(keys).filter(Boolean);if(new Set(used).size!==used.length)throw Error('단축키 중복 · 같은 키를 다른 기능에 지정할 수 없습니다.');prefs.keys=keys;prefs.quality=$('qualitySelect').value;prefs.batchLimit=Math.max(0,Math.min(18,Number($('batchLimit').value)||0));prefs.combineAlert=$('combineAlert').checked;prefs.telemetry=$('telemetryConsent').checked;}
+function producerCapture(e){
+ if(!producerCaptureKey)return false;
+ if(!$('settingsDialog').open||document.activeElement!==$('key-'+producerCaptureKey)){producerCancelCapture();return false}
+ e.preventDefault();e.stopImmediatePropagation();
+ if(e.key==='Escape'){producerCancelCapture();$('settingsMessage').textContent='단축키 변경 취소';return true}
+ if(e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return true;
+ const key=producerEventKey(e);if(!key){$('settingsMessage').textContent='이 키는 지원되지 않습니다. 다른 키를 눌러 주세요.';return true}
+ const id=producerCaptureKey,duplicate=Object.keys(producerKeys).find(other=>other!==id&&$('key-'+other).dataset.key===key);
+ if(duplicate){$('settingsMessage').textContent='이미 사용 중인 키입니다. 다른 키를 누르거나 기존 지정을 해제하세요.';return true}
+ producerCancelCapture();producerShowKey(id,key);$('settingsMessage').textContent='단축키 변경 · 저장을 눌러 적용하세요.';return true
+}
+function producerKeydown(e){
+ if(producerCapture(e))return;
+ if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.isComposing||!state||state.setup||state.paused||state.done||document.querySelector('dialog[open]')||e.target?.closest?.('input,textarea,select,[contenteditable],a[href]')||drag||!$('selectpop').hidden||!$('groupCinematic').hidden)return;
+ const key=producerEventKey(e);if(!key)return;const keys=producerEffectiveKeys(),k=Object.keys(producerKeys).find(id=>keys[id]===key);if(!k)return;
+ e.preventDefault();if(e.repeat)return;
+ ({normal:()=>cast('normal'),batch:()=>castMany('normal'),gamble:()=>cast('gamble'),train:trainTeam,sort:sortBoardUnits,skip:skipWave,speed1:()=>setSpeed(1),speed2:()=>setSpeed(2),speed3:()=>setSpeed(3),expand:expandStage,combine:quickCombineReady})[k]()
+}
 async function producerPreload(names,photos){const el=$('setupNotice'),urls=[...new Set(names.map(n=>photos[n]).filter(Boolean))];let done=0,active=true;if(!urls.length)return;const show=()=>{if(active&&el)el.textContent='출전 이미지 로딩 '+done+'/'+urls.length};show();let timer;const clean=[];try{await Promise.race([Promise.all(urls.map(url=>new Promise(resolve=>{cachedPortrait(url);const im=portraitCache.get(url);let finished=false;const complete=()=>{if(finished)return;finished=true;done++;show();resolve()};im.addEventListener('load',complete,{once:true});im.addEventListener('error',complete,{once:true});clean.push(()=>{im.removeEventListener('load',complete);im.removeEventListener('error',complete);complete()});if(im.complete)complete()}))),new Promise(resolve=>{timer=setTimeout(resolve,3500)})])}finally{active=false;clearTimeout(timer);for(const fn of clean)fn();if(el)el.textContent=''} }
 let producerPosterResult=null;
 function producerRememberPoster(result){producerPosterResult=result}
 async function savePerformancePoster(){const r=producerPosterResult;if(!r)return;const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=1200;const c=canvas.getContext('2d'),gradient=c.createLinearGradient(0,0,1000,1200);gradient.addColorStop(0,'#141d31');gradient.addColorStop(1,'#483456');c.fillStyle=gradient;c.fillRect(0,0,1000,1200);c.fillStyle='#e9d5ad';c.font='bold 36px sans-serif';c.textAlign='center';c.fillText('GIRL GROUP RANDOM DEFENSE',500,100);c.font='bold 66px sans-serif';c.fillText(r.clear?'STAGE CLEAR':'FINAL STAGE',500,200);c.font='32px sans-serif';c.fillStyle='#fff';c.fillText(String(r.board).toUpperCase()+' · ROUND '+r.round,500,270);c.fillText(fmt(r.kills)+' KILL · 도전 보스 '+(r.summary?.challengeWins||0),500,330);const rows=(r.finalGroups||[]).slice(0,8),images=await Promise.all(rows.map(g=>{const group=groupAny(g.id)||fullGroups.find(x=>x.id===g.id);return producerPosterImage(group?.photo||group?.logo||'')}));c.textAlign='left';rows.forEach((g,i)=>{const x=80+(i%2)*430,y=410+Math.floor(i/2)*145;c.fillStyle='#ffffff20';c.fillRect(x,y,410,120);const im=images[i];let offset=18;if(im){const d=Math.min(im.naturalWidth,im.naturalHeight);c.drawImage(im,(im.naturalWidth-d)/2,(im.naturalHeight-d)/2,d,d,x+10,y+10,100,100);offset=122}c.fillStyle='#fff';c.font='bold 28px sans-serif';c.fillText(g.name.slice(0,22),x+offset,y+46,390-offset);c.font='24px sans-serif';c.fillStyle='#ead1a2';c.fillText(g.mythic?'초월 +'+g.mastery:'★'.repeat(g.level),x+offset,y+87)});c.textAlign='center';c.fillStyle='#e9d5ad';c.font='bold 42px sans-serif';c.fillText('GRD.ASIA',500,1120);canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='GRD-'+r.board+'-R'+r.round+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)},'image/png')}
 function producerPosterImage(url){return new Promise(resolve=>{if(!url)return resolve(null);const im=new Image();im.crossOrigin='anonymous';let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);resolve(v)},timer=setTimeout(()=>finish(null),1800);im.onload=()=>finish(im);im.onerror=()=>finish(null);im.src=url})}
 function producerFinalGroups(){return state.units.filter(u=>u.type==='group').sort((a,b)=>Number(b.mythic)-Number(a.mythic)||b.level-a.level).map(u=>({id:u.gid,name:nameOf(u),level:u.level,mythic:!!u.mythic,mastery:u.mastery||0}))}
-function producerInit(){document.addEventListener('keydown',producerKeydown);void producerNotice();window.addEventListener('error',()=>producerError('window'));window.addEventListener('unhandledrejection',()=>producerError('promise','unhandled rejection'))}
+function producerInit(){document.addEventListener('keydown',producerKeydown,true);$('settingsDialog').addEventListener('close',producerCancelCapture);$('settingsDialog').addEventListener('focusout',e=>{if(producerCaptureKey&&e.target===$('key-'+producerCaptureKey))producerCancelCapture()});void producerNotice();window.addEventListener('error',()=>producerError('window'));window.addEventListener('unhandledrejection',()=>producerError('promise','unhandled rejection'))}
 
 function startProducerTutorial(){
  const g=fullGroups.find(g=>g.members.length===4)||fullGroups[0];if(!g||launching)return;

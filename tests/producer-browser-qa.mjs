@@ -15,6 +15,64 @@ try {
  assert.equal(await page.evaluate(()=>new Set(runConfig.pool).size),8);
  assert.equal(await page.evaluate(()=>runConfig.mode),'random');
  assert.equal(await page.evaluate(()=>!!stageRule()),true);
+
+ // Real keyboard events; the number row and keypad are independent bindings.
+ await page.evaluate(()=>{state.nextIn=999;state.guideDismissed=true;document.activeElement?.blur()});
+ const speed=()=>page.evaluate(()=>state.speed);
+ for(const n of [2,3,1]){await page.keyboard.press(String(n));assert.equal(await speed(),n,'top row speed '+n)}
+ await page.keyboard.press('Numpad3');assert.equal(await speed(),1,'numpad distinct from top row');
+ const prevLevel=await page.evaluate(()=>state.stageLevel);
+ await page.keyboard.press('f');assert.equal(await page.evaluate(()=>state.stageLevel),prevLevel+1,'expand via F');
+ const migrated=await page.evaluate(()=>producerEffectiveKeys({normal:'1',batch:'',train:'f'}));
+ assert.equal(migrated.normal,'1');assert.equal(migrated.speed1,'');assert.equal(migrated.expand,'');assert.equal(migrated.batch,'');
+ // Set up two ready groups in a deterministic order; one press must form just one.
+ const first=await page.evaluate(()=>{
+  state.gold=100000;state.dia=6;state.stageLevel=stageCaps.length;state.units=[];state.nextIn=999;
+  const a=groups.find(g=>g.members.length<=7),b=groups.find(g=>g.id!==a.id&&g.members.length<=7&&!g.members.some(n=>a.members.includes(n)));
+  if(!a||!b)throw Error('test requires two disjoint groups');
+  for(const g of [a,b]){state.revealed.add(g.id);for(const n of g.members)if(!addUnit('member',n))throw Error('test material placement')}
+  state.focusId=b.id;render();return readyGroupCandidates().filter(x=>readyGroupEnabled(x.g,x.missing))[0].g.id
+ });
+ await page.keyboard.press('Backquote');
+ assert.deepEqual(await page.evaluate(()=>state.units.filter(u=>u.type==='group').map(u=>u.gid)),[first],'quick combine only first ready group');
+ await page.evaluate(()=>stopReveal());
+ await page.keyboard.press('Backquote');
+ assert.equal(await page.evaluate(()=>state.units.filter(u=>u.type==='group').length),2,'second press forms next group');
+ await page.evaluate(()=>stopReveal());
+ const instant=await page.evaluate(()=>{
+  state.units=[];state.dia=3;state.gold=100000;const g=groups[0];state.focusId=g.id;state.revealed.add(g.id);
+  for(const n of g.members.slice(0,-1))addUnit('member',n);
+  render();if(!canInstantCombine(g))throw Error('instant test unavailable');return g.id
+ });
+ await page.keyboard.press('Backquote');
+ assert.equal(await page.evaluate(id=>state.units.some(u=>u.type==='group'&&u.gid===id),instant),true,'instant combination via backtick');
+ assert.equal(await page.evaluate(()=>state.dia),0,'instant combination spends 3 diamonds');
+ await page.evaluate(()=>{stopReveal();openSettings()});
+ assert.equal(await page.locator('#key-speed1').textContent(),'1');
+ await page.locator('#key-speed1').click();await page.keyboard.press('q');
+ assert.match(await page.locator('#settingsMessage').textContent(),/이미 사용 중/);
+ await page.keyboard.press('Escape');assert.equal(await page.locator('#settingsDialog').evaluate(el=>el.open),true);
+ for(const [id,key] of [['speed1','Enter'],['speed2','Space'],['speed3','Tab']]){
+  await page.locator('#key-'+id).click();await page.keyboard.press(key);
+  assert.equal(await page.locator('#key-'+id).getAttribute('data-key'),key,'capture '+key);
+  assert.equal(await page.locator('#key-'+id).getAttribute('aria-pressed'),'false');
+ }
+ await page.locator('#settingsDialog').getByRole('button',{name:'저장',exact:true}).click();
+ assert.equal(await page.evaluate(()=>prefs.keys.speed3),'Tab');
+ await page.waitForFunction(()=>!state.paused&&!$('settingsDialog').open);
+ await page.evaluate(()=>document.activeElement?.blur());
+ for(const [key,n] of [['Space',2],['Tab',3],['Enter',1]]){
+  await page.keyboard.press(key);assert.equal(await speed(),n,'custom speed '+key)
+ }
+ await page.evaluate(()=>openSettings());
+ await page.locator('#batchLimit').focus();await page.keyboard.press('Tab');
+ assert.equal(await speed(),1,'Tab does not change speed in settings');
+ await page.getByRole('button',{name:'기본값 복원'}).click();
+ await page.locator('#settingsDialog').getByRole('button',{name:'저장',exact:true}).click();
+ await page.waitForFunction(()=>!state.paused&&!$('settingsDialog').open);
+ await page.evaluate(()=>{document.activeElement?.blur();state.units=[];state.stageLevel=1;state.gold=1800;state.dia=3;render()});
+ console.log('Extended hotkeys browser QA passed');
+
  await page.locator('#targetMode').selectOption('boss');
  assert.equal(await page.evaluate(()=>state.targetMode),'boss');
  const before=await page.locator('#board').boundingBox();
