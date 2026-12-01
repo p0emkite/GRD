@@ -18,13 +18,20 @@ try {
 
  // Full-width desktop at laptop, FHD, QHD and ultrawide sizes.
  await page.evaluate(()=>{state.nextIn=999;state.guideDismissed=true;render()});
- for(const [w,h] of [[1366,768],[1920,1080],[2560,1440],[2560,1080],[1666,790]]){
+ for(const [w,h] of [[1366,650],[1366,768],[1920,1080],[2560,1440],[2560,1080],[1666,790]]){
   await page.setViewportSize({width:w,height:h});await page.waitForTimeout(180);
   const r=await page.evaluate(()=>{const m=document.querySelector('main.integrated-main').getBoundingClientRect(),a=document.querySelector('.integrated-arena').getBoundingClientRect(),b=canvas.getBoundingClientRect(),g=desktopGlyphScale(b),body=document.body.clientWidth;return {body,main:[m.left,m.right,m.width],arena:[a.left,a.right],board:[b.width,b.height],scroll:document.documentElement.scrollWidth,all:slots.every((s,i)=>{const p=boardScreenPoint(s,b);return slotAt(pointer({clientX:p.x,clientY:p.y}))===i}),circle:Math.abs(g.x*b.width/BOARD_W-g.y*b.height/BOARD_H)<.001,desktop:document.documentElement.classList.contains('desktop-fit')}});
   console.log('desktop full width',w,h,JSON.stringify(r));
   assert.ok(r.desktop&&r.main[2]>=r.body-3&&r.main[0]>=-1&&r.main[1]<=r.body+2,'main fills available width');
   assert.ok(r.arena[0]<=15&&r.body-r.arena[1]<=15,'no large outer margins');
   assert.ok(r.scroll<=w+2&&r.board[0]>r.board[1]&&r.all&&r.circle,'no horizontal overflow, correct hit mapping and glyph ratio');
+  const layout=await page.evaluate(()=>{const rect=id=>{const el=$(id),r=el.getBoundingClientRect(),st=getComputedStyle(el);return {top:r.top,bottom:r.bottom,w:r.width,h:r.height,font:parseFloat(st.fontSize),bg:st.backgroundColor}};const el=document.querySelector('.battle-toolbar'),t=el.getBoundingClientRect(),dock=document.querySelector('.cast-dock').getBoundingClientRect();return {scroll:[document.documentElement.scrollHeight,document.body.scrollHeight],cast:['normal','normal5','gamble','choose'].map(rect),speed:rect('s1'),next:rect('nextWave'),hud:rect('enemyCount'),gap:dock.top-t.bottom,zoom:getComputedStyle(document.querySelector('main')).zoom,names:['normal','normal5','gamble','choose'].map(id=>$(id).querySelector('span').textContent),gold:rect('normal5').bg,plain:rect('normal').bg}});
+  console.log('desktop fit',w,h,JSON.stringify(layout));
+  assert.ok(layout.scroll.every(x=>x<=h+2),'no vertical page overflow');
+  assert.ok(layout.cast.every(x=>x.bottom<=h&&x.h>=40&&x.font>=15),'all casting buttons readable and visible');
+  assert.ok(layout.speed.w>=48&&layout.speed.h>=36&&layout.speed.font>=15&&layout.next.w>=120,'large speed and wave buttons');
+  assert.ok(layout.gap>=0&&layout.gap<=7&&layout.hud.font>=20&&Number(layout.zoom)===1,'compact toolbar and unscaled readable HUD');
+  assert.equal(layout.names[0],'1회 캐스팅');assert.match(layout.names[1],/^\d+회 캐스팅$/);assert.match(layout.names[2],/^도박 캐스팅/);assert.equal(layout.names[3],'선택 캐스팅');assert.equal(layout.gold,'rgb(216, 195, 156)');assert.equal(layout.plain,'rgb(41, 55, 75)');
  }
  await page.setViewportSize({width:1920,height:1080});await page.waitForTimeout(180);
  // Real keyboard events; the number row and keypad are independent bindings.
