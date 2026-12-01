@@ -1,7 +1,7 @@
 name: GRD Producer browser QA
 on:
   push:
-    branches: [main, v0.17.0-stage-expansion, v0.17.1-hotkeys, v0.17.2-keycaps]
+    branches: [main, v0.17.0-stage-expansion, v0.17.1-hotkeys, v0.17.2-keycaps, v0.18.0-mobile-stage]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -21,3 +21,4 @@ jobs:
       - run: |
           python3 -m http.server 8765 >/tmp/grd-http.log 2>&1 &
           node tests/producer-browser-qa.mjs
+          node tests/portrait-browser-qa.mjs
