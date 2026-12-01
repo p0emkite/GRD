@@ -2,7 +2,7 @@
 // Optional stage systems. All combat state lives in the run snapshot; cosmetics are profile-only.
 const stageRules=[{id:'rush',name:'질주하는 관객',desc:'일반 적 이동속도 +12%'},{id:'tough',name:'철벽 공연',desc:'일반 웨이브 HP +12%'},{id:'noGamble',name:'정석 데뷔',desc:'도박 캐스팅 금지'}];
 const stageContracts=[{id:'tough',name:'한계 돌파',desc:'다음 3라운드 일반 웨이브 HP +15% (보스 포함)',gold:1200,dia:0},{id:'silence',name:'공연 집중',desc:'다음 3라운드 모든 캐스팅·재캐스팅·즉시 조합 금지',gold:0,dia:2}];
-function stageRule(){return runConfig.mode==='special'?stageRules.find(r=>r.id===runConfig.specialRule):null}
+function stageRule(){return ['special','random'].includes(runConfig.mode)?stageRules.find(r=>r.id===runConfig.specialRule):null}
 function onePick(){return runConfig.mode==='onepick'?runConfig.onePick||'': ''}
 function allowedGroup(id){return runConfig.mode!=='onepick'||id===onePick()}
 function stageState(){return state.stageEvents||(state.stageEvents={mission:null,contract:null,missionsWon:0,contractsWon:0,feverUntil:0,feverReady:0,fevers:0,peakEnemies:0})}
