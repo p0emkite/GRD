@@ -19,6 +19,11 @@ try {
  // Real keyboard events; the number row and keypad are independent bindings.
  await page.evaluate(()=>{state.nextIn=999;state.guideDismissed=true;document.activeElement?.blur()});
  const speed=()=>page.evaluate(()=>state.speed);
+ const cap=async(id)=>page.locator('#'+id).getAttribute('data-hotkey-label');
+ for(const [id,key] of [['normal','Q'],['normal5','W'],['gamble','E'],['trainTeam','R'],['sortBoard','T'],['nextWave','N'],['s1','1'],['s2','2'],['s3','3'],['expandStage','F']])assert.equal(await cap(id),key,'default overlay '+id);
+ const geometry=await page.evaluate(()=>{const nodes=['board','normal','normal5','s1','expandStage'].map(id=>$(id));const rects=()=>nodes.map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]});const before=rects();const content=getComputedStyle($('normal'),'::after').content;for(const n of nodes)n.removeAttribute('data-hotkey-label');const without=rects();producerRefreshKeycaps();return {before,without,content,pointer:getComputedStyle($('normal'),'::after').pointerEvents}});
+ assert.deepEqual(geometry.before,geometry.without,'keycaps must not move the board or buttons');
+ assert.equal(geometry.content,'"Q"');assert.equal(geometry.pointer,'none');
  for(const n of [2,3,1]){await page.keyboard.press(String(n));assert.equal(await speed(),n,'top row speed '+n)}
  await page.keyboard.press('Numpad3');assert.equal(await speed(),1,'numpad distinct from top row');
  const prevLevel=await page.evaluate(()=>state.stageLevel);
@@ -33,9 +38,13 @@ try {
   for(const g of [a,b]){state.revealed.add(g.id);for(const n of g.members)if(!addUnit('member',n))throw Error('test material placement')}
   state.focusId=b.id;render();return readyGroupCandidates().filter(x=>readyGroupEnabled(x.g,x.missing))[0].g.id
  });
+ assert.equal(await page.locator('#combineReady .ready-group[data-hotkey-label]').count(),1);
+ assert.equal(await page.locator('#combineReady .ready-group:not(:disabled)').first().getAttribute('data-hotkey-label'),'`');
  await page.keyboard.press('Backquote');
  assert.deepEqual(await page.evaluate(()=>state.units.filter(u=>u.type==='group').map(u=>u.gid)),[first],'quick combine only first ready group');
- await page.evaluate(()=>stopReveal());
+ await page.evaluate(()=>{stopReveal();render()});
+ assert.equal(await page.locator('#combineReady .ready-group[data-hotkey-label]').count(),1,'badge moves to next eligible group');
+ assert.equal(await page.locator('#combineReady .ready-group:not(:disabled)').first().getAttribute('data-hotkey-label'),'`');
  await page.keyboard.press('Backquote');
  assert.equal(await page.evaluate(()=>state.units.filter(u=>u.type==='group').length),2,'second press forms next group');
  await page.evaluate(()=>stopReveal());
@@ -59,6 +68,7 @@ try {
  }
  await page.locator('#settingsDialog').getByRole('button',{name:'저장',exact:true}).click();
  assert.equal(await page.evaluate(()=>prefs.keys.speed3),'Tab');
+ assert.equal(await cap('s1'),'Enter');assert.equal(await cap('s2'),'Space');assert.equal(await cap('s3'),'Tab');
  await page.waitForFunction(()=>!state.paused&&!$('settingsDialog').open);
  await page.evaluate(()=>document.activeElement?.blur());
  for(const [key,n] of [['Space',2],['Tab',3],['Enter',1]]){
@@ -67,10 +77,17 @@ try {
  await page.evaluate(()=>openSettings());
  await page.locator('#batchLimit').focus();await page.keyboard.press('Tab');
  assert.equal(await speed(),1,'Tab does not change speed in settings');
+ await page.getByRole('button',{name:'배치 확장 단축키 해제'}).click();
+ await page.locator('#settingsDialog').getByRole('button',{name:'저장',exact:true}).click();
+ await page.waitForFunction(()=>!state.paused&&!$('settingsDialog').open);
+ assert.equal(await cap('expandStage'),null,'unassigned keycap hidden');
+ await page.evaluate(()=>openSettings());
  await page.getByRole('button',{name:'기본값 복원'}).click();
  await page.locator('#settingsDialog').getByRole('button',{name:'저장',exact:true}).click();
  await page.waitForFunction(()=>!state.paused&&!$('settingsDialog').open);
  await page.evaluate(()=>{document.activeElement?.blur();state.units=[];state.stageLevel=1;state.gold=1800;state.dia=3;render()});
+ assert.equal(await cap('expandStage'),'F');assert.equal(await cap('s1'),'1');
+ console.log('Keycap overlays browser QA passed');
  console.log('Extended hotkeys browser QA passed');
 
  await page.locator('#targetMode').selectOption('boss');
