@@ -41,19 +41,9 @@ html.touch-game{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size
 .touch-portrait .mobile-nav button{min-height:44px;font-size:11px;padding:3px 1px;white-space:nowrap}.touch-portrait .mobile-nav button[aria-pressed=true]{color:#bcffe5;border-color:#99f3d3;background:#23564d}
 .touch-portrait .board-shell .selectpop{bottom:calc(118px + env(safe-area-inset-bottom));max-height:55dvh}
 .touch-portrait .bench,.touch-portrait .detail,.touch-portrait .cast-dock,.touch-portrait #focusProgress{scroll-margin-top:7px;scroll-margin-bottom:calc(112px + env(safe-area-inset-bottom))}
-.touch-landscape body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.touch-landscape header{flex:none;min-height:40px;padding:3px 8px;flex-wrap:nowrap;gap:8px}
-.touch-landscape header .brand-emblem{width:28px;height:28px}.touch-landscape header .brand h1{font-size:17px}.touch-landscape header .brand small,.touch-landscape .studio-link{display:none}.touch-landscape .header-actions{order:0;margin-left:auto}.touch-landscape .wallet{width:auto;gap:4px}.touch-landscape .wallet .stat{min-width:60px;padding:3px 6px}.touch-landscape .wallet .stat b{font-size:16px}
-.touch-landscape main{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,39%);grid-template-rows:minmax(0,1fr);gap:6px;padding:5px;flex:1;min-height:0;align-items:stretch}
-.touch-landscape .arena,.touch-landscape .right{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;overflow-y:auto;overflow-x:hidden;gap:4px;overscroll-behavior:contain}
-.touch-landscape .right{grid-row:1;grid-column:2}.touch-landscape .arena{grid-row:1;grid-column:1;padding:5px}
-.touch-landscape .arena>*{order:0;flex-shrink:0}.touch-landscape .arena>.head h2{font-size:12px}.touch-landscape .battlehud b{font-size:15px}.touch-landscape .battlehud>div{padding:3px 4px}.touch-landscape .battlehud small{font-size:9px}
-.touch-landscape .board-shell{flex:none;container-type:normal;min-height:0}.touch-landscape .board{width:min(100%,calc((100dvh - 150px)*900/420));max-width:100%}
-.touch-landscape .controls{flex-wrap:wrap}.touch-landscape .controls button{min-height:36px;font-size:11px;padding:4px 6px}.touch-landscape .notice-strip{display:none}
-.touch-landscape .right>.cast-dock{order:0;position:relative;z-index:5;padding:5px;gap:4px}.touch-landscape .right .cast-action{padding:4px;gap:3px}.touch-landscape .right .cast-card-label small{display:none}.touch-landscape .right .cast-action button{min-height:36px;font-size:12px}
-.touch-landscape .right>.detail{order:1;max-height:none;flex-shrink:0}.touch-landscape .right>.game-tabs{order:2;flex-shrink:0}.touch-landscape .right>.side-screen{order:3;flex-shrink:0;overflow:visible}
-.touch-landscape .board-shell .selectpop{position:fixed;bottom:8px;right:max(8px,env(safe-area-inset-right));max-height:75dvh;z-index:100}
-.touch-landscape .auto-cast-bar{padding:4px}.touch-landscape .quick-auto{gap:4px}.touch-landscape .auto-cast-bar span{display:none}.touch-landscape .automation-config{min-height:32px}
 }
 
-@media(pointer:coarse){.touch-game .mobile-move-row button{min-height:44px}.touch-landscape .right .cast-action button{min-height:44px}.touch-game .selectpop button{min-height:44px}.touch-game .right>.side-screen[hidden]{display:none!important}.touch-portrait .overlay{overflow:auto}.touch-portrait .overlay h2{font-size:20px}.touch-portrait .overlay button{min-height:44px}.touch-game .board-shell .selectpop{max-width:calc(100vw - 24px)}.touch-game #groupCinematic{z-index:1200}.touch-game .bench-arrow{min-height:44px}}
+@media(pointer:coarse){.touch-game .mobile-move-row button{min-height:44px}.touch-game .selectpop button{min-height:44px}.touch-game .right>.side-screen[hidden]{display:none!important}.touch-portrait .overlay{overflow:auto}.touch-portrait .overlay h2{font-size:20px}.touch-portrait .overlay button{min-height:44px}.touch-game .board-shell .selectpop{max-width:calc(100vw - 24px)}.touch-game #groupCinematic{z-index:1200}.touch-game .bench-arrow{min-height:44px}}
+
+/* Mobile combat uses a single portrait layout; landscape is not supported. */
+@media (orientation:landscape){html.touch-game body::after{content:'세로 방향으로 돌려 주세요';position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#101729;color:#f6dcae;font:700 20px Freesentation,sans-serif;pointer-events:auto}}
