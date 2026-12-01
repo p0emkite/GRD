@@ -10,7 +10,7 @@ html.desktop-fit .integrated-main .integrated-arena{display:grid;grid-template-c
 html.desktop-fit .integrated-arena>[hidden],html.desktop-fit .stage-status-row>[hidden]{display:none!important}
 html.desktop-fit .integrated-arena>.battle-top{grid-area:1/1/2/3;min-height:0;height:100%;padding:0}
 html.desktop-fit .integrated-arena>.battlehud{grid-area:2/1/3/3;min-height:0;height:100%}
-html.desktop-fit .integrated-arena>.stage-forecast{grid-area:3/1/4/2;min-height:0;height:100%;display:flex;align-items:center;box-sizing:border-box;font-size:13px;white-space:nowrap;overflow:hidden}
+html.desktop-fit .integrated-arena .stage-forecast{grid-area:3/1/4/2;min-height:0;height:100%;display:flex;align-items:center;box-sizing:border-box;font-size:13px;white-space:nowrap;overflow:hidden}
 html.desktop-fit .stage-status-row{grid-area:3/2/4/3;display:flex;align-items:center;gap:5px;min-width:0;min-height:0;height:100%;overflow:auto;box-sizing:border-box;scrollbar-width:thin}
 html.desktop-fit .stage-status-row>#bossTimer{flex:0 0 auto;min-width:75px;margin:0;white-space:nowrap;font-size:13px}
 html.desktop-fit .stage-status-row>#challengePanel{flex:0 1 330px;min-width:0;margin:0;overflow:auto;box-sizing:border-box;padding:2px 4px;font-size:12px}
@@ -77,3 +77,5 @@ html.desktop-fit .integrated-arena>.mobile-move-row,html.desktop-fit .integrated
 
 /* Remove inherited toolbar and casting margins; the grid gap is the only spacing. */
 html.desktop-fit .integrated-arena>.battle-toolbar,html.desktop-fit .integrated-arena>.cast-dock{margin:0!important;align-self:stretch}
+
+.stage-forecast-wrap{display:contents}
