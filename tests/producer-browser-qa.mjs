@@ -54,7 +54,9 @@ try {
  const challenge=await page.evaluate(()=>{const w=state.wave;state.wave=6;render();return w});
  assert.equal(await page.locator('#challengeStart').isEnabled(),true);
  await page.locator('#challengeStart').click();assert.equal(await page.evaluate(()=>!!challengeEnemy()),true);
- await page.evaluate(w=>{state.enemies=state.enemies.filter(e=>!e.challenge);state.challengeAttempt=null;state.wave=w;render()},challenge);
+ await page.evaluate(w=>{state.enemies=state.enemies.filter(e=>!e.challenge);state.challengeAttempt=null;state.challengeCleared=[];state.wave=w;render()},challenge);
+ const queue=await page.evaluate(()=>{const before={wave:state.wave,dia:state.dia,kills:state.kills,attempt:state.challengeAttempt,cleared:state.challengeCleared,wins:state.challengeWins,total:state.challengeDiamondTotal};state.wave=16;state.challengeCleared=[];state.challengeAttempt=null;const offers=[],finish=(won)=>{const e=challengeEnemy();endChallenge(e,won);state.enemies=state.enemies.filter(x=>x!==e)};offers.push(challengeOffer().wave);startChallenge();finish(false);offers.push(challengeOffer().wave);startChallenge();finish(true);offers.push(challengeOffer().wave);startChallenge();finish(true);offers.push(challengeOffer().wave);const gained=state.dia-before.dia;Object.assign(state,{wave:before.wave,dia:before.dia,kills:before.kills,challengeAttempt:before.attempt,challengeCleared:before.cleared,challengeWins:before.wins,challengeDiamondTotal:before.total});render();return {offers,gained}});
+ assert.deepEqual(queue,{offers:[6,6,11,16],gained:7});
  // Recruitment must not select a member; R without a visible wheel must honor user settings.
  const selectionTest=await page.evaluate(()=>{state.units=[];clearUnitSelection();state.gold=10000;const a=addUnit('member',members[0]),b=addUnit('member',members[1]);prefs.keys={...producerEffectiveKeys(),train:'',sort:'r'};render();return {ids:[a.id,b.id],selected,slots:state.units.map(u=>u.slot),gold:state.gold}});
  assert.equal(selectionTest.selected,null);
