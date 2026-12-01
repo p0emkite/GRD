@@ -216,8 +216,8 @@ function frame(t){
  if(retryRuntimeAutomatically())return;
  safeUI('pause reconciliation',reconcileClosedDuplicate);
  let cleanFrame=false;
- if(!state.paused&&!runtimeFault){try{const steps=Math.max(1,Math.ceil(dt/.05)),step=dt/steps;for(let j=0;j<steps&&!state.paused&&!state.done;j++)for(let i=0;i<(state.wave===0?1:state.speed)&&!state.paused&&!state.done;i++)tick(step);cleanFrame=true}catch(e){handleRuntimeFault('simulation',e)}
- safeUI('effects',()=>{effects.forEach(e=>e.t-=dt*state.speed);effects=effects.filter(e=>e.t>0);advanceSkillFX(dt)})}
+ if(!state.paused&&!runtimeFault){try{if(mobileFastCombat()&&state.wave>0){const elapsed=dt*state.speed,steps=Math.max(1,Math.ceil(elapsed/.05)),step=elapsed/steps;for(let j=0;j<steps&&!state.paused&&!state.done;j++)tick(step)}else{const steps=Math.max(1,Math.ceil(dt/.05)),step=dt/steps;for(let j=0;j<steps&&!state.paused&&!state.done;j++)for(let i=0;i<(state.wave===0?1:state.speed)&&!state.paused&&!state.done;i++)tick(step);}cleanFrame=true}catch(e){handleRuntimeFault('simulation',e)}
+ safeUI('effects',()=>{effects.forEach(e=>e.t-=dt*state.speed);effects=effects.filter(e=>e.t>0);if(mobileFastCombat()&&effects.length>32)effects=effects.slice(-32);advanceSkillFX(dt)})}
  if(!runtimeFault){try{autoTour(dt*state.speed);autoCastTick(dt);autoUltimateTick()}catch(e){cleanFrame=false;handleRuntimeFault('automation',e)}}
  if(cleanFrame)advanceRuntimeRecovery(dt);
  if(mobileHud(t)){safeUI('battle render',flushBattleRender);safeUI('casting state',syncCastingAvailability);safeUI('HUD',hud);safeUI('producer HUD',producerCombatUI);safeUI('mobile HUD',renderMobileBar);safeUI('ultimate HUD',renderUltimates);safeUI('unit menu',refreshUnitMenu);safeUI('portrait HUD',()=>{if(typeof portraitHUD==='function')portraitHUD()})}
