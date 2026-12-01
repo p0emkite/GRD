@@ -9,7 +9,7 @@ let portraitBackdrop=null,portraitScale=0,portraitTheme='';
 function portraitStageBackground(scale){
  const layer=document.createElement('canvas');layer.width=Math.round(PORTRAIT_W*scale);layer.height=Math.round(PORTRAIT_H*scale);const c=layer.getContext('2d');c.scale(scale,scale);
  const tint=venueLight(),venue=venueKey(),bg=venueBackground();
- c.fillStyle=stageGradient(c,0,0,PORTRAIT_W,PORTRAIT_H,[[0,venue==='awards'?'#3e302e':venue==='broadcast'?'#172b48':'#292346'],[.5,'#101a2c'],[1,bg==='warm'?'#382a31':'#171c39']]);c.fillRect(0,0,PORTRAIT_W,PORTRAIT_H);
+ c.fillStyle=stageGradient(c,0,0,PORTRAIT_W,PORTRAIT_H,[[0,venue==='awards'?'#3e302e':venue==='broadcast'?'#172b48':'#292346'],[.5,bg==='night'?'#080f22':'#101a2c'],[1,bg==='warm'?'#382a31':'#171c39']]);c.fillRect(0,0,PORTRAIT_W,PORTRAIT_H);
  for(let i=0;i<7;i++){const x=24+i*62;vPoly(c,[[x-6,0],[x+6,0],[x+90,340],[x-75,340]],stageGradient(c,x,0,0,340,[[0,tint+'35'],[1,'#ffffff00']]));vRound(c,x-10,5,20,8,3,'#10172c',tint,1)}
  for(let j=0;j<2;j++)for(let i=0;i<19;i++){const x=12+i*22,y=j?704:16;vOval(c,x,y,3,2,['#dfbaf6','#9ce7ef','#eed4a2'][i%3]+'80')}
  vRound(c,73,90,274,540,16,'#0c1427','#526a86',2);vRound(c,80,96,260,528,12,stageGradient(c,80,96,260,528,[[0,'#243b52'],[1,'#142339']]),'#81a9b2',1);
@@ -52,6 +52,7 @@ function portraitHUD(){
  for(const n of [1,2,3])$('portraitSpeed'+n).classList.toggle('active',state.speed===n);
  $('portraitAutoUlt').checked=!!state.autoUltimate;$('portraitAutoUlt').disabled=state.done||state.setup;
  $('portraitAutoCast').textContent=state.autoCast?'자동 영입 ON':'자동 영입 OFF';$('portraitAutoCast').disabled=state.done||state.setup;
+ if(document.activeElement!==$('portraitTarget'))$('portraitTarget').value=state.targetMode||'front';$('portraitTarget').disabled=$('targetMode').disabled;
  const ready=$('ultimateBar').querySelectorAll('button:not(:disabled)').length,ult=$('portraitUltimate');ult.classList.toggle('ready',ready>0);ult.disabled=state.done||state.setup||state.paused;ult.querySelector('small').textContent=ready?ready+'팀 준비':'충전 중';
  $('portraitCapacity').textContent=deployedCount()+'/'+capacity();$('portraitMove').disabled=$('mobile-move').disabled;$('portraitMove').textContent=touchMoveId!==null?'이동 취소':'이동';
  const ids=[...new Set(state.units.filter(u=>u.type==='group'&&u.slot>=0).map(u=>u.gid))],list=$('portraitUltList');if($('portraitUltDialog').open){const signature=JSON.stringify([ids.map(id=>[id,Math.floor(ultimateEntry(id).charge)]),state.paused,state.done,state.enemies.length>0]);if(list.dataset.sig!==signature){list.dataset.sig=signature;list.replaceChildren();for(const id of ids){const g=groupAny(id),sk=ultimateFor(g),q=ultimateEntry(id),b=document.createElement('button');b.textContent=g.name+' · '+Math.min(100,Math.floor(q.charge/sk.charge*100))+'%';b.disabled=state.done||state.paused||!state.enemies.length||q.charge<sk.charge;b.onclick=()=>{fireUltimate(id);portraitHUD()};list.append(b)}if(!ids.length)list.textContent='완성된 그룹이 없습니다.'}}
