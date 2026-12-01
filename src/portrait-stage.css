@@ -1,4 +1,4 @@
-/* Portrait-only stage. Desktop and landscape use the original layout. */
+/* Portrait-only stage. Desktop uses the original layout. */
 .portrait-only{display:none!important}
 html.portrait-battle,html.portrait-battle body{height:100%;min-height:0;max-height:100%;overflow:hidden!important;overscroll-behavior:none}
 html.portrait-battle body{display:flex!important;flex-direction:column;height:100dvh;max-height:100dvh;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#101729}
@@ -124,3 +124,7 @@ html.portrait-battle #stageStatusRow[data-open="true"]{display:flex}
 html.portrait-battle #stageStatusRow>*{flex:0 0 auto!important;width:100%;min-width:0;max-height:none}
 html.portrait-battle #stageStatusRow button{min-height:29px}
 html.portrait-battle #stageStatusRow #stageEventBar{flex-wrap:wrap}
+
+/* Avoid expensive live compositing on the mobile battlefield; cinematic dialogs retain their styling. */
+html.portrait-battle .integrated-main,html.portrait-battle .integrated-main *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.portrait-battle .stage-row,html.portrait-battle .stage-row *,html.portrait-battle .battlehud *,html.portrait-battle .live-ticker *,html.portrait-battle #portraitActions *{filter:none!important;animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important}
