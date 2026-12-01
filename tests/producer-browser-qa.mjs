@@ -175,8 +175,10 @@ try {
  }
  assert.ok(await page.evaluate(()=>state.tutorialStep>=6),'tutorial proceeds');
  await page.evaluate(()=>{state.done=false;finish(false,'QA')});
- const posterLayouts=await page.evaluate(()=>Array.from({length:8},(_,n)=>{const l=posterLayout(n),bounds=b=>{const t=(b.angle||0)*Math.PI/180,w=Math.abs(Math.cos(t))*b.w+Math.abs(Math.sin(t))*b.h,h=Math.abs(Math.sin(t))*b.w+Math.abs(Math.cos(t))*b.h;return {x:b.x+(b.w-w)/2,y:b.y+(b.h-h)/2,w,h}},r=l.supports.map(bounds),hero={x:l.hero.x-5,y:l.hero.y-5,w:l.hero.w+10,h:l.hero.h+10},overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;return r.length===n&&r.every((b,i)=>b.x>=28&&b.x+b.w<=972&&b.y>=240&&b.y+b.h<=1040&&!overlap(b,hero)&&r.slice(i+1).every(v=>!overlap(b,v)))}));
+ const posterLayouts=await page.evaluate(()=>Array.from({length:8},(_,n)=>{const l=posterLayout(n),bounds=b=>{const t=(b.angle||0)*Math.PI/180,w=Math.abs(Math.cos(t))*b.w+Math.abs(Math.sin(t))*b.h,h=Math.abs(Math.sin(t))*b.w+Math.abs(Math.cos(t))*b.h;return {x:b.x+(b.w-w)/2,y:b.y+(b.h-h)/2,w,h}},r=l.supports.map(bounds),hero={x:l.hero.x-5,y:l.hero.y-5,w:l.hero.w+10,h:l.hero.h+10},overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;return r.length===n&&Math.abs(l.hero.w/l.hero.h-16/9)<1e-9&&l.supports.every(b=>Math.abs((b.w-10)/(b.h-10)-16/9)<1e-9)&&r.every((b,i)=>b.x>=28&&b.x+b.w<=972&&b.y>=240&&b.y+b.h<=1070&&!overlap(b,hero)&&r.slice(i+1).every(v=>!overlap(b,v)))}));
  assert.ok(posterLayouts.every(Boolean),'all 1–8 team layouts retain unobscured supporting photos');
+ const photoFit=await page.evaluate(()=>{let checked=0;for(let n=0;n<=7;n++){const l=posterLayout(n);for(const b of [l.hero,...l.supports.map(s=>({x:s.x+5,y:s.y+5,w:s.w-10,h:s.h-10}))]){for(const [iw,ih] of [[1920,1080],[3840,2160],[1080,1920],[1000,1000],[800,600]]){const p=posterPhotoBox({naturalWidth:iw,naturalHeight:ih},b.x,b.y,b.w,b.h);if(Math.abs(p.w/p.h-iw/ih)>1e-8||p.w>b.w+1e-8||p.h>b.h+1e-8||(iw/ih===16/9&&(Math.abs(p.w-b.w)>1e-8||Math.abs(p.h-b.h)>1e-8)))return false;checked++}}}return checked});
+ assert.equal(photoFit,180,'all image apertures are 16:9; unusual fallback artwork fits its own snug frame');
  const download=page.waitForEvent('download');
  await page.getByRole('button',{name:'공연 포스터 저장'}).click();assert.match((await download).suggestedFilename(),/-hybrid\.png$/);
  assert.deepEqual(errors,[]);

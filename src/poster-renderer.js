@@ -28,23 +28,32 @@ function posterLine(c,x1,y,x2,color='#d4b58070'){c.strokeStyle=color;c.lineWidth
 function posterGold(c,y,h){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#fff0cf');g.addColorStop(.48,'#e1bb7d');g.addColorStop(1,'#a7804f');return g}
 function posterRank(g){return g?.mythic?'초월 +'+(g.mastery||0):'★'.repeat(Math.max(0,Math.min(3,Number(g?.level)||0)))}
 function posterArt(c,row,im,x,y,w,h){if(im)producerPosterFit(c,im,x,y,w,h);else posterText(c,row?.name||'GRD',x+w/2,y+h/2,42,{max:w-20})}
-// All coordinates are in the 1000 × 1250 output space. Every supporting act has its own full image area.
+// Reveal artwork is 1920 × 1080. Size the image aperture first, then add the frame.
+const posterPhotoRatio=16/9,posterFramePad=5;
+function posterPhotoBox(im,x,y,w,h){
+ if(!im||!(im.naturalWidth>0&&im.naturalHeight>0))return {x,y,w,h};
+ const scale=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*scale,dh=im.naturalHeight*scale;
+ return {x:x+(w-dw)/2,y:y+(h-dh)/2,w:dw,h:dh}
+}
+// Fallback art of other aspect ratios also gets a snug frame, not letterboxing.
 function posterLayout(n){
  n=Math.max(0,Math.min(7,Math.floor(n)||0));
- const supports=[];
- const row=(count,y,h,w,start)=>{if(!count)return;const gap=14,total=count*w+(count-1)*gap,x=(1000-total)/2;for(let i=0;i<count;i++)supports.push({i:start+i,x:x+i*(w+gap),y,w,h})};
- if(!n)return {hero:{x:42,y:265,w:916,h:570},supports,mvpY:886,nameY:946,rankY:1000};
- if(n<=2){row(n,253,151,268,0);if(n===2){supports[0].angle=-5;supports[1].angle=5}return {hero:{x:78,y:426,w:844,h:436},supports,mvpY:897,nameY:950,rankY:1001}}
+ const supports=[],pad=posterFramePad;
+ const row=(count,y,w,start)=>{if(!count)return;const h=(w-2*pad)/posterPhotoRatio+2*pad,gap=14,total=count*w+(count-1)*gap,x=(1000-total)/2;for(let i=0;i<count;i++)supports.push({i:start+i,x:x+i*(w+gap),y,w,h})};
+ const hero=(w,y)=>({x:(1000-w)/2,y,w,h:w/posterPhotoRatio});
+ if(!n)return {hero:hero(916,291),supports,mvpY:854,nameY:914,rankY:968};
+ if(n<=2){row(n,253,268,0);if(n===2){supports[0].angle=-5;supports[1].angle=5}return {hero:hero(844,426),supports,mvpY:923,nameY:969,rankY:1020}}
  const top=n===7?3:Math.ceil(n/2),bottom=n-top;
- row(top,251,top===4?126:150,top===4?218:top===3?280:270,0);
- row(bottom,894,138,bottom===4?218:bottom===3?280:240,top);
- return {hero:{x:80,y:414,w:840,h:393},supports,mvpY:824,nameY:856,rankY:882}
+ row(top,248,top===3?280:270,0);
+ row(bottom,923,bottom===4?218:bottom===3?250:240,top);
+ return {hero:hero(736,421),supports,mvpY:850,nameY:880,rankY:908}
 }
 function posterSupport(c,row,im,box){
- const {x,y,w,h,angle=0}=box;
- c.save();if(angle){c.translate(x+w/2,y+h/2);c.rotate(angle*Math.PI/180);c.translate(-x-w/2,-y-h/2)}c.fillStyle='#141725';c.shadowColor='#03051055';c.shadowBlur=12;c.shadowOffsetY=3;c.fillRect(x,y,w,h);c.shadowBlur=0;c.shadowOffsetY=0;
- c.strokeStyle='#c2a679b8';c.lineWidth=1.3;c.strokeRect(x+.65,y+.65,w-1.3,h-1.3);
- posterArt(c,row,im,x+5,y+5,w-10,h-10);c.restore()
+ const {x,y,w,h,angle=0}=box,p=posterFramePad,photo=posterPhotoBox(im,x+p,y+p,w-2*p,h-2*p);
+ const l=photo.x-p,t=photo.y-p,fw=photo.w+2*p,fh=photo.h+2*p;
+ c.save();if(angle){c.translate(x+w/2,y+h/2);c.rotate(angle*Math.PI/180);c.translate(-x-w/2,-y-h/2)}c.fillStyle='#141725';c.shadowColor='#03051055';c.shadowBlur=12;c.shadowOffsetY=3;c.fillRect(l,t,fw,fh);c.shadowBlur=0;c.shadowOffsetY=0;
+ c.strokeStyle='#c2a679b8';c.lineWidth=1.3;c.strokeRect(l+.65,t+.65,fw-1.3,fh-1.3);
+ posterArt(c,row,im,photo.x,photo.y,photo.w,photo.h);c.restore()
 }
 const posterModeColors={EASY:'#a8e5b6',NORMAL:'#a6c9ff',HARD:'#ffc48a',HELL:'#ff8c99',ENDLESS:'#c9a8ff',DAILY:'#85e1d8',ONEPICK:'#f4b4d7',SPECIAL:'#f4d18a',RANDOM:'#b8b6f4'};
 function posterModeLine(c,mode,round){
@@ -66,8 +75,8 @@ function posterSoftBackdrop(c,im){
  c.save();c.globalAlpha=.20;c.drawImage(layer,0,0);c.restore()
 }
 function posterHero(c,row,im,box,framed){
- const {x,y,w,h}=box;
- if(framed){c.save();c.fillStyle='#151726';c.shadowColor='#e9c78a50';c.shadowBlur=23;c.fillRect(x-5,y-5,w+10,h+10);c.shadowBlur=0;c.strokeStyle=posterGold(c,y,h);c.lineWidth=2;c.strokeRect(x-5,y-5,w+10,h+10);c.restore()}
+ const {x,y,w,h}=posterPhotoBox(im,box.x,box.y,box.w,box.h),p=posterFramePad;
+ if(framed){c.save();c.fillStyle='#151726';c.shadowColor='#e9c78a50';c.shadowBlur=23;c.fillRect(x-p,y-p,w+2*p,h+2*p);c.shadowBlur=0;c.strokeStyle=posterGold(c,y,h);c.lineWidth=2;c.strokeRect(x-p,y-p,w+2*p,h+2*p);c.restore()}
  posterArt(c,row,im,x,y,w,h)
 }
 async function loadPerformancePoster(r,lookup){
