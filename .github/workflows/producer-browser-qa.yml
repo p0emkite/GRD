@@ -1,7 +1,7 @@
 name: GRD Producer browser QA
 on:
   push:
-    branches: [main, v0.17.0-stage-expansion, v0.17.1-hotkeys, v0.17.2-keycaps, v0.18.0-mobile-stage]
+    branches: [main, v0.17.0-stage-expansion, v0.17.1-hotkeys, v0.17.2-keycaps, v0.18.0-mobile-stage, v0.18.1-mobile-fill]
   pull_request:
     branches: [main]
   workflow_dispatch:
