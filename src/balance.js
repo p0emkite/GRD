@@ -15,10 +15,10 @@ function groupSkill(g){if(g.combat?.skill)return g.combat.skill;return Object.ha
 function focusGroup(){return groups.find(g=>g.id===state.focusId)||null}
 function setFocus(id){if(!state||state.done||state.paused||(onePick()&&id!==onePick())||(id!==''&&!groups.some(g=>g.id===id)))return;state.focusId=id;render()}
 function castCost(kind){return kind==='normal'?100:kind==='gamble'?400:0}
-// The target bonus is one branch of the normal draw, not a separate paid casting mode.
-// Only missing, unlocked recipe materials qualify. The ordinary random pool remains available.
-function focusDrawRate(w,g=state?focusGroup():null){const base=w<=5?.25:w<=10?.22:w<=15?.20:.15;return Math.min(.40,base+Math.max(0,(g?.members.length||0)-6)*.025)}
-function normalDraw(exclude=null){const pool=exclude===null?members:members.filter(n=>n!==exclude);if(!pool.length)return null;const target=focusGroup(),needed=target?target.members.filter(n=>pool.includes(n)&&!state.units.some(u=>u.type==='member'&&u.name===n&&!u.locked)):[];if(needed.length&&runRandom()<focusDrawRate(state.wave))return pick(needed);const missing=pool.filter(n=>!state.units.some(u=>u.type==='member'&&u.name===n));return pick(missing.length&&runRandom()<Math.min(.95,.65+.15*perk('talent')+.10*perk('contract'))?missing:pool)}
+// Focus is a collection safeguard, never a modifier of recruitment odds.
+function isFocusMember(u){return !!(u?.type==='member'&&state&&focusGroup()?.members.includes(u.name))}
+function isFocusProtected(u){return isFocusMember(u)&&!state.units.some(v=>v.id!==u.id&&v.type==='member'&&v.name===u.name)}
+function normalDraw(exclude=null){const pool=exclude===null?members:members.filter(n=>n!==exclude);if(!pool.length)return null;const missing=pool.filter(n=>!state.units.some(u=>u.type==='member'&&u.name===n));return pick(missing.length&&runRandom()<Math.min(.95,.65+.15*perk('talent')+.10*perk('contract'))?missing:pool)}
 const gambleTierRates={three:.005,two:.09};
 const threeStarUnlockRound=10;
 function threeStarUnlocked(){return state.wave>=threeStarUnlockRound}

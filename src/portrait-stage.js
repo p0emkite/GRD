@@ -51,7 +51,7 @@ function drawPortraitArena(){
  const occupants=Array(slots.length);for(const u of state.units)if(u.slot>=0)occupants[u.slot]=u;
  for(let i=0;i<slots.length;i++){const p=portraitPoint(slots[i]),u=occupants[i],open=isSlotOpen(i),x=p.x-40,y=p.y-40;
   portraitCachedTile(c,p,open,!!u,glyph,ratio);
-  if(u?.id===selected)vRound(c,x,y,80,80,8,null,'#f4d79c',3);
+  if(isFocusMember(u))vRound(c,x,y,80,80,8,null,'#e1c28a',2.5);if(u?.id===selected)vRound(c,x+2,y+2,76,76,7,null,'#f4d79c',2);
   if(moving&&hover===i)vRound(c,x+1,y+1,78,78,7,open?'#9ce8d025':'#ff789925',open?'#b6f9e5':'#ff7899',3);
   if(open&&u&&u.id!==moving?.id)portraitCachedIdol(c,u,p,glyph,ratio);
  }

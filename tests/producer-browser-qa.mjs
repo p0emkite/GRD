@@ -58,6 +58,24 @@ try {
  const queue=await page.evaluate(()=>{const before={wave:state.wave,dia:state.dia,kills:state.kills,attempt:state.challengeAttempt,cleared:state.challengeCleared,wins:state.challengeWins,total:state.challengeDiamondTotal};state.wave=16;state.challengeCleared=[];state.challengeAttempt=null;const offers=[],finish=(won)=>{const e=challengeEnemy();endChallenge(e,won);state.enemies=state.enemies.filter(x=>x!==e)};offers.push(challengeOffer().wave);startChallenge();finish(false);offers.push(challengeOffer().wave);startChallenge();finish(true);offers.push(challengeOffer().wave);startChallenge();finish(true);offers.push(challengeOffer().wave);const gained=state.dia-before.dia;Object.assign(state,{wave:before.wave,dia:before.dia,kills:before.kills,challengeAttempt:before.attempt,challengeCleared:before.cleared,challengeWins:before.wins,challengeDiamondTotal:before.total});render();return {offers,gained}});
  assert.deepEqual(queue,{offers:[6,6,11,16],gained:7});
  // Recruitment must not select a member; R without a visible wheel must honor user settings.
+ // Focus does not change the random stream; only the last copy is protected.
+ const focusTest=await page.evaluate(()=>{
+  const old={focus:state.focusId,rng:state.rng,gold:state.gold,units:state.units};
+  state.units=[];state.gold=10000;
+  const g=groups[0],n=g.members[0],other=members.find(m=>!g.members.includes(m));
+  const a=addUnit('member',n);state.focusId=g.id;
+  const only={protected:isFocusProtected(a),recast:canRecast(a),marked:isFocusMember(a)};
+  const gold=state.gold;sell(a.id);const kept=state.units.includes(a)&&state.gold===gold;
+  const b=addUnit('member',n),c=addUnit('member',other);
+  const duplicate={a:canRecast(a),b:canRecast(b),marked:isFocusMember(b),other:isFocusMember(c)};
+  sell(b.id);const last=isFocusProtected(a)&&!canRecast(a);
+  const seed=state.rng;const draws=()=>Array.from({length:40},()=>normalDraw());
+  const withFocus=draws();state.focusId='';state.rng=seed;const noFocus=draws();
+  const released=!isFocusProtected(a)&&canRecast(a)&&!isFocusMember(a);
+  Object.assign(state,{focusId:old.focus,rng:old.rng,gold:old.gold,units:old.units});clearUnitSelection();render();
+  return {only,kept,duplicate,last,equal:JSON.stringify(withFocus)===JSON.stringify(noFocus),released};
+ });
+ assert.deepEqual(focusTest,{only:{protected:true,recast:false,marked:true},kept:true,duplicate:{a:true,b:true,marked:true,other:false},last:true,equal:true,released:true});
  const selectionTest=await page.evaluate(()=>{state.units=[];clearUnitSelection();state.gold=10000;const a=addUnit('member',members[0]),b=addUnit('member',members[1]);prefs.keys={...producerEffectiveKeys(),train:'',sort:'r'};render();return {ids:[a.id,b.id],selected,slots:state.units.map(u=>u.slot),gold:state.gold}});
  assert.equal(selectionTest.selected,null);
  const blank=await page.evaluate(()=>boardScreenPoint(slots[bestFreeSlot()]));
