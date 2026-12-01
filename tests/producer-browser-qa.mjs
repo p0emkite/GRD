@@ -53,7 +53,7 @@ try {
  assert.ok(await page.locator('header .grd-brand-logo').evaluate(img=>img.complete&&img.naturalWidth>0));
  const challenge=await page.evaluate(()=>{const w=state.wave;state.wave=6;render();return w});
  assert.equal(await page.locator('#challengeStart').isEnabled(),true);
- await page.locator('#challengeStart').click();assert.equal(await page.evaluate(()=>!!challengeEnemy()),true);
+ assert.equal(await page.locator('#challengeStart').getAttribute('data-hotkey-label'),'B');await page.keyboard.press('b');assert.equal(await page.evaluate(()=>!!challengeEnemy()),true);
  await page.evaluate(w=>{state.enemies=state.enemies.filter(e=>!e.challenge);state.challengeAttempt=null;state.challengeCleared=[];state.wave=w;render()},challenge);
  const queue=await page.evaluate(()=>{const before={wave:state.wave,dia:state.dia,kills:state.kills,attempt:state.challengeAttempt,cleared:state.challengeCleared,wins:state.challengeWins,total:state.challengeDiamondTotal};state.wave=16;state.challengeCleared=[];state.challengeAttempt=null;const offers=[],finish=(won)=>{const e=challengeEnemy();endChallenge(e,won);state.enemies=state.enemies.filter(x=>x!==e)};offers.push(challengeOffer().wave);startChallenge();finish(false);offers.push(challengeOffer().wave);startChallenge();finish(true);offers.push(challengeOffer().wave);startChallenge();finish(true);offers.push(challengeOffer().wave);const gained=state.dia-before.dia;Object.assign(state,{wave:before.wave,dia:before.dia,kills:before.kills,challengeAttempt:before.attempt,challengeCleared:before.cleared,challengeWins:before.wins,challengeDiamondTotal:before.total});render();return {offers,gained}});
  assert.deepEqual(queue,{offers:[6,6,11,16],gained:7});
@@ -94,7 +94,7 @@ try {
  const prevLevel=await page.evaluate(()=>state.stageLevel);
  await page.keyboard.press('f');assert.equal(await page.evaluate(()=>state.stageLevel),prevLevel+1,'expand via F');
  const migrated=await page.evaluate(()=>producerEffectiveKeys({normal:'1',batch:'',train:'f'}));
- assert.equal(migrated.normal,'1');assert.equal(migrated.speed1,'');assert.equal(migrated.expand,'');assert.equal(migrated.batch,'');
+ assert.equal(migrated.normal,'1');assert.equal(migrated.speed1,'');assert.equal(migrated.expand,'');assert.equal(migrated.batch,'');assert.equal(migrated.challenge,'b');assert.equal(await page.evaluate(()=>producerEffectiveKeys({sort:'b'}).challenge),'');
  // Set up two ready groups in a deterministic order; one press must form just one.
  const first=await page.evaluate(()=>{
   state.gold=100000;state.dia=6;state.stageLevel=stageCaps.length;state.units=[];state.nextIn=999;

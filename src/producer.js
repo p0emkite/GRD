@@ -25,7 +25,7 @@ function producerCombatUI(){const e=$('targetMode');if(e){e.disabled=!producerRu
 let producerReadySeen=new Set(),producerReadyRun=null;
 function producerReadyAlert(near){if(producerReadyRun!==state){producerReadyRun=state;producerReadySeen=new Set()}const now=new Set(near.filter(x=>!x.missing.length&&state.gold>=combineCost(x.g)).map(x=>x.g.id));if(prefs.combineAlert&&!state.setup&&!state.done&&!state.paused)for(const id of now)if(!producerReadySeen.has(id))safeUI('ready alert',()=>toast('조합 가능',groupAny(id)?.name||id,'good'));producerReadySeen=now}
 
-const producerKeys={normal:'q',batch:'w',gamble:'e',train:'r',sort:'t',skip:'n',speed1:'1',speed2:'2',speed3:'3',expand:'f',combine:'`'};
+const producerKeys={normal:'q',batch:'w',gamble:'e',train:'r',sort:'t',skip:'n',speed1:'1',speed2:'2',speed3:'3',expand:'f',combine:'`',challenge:'b'};
 const producerKeyCodes={Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Space:'Space',Tab:'Tab',Enter:'Enter',NumpadEnter:'NumpadEnter',NumpadAdd:'NumpadAdd',NumpadSubtract:'NumpadSubtract',NumpadMultiply:'NumpadMultiply',NumpadDivide:'NumpadDivide',NumpadDecimal:'NumpadDecimal'};
 const producerSpecialKeys=new Set(['Space','Tab','Enter','Backspace','Delete','Insert','Home','End','PageUp','PageDown','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','NumpadEnter','NumpadAdd','NumpadSubtract','NumpadMultiply','NumpadDivide','NumpadDecimal']);
 function producerNormalizeKey(v){
@@ -51,7 +51,7 @@ function producerEffectiveKeys(saved=prefs.keys){
 }
 function producerKeyLabel(v){return !v?'미지정':v==='Space'?'Space':v==='Tab'?'Tab':v==='Enter'?'Enter':v.startsWith('Numpad')?'Num '+v.slice(6):v.length===1?v.toUpperCase():v}
 // The pseudo-element badge survives textContent updates without changing button geometry.
-const producerKeycapTargets={normal:['normal','mobile-normal'],batch:['normal5'],gamble:['gamble','mobile-gamble'],train:['trainTeam'],sort:['sortBoard'],skip:['nextWave'],speed1:['s1'],speed2:['s2'],speed3:['s3'],expand:['expandStage']};
+const producerKeycapTargets={normal:['normal','mobile-normal'],batch:['normal5'],gamble:['gamble','mobile-gamble'],train:['trainTeam'],sort:['sortBoard'],skip:['nextWave'],speed1:['s1'],speed2:['s2'],speed3:['s3'],expand:['expandStage'],challenge:['challengeStart']};
 function producerKeycapLabel(key){return ({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backspace:'Bksp',Delete:'Del',Insert:'Ins',PageUp:'PgUp',PageDown:'PgDn',NumpadEnter:'Num↵',NumpadAdd:'Num+',NumpadSubtract:'Num−',NumpadMultiply:'Num×',NumpadDivide:'Num÷',NumpadDecimal:'Num.'})[key]||producerKeyLabel(key)}
 function producerSetKeycap(btn,key){
  if(!btn)return;
@@ -95,7 +95,7 @@ function producerKeydown(e){
  if(key==='r'&&wheelId!==null&&selected===wheelId&&!$('unitWheel').hidden){const unit=state.units.find(u=>u.id===wheelId);if(canRecast(unit)){e.preventDefault();if(!e.repeat)recastMember(unit.id);return}}
  const keys=producerEffectiveKeys(),k=Object.keys(producerKeys).find(id=>keys[id]===key);if(!k)return;
  e.preventDefault();if(e.repeat)return;
- ({normal:()=>cast('normal'),batch:()=>castMany('normal'),gamble:()=>cast('gamble'),train:trainTeam,sort:sortBoardUnits,skip:skipWave,speed1:()=>setSpeed(1),speed2:()=>setSpeed(2),speed3:()=>setSpeed(3),expand:expandStage,combine:quickCombineReady})[k]()
+ ({normal:()=>cast('normal'),batch:()=>castMany('normal'),gamble:()=>cast('gamble'),train:trainTeam,sort:sortBoardUnits,skip:skipWave,speed1:()=>setSpeed(1),speed2:()=>setSpeed(2),speed3:()=>setSpeed(3),expand:expandStage,combine:quickCombineReady,challenge:()=>startChallenge()})[k]()
 }
 async function producerPreload(names,photos){const el=$('setupNotice'),urls=[...new Set(names.map(n=>photos[n]).filter(Boolean))];let done=0,active=true;if(!urls.length)return;const show=()=>{if(active&&el)el.textContent='출전 이미지 로딩 '+done+'/'+urls.length};show();let timer;const clean=[];try{await Promise.race([Promise.all(urls.map(url=>new Promise(resolve=>{cachedPortrait(url);const im=portraitCache.get(url);let finished=false;const complete=()=>{if(finished)return;finished=true;done++;show();resolve()};im.addEventListener('load',complete,{once:true});im.addEventListener('error',complete,{once:true});clean.push(()=>{im.removeEventListener('load',complete);im.removeEventListener('error',complete);complete()});if(im.complete)complete()}))),new Promise(resolve=>{timer=setTimeout(resolve,3500)})])}finally{active=false;clearTimeout(timer);for(const fn of clean)fn();if(el)el.textContent=''} }
 let producerPosterResult=null;
