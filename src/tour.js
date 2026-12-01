@@ -26,13 +26,13 @@ function runRandom(){if(!state)return Math.random();state.rng=nextRand(state.rng
 function shuffleWith(list,seed){const arr=[...list];for(let i=arr.length-1;i>0;i--){seed=nextRand(seed);const j=Math.floor(seed/4294967296*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 function modeLimit(){return runConfig.practice?runConfig.practice.round:tourModes[state?.mode||runConfig.mode]?.limit||30}
 function modeLabel(){return tourModes[state?.mode||runConfig.mode]?.label||'NORMAL'}
-function currentBoard(){return state.mode==='daily'?'daily-'+state.day:state.mode}
+function currentBoard(){return state.mode==='daily'?'daily-'+state.day:producerRules()&&['easy','normal','hard','hell','endless'].includes(state.mode)?'v17-'+state.mode:state.mode}
 function preparePool(ids,source=fullGroups){const chosen=new Set(ids);const list=source.filter(g=>chosen.has(g.id));if(!list.length)throw Error('캐스팅 풀이 비어 있습니다.');groups.splice(0,groups.length,...list);members.splice(0,members.length,...new Set(groups.flatMap(g=>g.members)));const extra=(configuredRules().hidden||[]).map(r=>[r.a,r.b,r.id,r.name]);const specs=[...hiddenSpecs.filter(r=>!extra.some(x=>[x[0],x[1]].sort().join(':')===[r[0],r[1]].sort().join(':'))),...extra];hiddenGroups=(onePick()?[]:specs).filter(([a,b])=>chosen.has(a)&&chosen.has(b)).map(([a,b,id,name])=>{const x=list.find(g=>g.id===a),y=list.find(g=>g.id===b);return {id:'hidden-'+id,name,members:[...new Set([...x.members,...y.members])],role:'광역',color:'#ffdb82',hidden:true,parents:[a,b],combat:{damage:Math.round((groupBase(x)+groupBase(y))*1.35),interval:.82,range:280,skill:{name:'LEGEND ENCORE',kind:'blast',every:4,power:1.5,radius:150}}}});$('castGroup').innerHTML='<option value="">미설정</option>'+groups.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join('')}
 function groupAny(id){return groups.find(g=>g.id===id)||hiddenGroups.find(g=>g.id===id)}
 // Server-confirmed Studio access; never trust a local profile flag or nickname.
 let studioAccessVersion=0,studioAccessGranted=false;
 function setStudioAccess(granted){
- studioAccessGranted=granted===true;const button=$('setupStudio');if(button)button.hidden=!studioAccessGranted;
+ studioAccessGranted=granted===true;const button=$('setupStudio');if(button)button.hidden=!studioAccessGranted;const ops=$('producerAdmin');if(ops)ops.hidden=!studioAccessGranted;
 }
 function clearStudioAccess(){studioAccessVersion++;setStudioAccess(false)}
 async function refreshStudioAccess(){
