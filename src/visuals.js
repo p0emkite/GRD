@@ -48,6 +48,7 @@ function stageMotion(t){const c=ctx;if(!stageReduced){if(!premiumStageArt){for(l
  }}
 function unitHue(u){return u.type==='group'?groupOf(u).color:['#bd9bff','#ff9ddc','#91e5ff','#8af1cc','#ffd89b','#ffa9ad'][hashName(u.name)%6]}
 const portraitCache=new Map();
+function preloadMemberThumbs(names,photos){for(const name of new Set(names)){const url=photos?.[name];if(isMemberThumb(url))cachedPortrait(url)}}
 function cachedPortrait(url){if(!url)return null;if(!portraitCache.has(url)){const i=new Image();i.src=url;portraitCache.set(url,i)}const i=portraitCache.get(url);return i.complete&&i.naturalWidth?i:null}
 function drawIdol(c,u,x,y,alpha=1){
  c.save();c.globalAlpha=alpha;const group=u.type==='group',color=unitHue(u),rank=u.mythic?'#ff9ad8':group?['#d5b8ff','#b5e7ff','#ffdb82'][u.level-1]:rankColors[u.level-1],radius=group?27:21;
