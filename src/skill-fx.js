@@ -16,7 +16,7 @@ const signatureFX={bp:['pierce','burst'],davichi:['tempo','tempo'],'2ne1':['blas
 function resolveSkillFX(g,skill){const custom=g.combat?.effect,signature=signatureFX[g.id],id=Object.hasOwn(skillFXPresets,custom)?custom:signature?.[0]===skill.kind?signature[1]:skillFXDefaults[skill.kind]||'prism';const preset=skillFXPresets[id],color=/^#[0-9a-f]{6}$/i.test(g.combat?.effectColor||'')?g.combat.effectColor:preset.color;return {id,color,duration:preset.duration,label:preset.label}}
 function createSkillFX(g,sk,source,target,allies=[]){const p=resolveSkillFX(g,sk);return {...p,kind:sk.kind,ultimate:!!sk.ultimate,name:sk.name,x:source.x,y:source.y,tx:target.x,ty:target.y,radius:sk.kind==='cheer'?220:['blast','freeze'].includes(sk.kind)?sk.radius||110:75,allies:allies.map(a=>({x:a.x,y:a.y})),age:0}}
 let activeSkillFX=[],skillLayer=null,skillLayerCtx=null,skillLayerDirty=false;
-function emitSkillFX(g,sk,source,target,allies){activeSkillFX.push(createSkillFX(g,sk,source,target,allies));if(activeSkillFX.length>24)activeSkillFX.shift()}
+function emitSkillFX(g,sk,source,target,allies){activeSkillFX.push(createSkillFX(g,sk,source,target,allies));const limit=mobileFastCombat()?6:24;while(activeSkillFX.length>limit)activeSkillFX.shift()}
 function clearSkillFX(){activeSkillFX=[]}
 function advanceSkillFX(dt){for(const e of activeSkillFX)e.age+=dt;activeSkillFX=activeSkillFX.filter(e=>e.age<e.duration)}
 function fxLine(c,x,y,xx,yy,color,w){c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.stroke()}
