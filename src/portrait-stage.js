@@ -75,11 +75,10 @@ function portraitToggleStatus(force){
 function portraitStatusHUD(){
  const button=$('portraitStatusToggle'),row=$('stageStatusRow');if(!button||!row)return;
  const active=[...row.children].filter(el=>!el.hidden);
- const boss=$('bossTimer'),challenge=$('challengePanel'),event=$('stageEventBar');
- const offer=!challenge.hidden&&!$('challengeStart').hidden,contract=!event.hidden&&!!event.querySelector('button');
+ const boss=$('bossTimer'),event=$('stageEventBar');
+ const contract=!event.hidden&&!!event.querySelector('button');
  const names=[];
  if(!boss.hidden)names.push('보스 '+$('bossClock').textContent);
- if(offer)names.push('도전하기');else if(!challenge.hidden)names.push('도전 보스');
  if(contract)names.push('계약 선택');else if(!event.hidden)names.push('미션·효과');
  if(!$('rookieGuide').hidden)names.push('가이드');
  if(!$('practicePanel').hidden)names.push('연습');
@@ -87,13 +86,13 @@ function portraitStatusHUD(){
  if(button.hidden){if(row.dataset.open==='true')portraitToggleStatus(false);return}
  const text=(names.join(' · ')||'공연 안내')+(row.dataset.open==='true'?' ▴':' ▾');
  if(button.textContent!==text)button.textContent=text;
- button.dataset.urgent=String(offer||contract||!boss.hidden);
+ button.dataset.urgent=String(contract||!boss.hidden);
 }
 function portraitHUD(){
  if(!portraitBattle()||!state)return;
  portraitStatusHUD();
  const setText=(el,value)=>{if(el.textContent!==value)el.textContent=value},setProp=(el,k,value)=>{if(el[k]!==value)el[k]=value};
- const pairs={portraitNormal:'normal',portraitBatch:'normal5',portraitGamble:'gamble',portraitTrain:'trainTeam',portraitExpand:'expandStage',portraitSort:'sortBoard',portraitNext:'nextWave',portraitChoose:'choose'};
+ const pairs={portraitNormal:'normal',portraitBatch:'normal5',portraitGamble:'gamble',portraitTrain:'trainTeam',portraitExpand:'expandStage',portraitSort:'sortBoard',portraitNext:'nextWave'};
  for(const [id,src] of Object.entries(pairs)){const b=$(id),a=$(src);if(!b||!a)continue;setProp(b,'disabled',a.disabled);const sub=b.querySelector('small'),label=b.querySelector('span');if(sub){const price=a.querySelector('b')?.textContent||'';setText(sub,id==='portraitExpand'?a.textContent.replace('확장 ',''):price)}if(label&&id==='portraitBatch')setText(label,a.querySelector('span').textContent);if(label&&id==='portraitTrain')setText(label,a.querySelector('span').textContent)}
  for(const n of [1,2,3])$('portraitSpeed'+n).classList.toggle('active',state.speed===n);
  $('portraitAutoUlt').checked=!!state.autoUltimate;$('portraitAutoUlt').disabled=state.done||state.setup;

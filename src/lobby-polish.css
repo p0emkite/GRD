@@ -1,0 +1,47 @@
+/* Lobby entry, compact menu and unobstructed battlefield controls. */
+#tourSetup .hero-lobby{overflow:visible;padding-right:100px;min-height:100px;z-index:3}
+#tourSetup .lobby-corner{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;align-items:stretch;gap:5px;z-index:35;min-width:76px}
+#tourSetup .hero-lobby #setupAccount{position:static;max-width:none;width:100%;margin:0;font-size:13px;min-height:32px}
+#lobbyMenu{position:relative}
+#lobbyMenu summary{list-style:none;cursor:pointer;display:block;text-align:center;padding:6px 9px;background:#29364b;color:#e6eaf3;border:1px solid #596781;border-radius:6px;font-size:12px;font-weight:800;white-space:nowrap}
+#lobbyMenu summary::-webkit-details-marker{display:none}
+#lobbyMenu[open] summary{border-color:#e8c996;color:#f6d8aa}
+#tourSetup #lobbyMenu .lobby-menu-list{position:absolute;right:0;top:calc(100% + 5px);width:min(220px,calc(100vw - 44px));max-height:min(56dvh,410px);overflow:auto;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px;background:#172135;border:1px solid #73809b;border-radius:9px;box-shadow:0 12px 36px #000b;margin:0;z-index:40}
+#lobbyMenu:not([open]) .lobby-menu-list,#lobbyMenu [hidden]{display:none!important}
+#lobbyMenu .lobby-menu-list button{width:100%;min-height:32px;text-align:left;padding:6px 10px;font-size:13px}
+#profileDialog.entry-auth{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px;overflow:auto}
+#profileDialog.entry-auth>:not(.tour-head):not(#grdLogin):not(#profileMessage):not(#entryGuest){display:none!important}
+#profileDialog.entry-auth #profileClose{display:none!important}
+#profileDialog.entry-auth .tour-head{display:block;margin-bottom:16px;text-align:center}
+#profileDialog.entry-auth .tour-head span{font-size:11px;color:#d9c199}
+#profileDialog.entry-auth #grdLogin{display:grid;gap:10px}
+#profileDialog.entry-auth #grdLogin label{display:grid;gap:5px}
+#profileDialog.entry-auth #grdLogin input{width:100%;min-height:42px}
+#profileDialog.entry-auth #entryIntro{font-size:13px;line-height:1.55;color:#c3cfe4;margin:0 0 4px}
+#profileDialog.entry-auth #entryGuest{width:100%;min-height:44px;margin-top:12px;background:#26364e;border:1px solid #7385a2;color:#e5edf7}
+#profileDialog.entry-auth #profileMessage{min-height:0;font-size:12px;line-height:1.5}
+#entryGuest[hidden],#entryIntro[hidden],#choose[hidden],#mobile-choose[hidden],#portraitChoose[hidden]{display:none!important}
+.integrated-arena .cast-dock{grid-template-columns:repeat(3,minmax(0,1fr))}
+.touch-portrait .mobile-casts,.mobile-casts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.portrait-secondary{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.desktop-fit .integrated-arena .stage-status-row{grid-area:3/1/4/3}
+html.desktop-fit .integrated-main .integrated-arena:not(:has(#stageStatusRow> :not([hidden]))){grid-template-rows:36px 46px 0px 20px 3px minmax(0,1fr) 36px 44px 56px}
+@media(max-height:740px){html.desktop-fit .integrated-main .integrated-arena:not(:has(#stageStatusRow> :not([hidden]))){grid-template-rows:32px 40px 0px 18px 3px minmax(0,1fr) 32px 40px 48px}}
+html.portrait-battle .stage-forecast-wrap:not(:has(#portraitStatusToggle:not([hidden]))){display:none!important}
+html.portrait-battle .stage-forecast-wrap:has(#portraitStatusToggle:not([hidden])){justify-content:flex-end}
+html.portrait-battle #portraitStatusToggle:not([hidden]){max-width:100%}
+.board .board-challenge{position:absolute;right:1.1%;bottom:3%;z-index:5;width:clamp(108px,13%,175px);min-height:14%;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;padding:6px;border:1px solid #677891;background:linear-gradient(145deg,#1c2b42ef,#172136f5);box-shadow:0 4px 18px #0007;border-radius:9px;text-align:center}
+.board .board-challenge button{width:100%;min-height:40px;margin:0;padding:6px 4px;background:#32455c;color:#d9e5f4;border:1px solid #8294af;font-size:clamp(12px,1.1vw,17px);white-space:normal;line-height:1.25;word-break:keep-all}
+.board .board-challenge button:disabled{opacity:1;color:#a4b1c4;background:#263246;box-shadow:none}
+.board .board-challenge #challengeInfo{font-size:clamp(10px,.9vw,13px);line-height:1.25;overflow-wrap:anywhere;color:#c0d5e8}
+.board .board-challenge[data-phase="ready"]{border-color:#e9c78a;box-shadow:0 0 17px #e9c78a80}
+.board .board-challenge[data-phase="ready"] button:not(:disabled){background:linear-gradient(130deg,#b98f57,#f5d8a6);color:#251b16;border-color:#ffe4b7}
+.board .board-challenge[data-phase="active"]{border-color:#89d7f2}
+.board .board-challenge .challenge-hp{flex:0 0 13px;width:100%}
+.integrated-arena .board #selectpop{position:absolute;left:10px;right:auto;top:10px;bottom:auto;max-width:calc(100% - 20px);max-height:calc(100% - 20px);z-index:21;overflow:auto}
+html.portrait-battle .integrated-arena .board #selectpop{inset:4px auto auto 4px;width:min(235px,calc(100% - 8px));max-height:calc(100% - 8px)}
+html.portrait-battle .board .board-challenge{right:3px;bottom:3px;width:35%;min-width:86px;min-height:0;padding:3px;gap:2px}
+html.portrait-battle .board .board-challenge button{min-height:35px;font-size:11px;padding:3px 2px}
+html.portrait-battle .board .board-challenge #challengeInfo{font-size:9px}
+html.portrait-battle .board .board-challenge .challenge-hp{flex-basis:12px}
+@media(max-width:700px){#tourSetup .hero-lobby{padding-right:90px}#tourSetup .lobby-corner{min-width:65px}#tourSetup .hero-lobby h2{font-size:clamp(20px,5.5vw,32px)}.board .board-challenge{width:24%;min-width:85px;padding:3px}.board .board-challenge button{min-height:36px;font-size:11px}.board .board-challenge #challengeInfo{font-size:9px}}
