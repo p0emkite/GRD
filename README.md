@@ -230,3 +230,7 @@ Replaced FIFTY FIFTY in the canonical 30-group web roster with six-member 오마
 
 ## v0.16.1 — Korean rank labels
 - Player-facing MYTHIC labels are now 초월; practice mastery label is 초월 강화. Internal `mythic` / `mastery` fields, achievement IDs, CSS classes, eligibility, prices and combat effects are unchanged.
+
+## v0.16.2 — Stable combat viewport
+- Desktop CSS zoom now depends only on actual viewport size (1920×1140 reference), never on changing combat DOM height; removed combat ResizeObserver feedback. Reserve fixed HUD row, forecast and ultimate strip heights so board position stays stable when events appear/disappear; mobile retains responsive layout. Prevent desktop scroll anchoring and scrollbar width shifts. No economy or combat changes.
+- Mock DOM regression: 1000 redundant resize callbacks at fixed dimensions produced one zoom write; true viewport resize and desktop/mobile transitions passed, no dynamic height reads or ResizeObserver. HTML IDs unique and all versioned assets use 0162. Actual browser motion not yet reproduced or verified.
