@@ -20,7 +20,7 @@ html.portrait-battle .battlehud>div{padding:2px 4px;min-width:0}
 html.portrait-battle .battlehud small{font-size:8px;line-height:11px}
 html.portrait-battle .battlehud b{font-size:14px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.portrait-battle .stage-forecast{order:2!important;flex:0 0 13px;min-height:13px;max-height:13px;padding:0 2px;line-height:13px;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.portrait-battle .stage-status-row{order:3!important;display:flex;align-items:flex-start;flex:0 0 48px;min-height:48px;max-height:48px;overflow:auto;gap:3px;box-sizing:border-box;scrollbar-width:none;overscroll-behavior:contain}
+html.portrait-battle .stage-status-row{order:3!important;display:flex;align-items:flex-start;flex:0 0 32px;min-height:32px;max-height:32px;overflow:auto;gap:3px;box-sizing:border-box;scrollbar-width:none;overscroll-behavior:contain}
 html.portrait-battle .stage-status-row>[hidden]{display:none!important}
 html.portrait-battle .stage-status-row>#bossTimer{flex:0 0 auto;font-size:10px;white-space:nowrap;padding:3px;margin:0}
 html.portrait-battle .stage-status-row>#challengePanel,html.portrait-battle .stage-status-row>#stageEventBar,html.portrait-battle .stage-status-row>#rookieGuide,html.portrait-battle .stage-status-row>#practicePanel{flex:1 0 100%;min-width:0;margin:0;padding:2px 4px;font-size:10px;gap:3px;box-sizing:border-box;min-height:0;max-height:none}
@@ -33,8 +33,8 @@ html.portrait-battle .integrated-arena>.wave-timer{order:5!important;flex:0 0 3p
 html.portrait-battle .integrated-arena>.stage-row{order:6!important;position:relative;display:flex!important;flex:1 1 0;min-height:0;min-width:0;width:100%;height:auto;align-items:stretch;gap:0;padding-left:55px;box-sizing:border-box}
 html.portrait-battle .integrated-arena .stage-row .board-shell{display:flex!important;position:relative;flex:1 1 0;min-width:0;min-height:0;width:100%;height:100%;align-self:stretch;align-items:center;justify-content:center;container-type:size}
 html.portrait-battle .stage-row .battle-deck{width:100%;height:100%;min-height:0;min-width:0;flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:0}
-html.portrait-battle .integrated-arena .stage-row .board{width:min(100cqw,calc(100cqh * 420 / 720));height:min(100cqh,calc(100cqw * 720 / 420));max-width:100%;max-height:100%;min-height:0;margin:0;flex:none;aspect-ratio:420/720;box-sizing:border-box;border:1px solid #a9a4be;box-shadow:0 0 10px #a58dd325}
-html.portrait-battle #board{width:100%!important;height:100%!important;aspect-ratio:420/720!important;touch-action:none}
+html.portrait-battle .integrated-arena .stage-row .board{width:100%;height:100%;max-width:100%;max-height:100%;min-height:0;margin:0;flex:none;aspect-ratio:auto;box-sizing:border-box;border:1px solid #a9a4be;box-shadow:0 0 10px #a58dd325}
+html.portrait-battle #board{width:100%!important;height:100%!important;aspect-ratio:auto!important;touch-action:none}
 html.portrait-battle .sprite-layer,html.portrait-battle .skill-fx-layer{display:none!important}
 html.portrait-battle .integrated-arena .stage-row .roster-rail{position:absolute;top:0;bottom:0;left:0;width:52px;max-height:none;min-height:0;overflow:hidden;padding:2px;gap:3px;border:1px solid #675e80;border-radius:7px;background:#161e32;box-sizing:border-box;z-index:6}
 html.portrait-battle #portraitRosterToggle{display:block!important;flex:none;width:100%;height:26px;min-height:26px;padding:2px;font-size:10px;border-color:#8e80a5;color:#f0d7ae;background:#33304c;box-shadow:none}
@@ -96,5 +96,11 @@ html.portrait-battle #portraitActions{display:grid!important;order:7!important;f
 .portrait-menu button{min-height:42px}
 html.portrait-battle #unitWheel{z-index:95}
 html.portrait-battle button[data-hotkey-label]::after{display:none}
-@media(max-height:720px){html.portrait-battle .stage-status-row{flex-basis:39px;min-height:39px;max-height:39px}html.portrait-battle .integrated-arena>.live-ticker{display:none}.portrait-primary button{height:47px;min-height:47px}.portrait-secondary button{height:35px;min-height:35px}}
-@media(max-height:600px){html.portrait-battle .stage-forecast{display:none}html.portrait-battle .stage-status-row{flex-basis:32px;min-height:32px;max-height:32px}html.portrait-battle .integrated-arena>.battlehud{flex-basis:31px;min-height:31px;max-height:31px}.portrait-utility{height:26px}.portrait-utility button{height:25px;min-height:25px}.portrait-primary button{height:42px;min-height:42px}.portrait-secondary button{height:31px;min-height:31px}}
+@media(max-height:720px){html.portrait-battle .stage-status-row{flex-basis:30px;min-height:30px;max-height:30px}html.portrait-battle .integrated-arena>.live-ticker{display:none}.portrait-primary button{height:47px;min-height:47px}.portrait-secondary button{height:35px;min-height:35px}}
+@media(max-height:600px){html.portrait-battle .stage-forecast{display:none}html.portrait-battle .stage-status-row{flex-basis:28px;min-height:28px;max-height:28px}html.portrait-battle .integrated-arena>.battlehud{flex-basis:31px;min-height:31px;max-height:31px}.portrait-utility{height:26px}.portrait-utility button{height:25px;min-height:25px}.portrait-primary button{height:42px;min-height:42px}.portrait-secondary button{height:31px;min-height:31px}}
+
+/* Full remaining width, with a fixed compact HUD reserve; no combat-driven resizing. */
+html.portrait-battle .stage-row .battle-deck{min-width:0;min-height:0;align-items:stretch;justify-content:stretch}
+html.portrait-battle .stage-status-row{overflow:auto;touch-action:pan-x pan-y}
+html.portrait-battle .board .sell-zone{width:22%;min-width:66px;white-space:nowrap}
+html.portrait-battle .board .sell-zone b{white-space:nowrap}
