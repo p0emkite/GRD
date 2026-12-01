@@ -1,7 +1,7 @@
 'use strict';
 // Fixed reference geometry. Combat-driven DOM changes must never rescale the page.
 const desktopFitQuery=matchMedia('(min-width: 1000px) and (pointer: fine)');
-const desktopDesignWidth=1920,desktopDesignHeight=1140;
+const desktopDesignWidth=1920,desktopDesignHeight=1180;
 function desktopFitScale(width,height){
  return Math.max(.1,Math.floor(Math.min(width/desktopDesignWidth,height/desktopDesignHeight)*10000)/10000);
 }
