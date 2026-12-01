@@ -50,6 +50,24 @@ function producerEffectiveKeys(saved=prefs.keys){
  return keys
 }
 function producerKeyLabel(v){return !v?'미지정':v==='Space'?'Space':v==='Tab'?'Tab':v==='Enter'?'Enter':v.startsWith('Numpad')?'Num '+v.slice(6):v.length===1?v.toUpperCase():v}
+// The pseudo-element badge survives textContent updates without changing button geometry.
+const producerKeycapTargets={normal:['normal','mobile-normal'],batch:['normal5'],gamble:['gamble','mobile-gamble'],train:['trainTeam'],sort:['sortBoard'],skip:['nextWave'],speed1:['s1'],speed2:['s2'],speed3:['s3'],expand:['expandStage']};
+function producerKeycapLabel(key){return ({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backspace:'Bksp',Delete:'Del',Insert:'Ins',PageUp:'PgUp',PageDown:'PgDn',NumpadEnter:'Num↵',NumpadAdd:'Num+',NumpadSubtract:'Num−',NumpadMultiply:'Num×',NumpadDivide:'Num÷',NumpadDecimal:'Num.'})[key]||producerKeyLabel(key)}
+function producerSetKeycap(btn,key){
+ if(!btn)return;
+ if(!key){btn.removeAttribute('data-hotkey-label');btn.removeAttribute('aria-keyshortcuts');return}
+ const label=producerKeycapLabel(key);if(btn.dataset.hotkeyLabel!==label)btn.dataset.hotkeyLabel=label;
+ // aria-keyshortcuts uses the logical key; the visual label keeps keypad distinctions.
+ const aria=key==='Space'?'Space':key.startsWith('Numpad')?({NumpadEnter:'Enter',NumpadAdd:'+',NumpadSubtract:'-',NumpadMultiply:'*',NumpadDivide:'/',NumpadDecimal:'.'})[key]||key.slice(6):key.length===1?key.toUpperCase():key;
+ if(btn.getAttribute('aria-keyshortcuts')!==aria)btn.setAttribute('aria-keyshortcuts',aria)
+}
+function producerReadyKeycap(keys=producerEffectiveKeys()){
+ const buttons=$('combineReady')?.querySelectorAll('button.ready-group');if(!buttons)return;
+ let first=true;for(const btn of buttons){const eligible=first&&!btn.disabled;if(eligible)first=false;producerSetKeycap(btn,eligible?keys.combine:'')}
+}
+function producerRefreshKeycaps(){
+ const keys=producerEffectiveKeys();for(const [action,ids] of Object.entries(producerKeycapTargets))for(const id of ids)producerSetKeycap($(id),keys[action]);producerReadyKeycap(keys)
+}
 let producerCaptureKey='';
 function producerShowKey(id,value){const b=$('key-'+id);b.dataset.key=value;b.textContent=producerKeyLabel(value);b.classList.remove('capturing');b.setAttribute('aria-pressed','false')}
 function producerCancelCapture(){if(!producerCaptureKey)return;const id=producerCaptureKey;producerCaptureKey='';const b=$('key-'+id);if(b)producerShowKey(id,b.dataset.key||'')}
@@ -57,7 +75,7 @@ function producerStartCapture(id){if(!Object.hasOwn(producerKeys,id)||!$('settin
 function producerClearKey(id){if(!Object.hasOwn(producerKeys,id))return;producerCancelCapture();producerShowKey(id,'');$('settingsMessage').textContent=''}
 function producerResetKeys(){producerCancelCapture();for(const [id,key] of Object.entries(producerKeys))producerShowKey(id,key);$('settingsMessage').textContent='기본 단축키로 설정했습니다. 저장을 눌러 적용하세요.'}
 function producerSettingsOpen(){producerCancelCapture();const keys=producerEffectiveKeys();for(const id of Object.keys(producerKeys))producerShowKey(id,keys[id]);$('qualitySelect').value=prefs.quality||'auto';$('batchLimit').value=prefs.batchLimit||0;$('combineAlert').checked=!!prefs.combineAlert;$('telemetryConsent').checked=!!prefs.telemetry;}
-function producerSettingsSave(){producerCancelCapture();const keys={};for(const id of Object.keys(producerKeys))keys[id]=producerNormalizeKey($('key-'+id).dataset.key||'');const used=Object.values(keys).filter(Boolean);if(new Set(used).size!==used.length)throw Error('단축키 중복 · 같은 키를 다른 기능에 지정할 수 없습니다.');prefs.keys=keys;prefs.quality=$('qualitySelect').value;prefs.batchLimit=Math.max(0,Math.min(18,Number($('batchLimit').value)||0));prefs.combineAlert=$('combineAlert').checked;prefs.telemetry=$('telemetryConsent').checked;}
+function producerSettingsSave(){producerCancelCapture();const keys={};for(const id of Object.keys(producerKeys))keys[id]=producerNormalizeKey($('key-'+id).dataset.key||'');const used=Object.values(keys).filter(Boolean);if(new Set(used).size!==used.length)throw Error('단축키 중복 · 같은 키를 다른 기능에 지정할 수 없습니다.');prefs.keys=keys;prefs.quality=$('qualitySelect').value;prefs.batchLimit=Math.max(0,Math.min(18,Number($('batchLimit').value)||0));prefs.combineAlert=$('combineAlert').checked;prefs.telemetry=$('telemetryConsent').checked;producerRefreshKeycaps();}
 function producerCapture(e){
  if(!producerCaptureKey)return false;
  if(!$('settingsDialog').open||document.activeElement!==$('key-'+producerCaptureKey)){producerCancelCapture();return false}
@@ -82,7 +100,7 @@ function producerRememberPoster(result){producerPosterResult=result}
 async function savePerformancePoster(){const r=producerPosterResult;if(!r)return;const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=1200;const c=canvas.getContext('2d'),gradient=c.createLinearGradient(0,0,1000,1200);gradient.addColorStop(0,'#141d31');gradient.addColorStop(1,'#483456');c.fillStyle=gradient;c.fillRect(0,0,1000,1200);c.fillStyle='#e9d5ad';c.font='bold 36px sans-serif';c.textAlign='center';c.fillText('GIRL GROUP RANDOM DEFENSE',500,100);c.font='bold 66px sans-serif';c.fillText(r.clear?'STAGE CLEAR':'FINAL STAGE',500,200);c.font='32px sans-serif';c.fillStyle='#fff';c.fillText(String(r.board).toUpperCase()+' · ROUND '+r.round,500,270);c.fillText(fmt(r.kills)+' KILL · 도전 보스 '+(r.summary?.challengeWins||0),500,330);const rows=(r.finalGroups||[]).slice(0,8),images=await Promise.all(rows.map(g=>{const group=groupAny(g.id)||fullGroups.find(x=>x.id===g.id);return producerPosterImage(group?.photo||group?.logo||'')}));c.textAlign='left';rows.forEach((g,i)=>{const x=80+(i%2)*430,y=410+Math.floor(i/2)*145;c.fillStyle='#ffffff20';c.fillRect(x,y,410,120);const im=images[i];let offset=18;if(im){const d=Math.min(im.naturalWidth,im.naturalHeight);c.drawImage(im,(im.naturalWidth-d)/2,(im.naturalHeight-d)/2,d,d,x+10,y+10,100,100);offset=122}c.fillStyle='#fff';c.font='bold 28px sans-serif';c.fillText(g.name.slice(0,22),x+offset,y+46,390-offset);c.font='24px sans-serif';c.fillStyle='#ead1a2';c.fillText(g.mythic?'초월 +'+g.mastery:'★'.repeat(g.level),x+offset,y+87)});c.textAlign='center';c.fillStyle='#e9d5ad';c.font='bold 42px sans-serif';c.fillText('GRD.ASIA',500,1120);canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='GRD-'+r.board+'-R'+r.round+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)},'image/png')}
 function producerPosterImage(url){return new Promise(resolve=>{if(!url)return resolve(null);const im=new Image();im.crossOrigin='anonymous';let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);resolve(v)},timer=setTimeout(()=>finish(null),1800);im.onload=()=>finish(im);im.onerror=()=>finish(null);im.src=url})}
 function producerFinalGroups(){return state.units.filter(u=>u.type==='group').sort((a,b)=>Number(b.mythic)-Number(a.mythic)||b.level-a.level).map(u=>({id:u.gid,name:nameOf(u),level:u.level,mythic:!!u.mythic,mastery:u.mastery||0}))}
-function producerInit(){document.addEventListener('keydown',producerKeydown,true);$('settingsDialog').addEventListener('close',producerCancelCapture);$('settingsDialog').addEventListener('focusout',e=>{if(producerCaptureKey&&e.target===$('key-'+producerCaptureKey))producerCancelCapture()});void producerNotice();window.addEventListener('error',()=>producerError('window'));window.addEventListener('unhandledrejection',()=>producerError('promise','unhandled rejection'))}
+function producerInit(){producerRefreshKeycaps();document.addEventListener('keydown',producerKeydown,true);$('settingsDialog').addEventListener('close',producerCancelCapture);$('settingsDialog').addEventListener('focusout',e=>{if(producerCaptureKey&&e.target===$('key-'+producerCaptureKey))producerCancelCapture()});void producerNotice();window.addEventListener('error',()=>producerError('window'));window.addEventListener('unhandledrejection',()=>producerError('promise','unhandled rejection'))}
 
 function startProducerTutorial(){
  const g=fullGroups.find(g=>g.members.length===4)||fullGroups[0];if(!g||launching)return;
