@@ -42,4 +42,4 @@ const augmentIconPaths={
  diamondrain:'<path d="M23 5h18l6 9-15 16-15-16ZM5 31h13l4 7-10 12L1 38ZM46 31h13l4 7-10 12-11-12ZM25 44h14l4 7-11 12-11-12Z"/><path d="M17 14h30M1 38h21m20 0h21M21 51h22"/>',
  legacy:'<path d="M21 7h22v13a11 11 0 0 1-22 0ZM21 12H8v8a12 12 0 0 0 13 12m22-20h13v8a12 12 0 0 1-13 12M32 31v14M22 45h20l5 12H17Z"/><path d="m32 12 2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1Z" fill="currentColor" stroke="none"/>'
 };
-function augmentIcon(id){const art=augmentIconPaths[id];if(!art)throw Error('Missing performance icon: '+id);return '<svg class="augment-pictogram" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+art+'</svg>'}
+function augmentIcon(id){const art=augmentIconPaths[String(id).startsWith('group:')?'world':id];if(!art)throw Error('Missing performance icon: '+id);return '<svg class="augment-pictogram" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+art+'</svg>'}
