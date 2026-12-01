@@ -92,18 +92,19 @@ function portraitStatusHUD(){
 function portraitHUD(){
  if(!portraitBattle()||!state)return;
  portraitStatusHUD();
+ const setText=(el,value)=>{if(el.textContent!==value)el.textContent=value},setProp=(el,k,value)=>{if(el[k]!==value)el[k]=value};
  const pairs={portraitNormal:'normal',portraitBatch:'normal5',portraitGamble:'gamble',portraitTrain:'trainTeam',portraitExpand:'expandStage',portraitSort:'sortBoard',portraitNext:'nextWave',portraitChoose:'choose'};
- for(const [id,src] of Object.entries(pairs)){const b=$(id),a=$(src);if(!b||!a)continue;b.disabled=a.disabled;const sub=b.querySelector('small'),label=b.querySelector('span');if(sub){const price=a.querySelector('b')?.textContent||'';sub.textContent=id==='portraitExpand'?a.textContent.replace('확장 ',''):price}if(label&&id==='portraitBatch')label.textContent=a.querySelector('span').textContent;if(label&&id==='portraitTrain')label.textContent=a.querySelector('span').textContent}
+ for(const [id,src] of Object.entries(pairs)){const b=$(id),a=$(src);if(!b||!a)continue;setProp(b,'disabled',a.disabled);const sub=b.querySelector('small'),label=b.querySelector('span');if(sub){const price=a.querySelector('b')?.textContent||'';setText(sub,id==='portraitExpand'?a.textContent.replace('확장 ',''):price)}if(label&&id==='portraitBatch')setText(label,a.querySelector('span').textContent);if(label&&id==='portraitTrain')setText(label,a.querySelector('span').textContent)}
  for(const n of [1,2,3])$('portraitSpeed'+n).classList.toggle('active',state.speed===n);
  $('portraitAutoUlt').checked=!!state.autoUltimate;$('portraitAutoUlt').disabled=state.done||state.setup;
- $('portraitAutoCast').textContent=state.autoCast?'자동 영입 ON':'자동 영입 OFF';$('portraitAutoCast').disabled=state.done||state.setup;
+ setText($('portraitAutoCast'),state.autoCast?'자동 영입 ON':'자동 영입 OFF');$('portraitAutoCast').disabled=state.done||state.setup;
  if(document.activeElement!==$('portraitTarget'))$('portraitTarget').value=state.targetMode||'front';$('portraitTarget').disabled=$('targetMode').disabled;
- const ready=$('ultimateBar').querySelectorAll('button:not(:disabled)').length,ult=$('portraitUltimate');ult.classList.toggle('ready',ready>0);ult.disabled=state.done||state.setup||state.paused;ult.querySelector('small').textContent=ready?ready+'팀 준비':'충전 중';
- $('portraitCapacity').textContent=deployedCount()+'/'+capacity();$('portraitMove').disabled=$('mobile-move').disabled;$('portraitMove').textContent=touchMoveId!==null?'이동 취소':'이동';
+ const ready=$('ultimateBar').querySelectorAll('button:not(:disabled)').length,ult=$('portraitUltimate');ult.classList.toggle('ready',ready>0);ult.disabled=state.done||state.setup||state.paused;setText(ult.querySelector('small'),ready?ready+'팀 준비':'충전 중');
+ setText($('portraitCapacity'),deployedCount()+'/'+capacity());$('portraitMove').disabled=$('mobile-move').disabled;setText($('portraitMove'),touchMoveId!==null?'이동 취소':'이동');
  const ids=[...new Set(state.units.filter(u=>u.type==='group'&&u.slot>=0).map(u=>u.gid))],list=$('portraitUltList');if($('portraitUltDialog').open){const signature=JSON.stringify([ids.map(id=>[id,Math.floor(ultimateEntry(id).charge)]),state.paused,state.done,state.enemies.length>0]);if(list.dataset.sig!==signature){list.dataset.sig=signature;list.replaceChildren();for(const id of ids){const g=groupAny(id),sk=ultimateFor(g),q=ultimateEntry(id),b=document.createElement('button');b.textContent=g.name+' · '+Math.min(100,Math.floor(q.charge/sk.charge*100))+'%';b.disabled=state.done||state.paused||!state.enemies.length||q.charge<sk.charge;b.onclick=()=>{fireUltimate(id);portraitHUD()};list.append(b)}if(!ids.length)list.textContent='완성된 그룹이 없습니다.'}}
 }
 function portraitSyncMode(active){
  const root=document.documentElement,changed=portraitBattle()!==active;root.classList.toggle('portrait-battle',active);if(!changed)return;
  portraitBackdrop=null;portraitUnitCache.clear();portraitTileCache.clear();stageBackdrop=null;stageScale=0;portraitToggleStatus(false);hideUnitMenu();portraitRosterOpen(false);for(const id of ['portraitMenu','portraitUltDialog'])if($(id)?.open)$(id).close();
- if(!active){canvas.width=BOARD_W;canvas.height=BOARD_H}else{canvas.width=PORTRAIT_W;canvas.height=PORTRAIT_H}
+ if(!active){canvas.width=BOARD_W;canvas.height=BOARD_H;if(typeof initSpriteLayer==='function'&&!spriteReady)void initSpriteLayer()}else{canvas.width=PORTRAIT_W;canvas.height=PORTRAIT_H}
 }
