@@ -152,7 +152,7 @@ function producerPosterCard(c,row,im,{x,y,w,h,angle=0,hero=false,mvp=false}){
 async function savePerformancePoster(){
  const r=producerPosterResult;if(!r)return;
  const {lead,isMvp,support}=producerPosterGroups(r),rows=lead?[lead,...support]:support;
- const images=await Promise.all(rows.map(producerPosterArt));
+ const [images,brand]=await Promise.all([Promise.all(rows.map(producerPosterArt)),producerPosterImage('assets/premium/grd-logo.svg?v=0188')]);
  const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=1200;
  const c=canvas.getContext('2d');if(!c)return;
  const base=c.createLinearGradient(0,0,1000,1200);base.addColorStop(0,'#101524');base.addColorStop(.52,'#28213b');base.addColorStop(1,'#100f1c');c.fillStyle=base;c.fillRect(0,0,1000,1200);
@@ -161,7 +161,7 @@ async function savePerformancePoster(){
  // Subtle stage spotlights and gold dust, deterministic for repeat exports.
  c.fillStyle='#f4d4ad0d';for(const [x,tip] of [[120,690],[880,310]]){c.beginPath();c.moveTo(x,200);c.lineTo(tip-150,1010);c.lineTo(tip+150,1010);c.closePath();c.fill()}
  for(let i=0;i<56;i++){const x=52+(i*193)%896,y=232+(i*113)%770;c.fillStyle=i%5?'#f8dfa738':'#f8dfa77a';c.beginPath();c.arc(x,y,i%5===0?2:1,0,Math.PI*2);c.fill()}
- c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e9c78a';c.font='bold 20px Freesentation, sans-serif';c.fillText('GIRL GROUP RANDOM DEFENSE',500,76);
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e9c78a';c.font='bold 20px Freesentation, sans-serif';if(brand)producerPosterFit(c,brand,393,46,214,50);else c.fillText('GIRL GROUP RANDOM DEFENSE',500,76);
  c.fillStyle='#fff3dc';c.font='bold 84px Freesentation, sans-serif';c.fillText(r.clear?'STAGE CLEAR':'FINAL STAGE',500,143,880);
  c.fillStyle='#c9bcd3';c.font='28px Freesentation, sans-serif';c.fillText(String(r.board).toUpperCase()+'  /  ROUND '+r.round,500,206,880);
  // Place every distinct supporting act behind the lead in a staggered fan.

@@ -46,6 +46,11 @@ try {
  await page.keyboard.press('Numpad3');assert.equal(await speed(),1,'numpad distinct from top row');
  assert.equal(await page.locator('#sellZone,#rerollZone,#stageForecast').count(),0);
  assert.equal(await page.locator('#challengeStart').isVisible(),true);assert.equal(await page.locator('#challengeStart').isDisabled(),true);
+ assert.equal(await page.locator('#bossTimer').isVisible(),false);
+ const bossStatus=await page.evaluate(()=>{const regular={boss:true,wave:5,hp:250,max:1000,timeLeft:23},optional={boss:true,challenge:true,wave:6,hp:100,max:200,timeLeft:2};state.enemies.push(regular,optional);renderRegularBossHUD();const result={text:$('bossHPText').textContent,time:$('bossClock').textContent,fill:$('bossHPFill').style.width,urgent:$('bossTimer').dataset.urgent,hidden:$('bossTimer').hidden};state.enemies=state.enemies.filter(e=>e!==regular&&e!==optional);renderRegularBossHUD();return result});
+ assert.deepEqual(bossStatus,{text:'250 / 1,000',time:'23초',fill:'25%',urgent:'true',hidden:false});
+ assert.equal(await page.locator('#bossTimer').isVisible(),false);
+ assert.ok(await page.locator('header .grd-brand-logo').evaluate(img=>img.complete&&img.naturalWidth>0));
  const challenge=await page.evaluate(()=>{const w=state.wave;state.wave=6;render();return w});
  assert.equal(await page.locator('#challengeStart').isEnabled(),true);
  await page.locator('#challengeStart').click();assert.equal(await page.evaluate(()=>!!challengeEnemy()),true);

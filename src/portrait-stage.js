@@ -75,10 +75,9 @@ function portraitToggleStatus(force){
 function portraitStatusHUD(){
  const button=$('portraitStatusToggle'),row=$('stageStatusRow');if(!button||!row)return;
  const active=[...row.children].filter(el=>!el.hidden);
- const boss=$('bossTimer'),event=$('stageEventBar');
+ const event=$('stageEventBar');
  const contract=!event.hidden&&!!event.querySelector('button');
  const names=[];
- if(!boss.hidden)names.push('보스 '+$('bossClock').textContent);
  if(contract)names.push('계약 선택');else if(!event.hidden)names.push('미션·효과');
  if(!$('rookieGuide').hidden)names.push('가이드');
  if(!$('practicePanel').hidden)names.push('연습');
@@ -86,7 +85,7 @@ function portraitStatusHUD(){
  if(button.hidden){if(row.dataset.open==='true')portraitToggleStatus(false);return}
  const text=(names.join(' · ')||'공연 안내')+(row.dataset.open==='true'?' ▴':' ▾');
  if(button.textContent!==text)button.textContent=text;
- button.dataset.urgent=String(contract||!boss.hidden);
+ button.dataset.urgent=String(contract);
 }
 function portraitHUD(){
  if(!portraitBattle()||!state)return;

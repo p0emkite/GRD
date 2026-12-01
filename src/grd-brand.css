@@ -1,0 +1,12 @@
+/* GRD monogram, derived from the supplied transparent gold artwork. */
+header .brand-emblem.grd-brand-emblem,html.desktop-fit header .brand-emblem.grd-brand-emblem{width:clamp(56px,6vw,102px);height:auto;min-width:0;aspect-ratio:3.04;flex:none;transform:none;display:flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;border-radius:0}
+header .brand-emblem.grd-brand-emblem img{width:100%;height:auto;display:block;object-fit:contain;filter:drop-shadow(0 0 5px #f0d7ad30)}
+#tourSetup .lobby-brand{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+#tourSetup .lobby-brand .grd-brand-logo{display:block;width:clamp(104px,18vw,205px);height:auto;max-width:100%;object-fit:contain}
+#tourSetup .lobby-brand h2.grd-wordmark{font-size:clamp(16px,2.2vw,27px);line-height:1.2}
+#profileDialog .profile-brand{display:flex;align-items:center;gap:8px}
+#profileDialog .profile-brand .grd-brand-logo{width:66px;height:auto}
+#profileDialog.entry-auth .profile-brand{display:flex;flex-direction:column;align-items:center;gap:6px}
+#profileDialog.entry-auth .profile-brand .grd-brand-logo{width:160px;max-width:85%;height:auto;margin:0 auto}
+@media(max-width:760px){header .brand-emblem.grd-brand-emblem,html.desktop-fit header .brand-emblem.grd-brand-emblem{width:48px}#tourSetup .lobby-brand .grd-brand-logo{width:112px}#tourSetup .lobby-brand h2.grd-wordmark{font-size:clamp(15px,4.3vw,23px)}}
+@media(max-width:375px){header .brand-emblem.grd-brand-emblem{width:37px}header .brand{gap:5px}}
