@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
- const el=id=>document.getElementById(id),dialog=el('posterStudioDialog'),variants=[['performance','1. 공연형'],['editorial','2. 잡지형'],['hybrid','3. 하이브리드형']];
+ const el=id=>document.getElementById(id),dialog=el('posterStudioDialog'),variants=[['hybrid','공연 포스터 · 가변형 레이아웃']];
  let catalog=[],selected=new Set(),serial=0;
  function showStatus(text){el('posterStudioStatus').textContent=text}
  function renderSupports(){const mvp=el('posterMvp').value;selected.delete(mvp);el('posterSupportCount').textContent=selected.size+'/7';const root=el('posterSupports');root.replaceChildren();for(const g of catalog.filter(g=>g.id!==mvp)){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=selected.has(g.id);input.disabled=!input.checked&&selected.size>=7;input.onchange=()=>{if(input.checked&&selected.size<7)selected.add(g.id);else selected.delete(g.id);renderSupports();invalidate()};label.append(input,document.createTextNode(g.name));root.append(label)}}
@@ -14,7 +14,7 @@
   el('posterGenerate').disabled=true;showStatus('이미지 불러오는 중…');el('posterPreviews').replaceChildren();
   try{if(document.fonts)await document.fonts.ready;const assets=await loadPerformancePoster(r,id=>catalog.find(g=>g.id===id));if(generation!==serial||!dialog.open||!admin)return;
    for(const [kind,title] of variants){const canvas=renderPerformancePoster(r,kind,assets);if(!canvas)throw Error('포스터 생성 실패');const card=document.createElement('article'),heading=document.createElement('h3'),btn=document.createElement('button');card.className='poster-preview-card';heading.textContent=title;canvas.setAttribute('aria-label',title+' 포스터');btn.type='button';btn.textContent='PNG 저장';btn.onclick=async()=>{try{await downloadPerformancePoster(canvas,'GRD-PREVIEW-'+r.board+'-R'+r.round+'-'+kind+'.png')}catch(e){showStatus(e.message||'저장 실패')}};card.append(heading,canvas,btn);el('posterPreviews').append(card)}
-   const missing=assets.images.filter(im=>!im).length;showStatus('3종 생성 완료 · 1000 × 1250 PNG'+(missing?' · 사진 '+missing+'개 누락 (이름으로 대체)':''));
+   const missing=assets.images.filter(im=>!im).length;showStatus('생성 완료 · 1000 × 1250 PNG'+(missing?' · 사진 '+missing+'개 누락 (이름으로 대체)':''));
   }catch(e){if(generation===serial)showStatus(e.message||'미리보기 실패')}finally{if(generation===serial)el('posterGenerate').disabled=false}
  }
  el('openPosterStudio').onclick=()=>{if(!admin||!draft?.groups?.length)return;sync();catalog=draft.groups.filter(g=>g.id&&g.name).map(g=>({id:g.id,name:g.name,reveal:g.reveal,photo:g.photo,logo:g.logo}));if(!catalog.length)return;

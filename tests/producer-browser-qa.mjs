@@ -176,7 +176,7 @@ try {
  assert.ok(await page.evaluate(()=>state.tutorialStep>=6),'tutorial proceeds');
  await page.evaluate(()=>{state.done=false;finish(false,'QA')});
  const download=page.waitForEvent('download');
- await page.getByRole('button',{name:'1. 공연형 저장'}).click();assert.match((await download).suggestedFilename(),/-performance\.png$/);for(const [label,kind] of [['2. 잡지형 저장','editorial'],['3. 하이브리드 저장','hybrid']]){const d=page.waitForEvent('download');await page.getByRole('button',{name:label}).click();assert.ok((await d).suggestedFilename().endsWith('-'+kind+'.png'))}
+ await page.getByRole('button',{name:'공연 포스터 저장'}).click();assert.match((await download).suggestedFilename(),/-hybrid\.png$/);
  assert.deepEqual(errors,[]);
  await page.setViewportSize({width:390,height:844});await page.reload();await page.locator('#launchTour').waitFor({state:'visible'});assert.equal(await page.locator('#setupStudio').isVisible(),false);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile width');

@@ -28,8 +28,47 @@ function posterLine(c,x1,y,x2,color='#d4b58070'){c.strokeStyle=color;c.lineWidth
 function posterGold(c,y,h){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#fff0cf');g.addColorStop(.48,'#e1bb7d');g.addColorStop(1,'#a7804f');return g}
 function posterRank(g){return g?.mythic?'초월 +'+(g.mastery||0):'★'.repeat(Math.max(0,Math.min(3,Number(g?.level)||0)))}
 function posterArt(c,row,im,x,y,w,h){if(im)producerPosterFit(c,im,x,y,w,h);else posterText(c,row?.name||'GRD',x+w/2,y+h/2,42,{max:w-20})}
-function posterSupport(c,row,im,x,y,w,h,angle){
- c.save();c.translate(x,y);c.rotate(angle*Math.PI/180);c.globalAlpha=.78;c.fillStyle='#171925';c.shadowColor='#02040d99';c.shadowBlur=20;c.fillRect(-w/2,-h/2,w,h);c.shadowBlur=0;c.strokeStyle='#bfa478a0';c.lineWidth=1.5;c.strokeRect(-w/2,-h/2,w,h);posterArt(c,row,im,-w/2+8,-h/2+8,w-16,h-16);c.restore()
+// All coordinates are in the 1000 × 1250 output space. Every supporting act has its own full image area.
+function posterLayout(n){
+ n=Math.max(0,Math.min(7,Math.floor(n)||0));
+ const supports=[];
+ const row=(count,y,h,w,start)=>{if(!count)return;const gap=14,total=count*w+(count-1)*gap,x=(1000-total)/2;for(let i=0;i<count;i++)supports.push({i:start+i,x:x+i*(w+gap),y,w,h})};
+ if(!n)return {hero:{x:42,y:265,w:916,h:570},supports,mvpY:886,nameY:946,rankY:1000};
+ if(n<=2){row(n,254,151,268,0);return {hero:{x:78,y:419,w:844,h:443},supports,mvpY:897,nameY:950,rankY:1001}}
+ const top=Math.ceil(n/2),bottom=n-top;
+ row(top,251,top===4?126:150,top===4?218:top===3?280:270,0);
+ row(bottom,894,138,bottom===4?218:bottom===3?280:240,top);
+ return {hero:{x:80,y:414,w:840,h:393},supports,mvpY:824,nameY:856,rankY:882}
+}
+function posterSupport(c,row,im,box){
+ const {x,y,w,h}=box;
+ c.save();c.fillStyle='#141725';c.shadowColor='#03051055';c.shadowBlur=12;c.shadowOffsetY=3;c.fillRect(x,y,w,h);c.shadowBlur=0;c.shadowOffsetY=0;
+ c.strokeStyle='#c2a679b8';c.lineWidth=1.3;c.strokeRect(x+.65,y+.65,w-1.3,h-1.3);
+ posterArt(c,row,im,x+5,y+5,w-10,h-10);c.restore()
+}
+const posterModeColors={EASY:'#a8e5b6',NORMAL:'#a6c9ff',HARD:'#ffc48a',HELL:'#ff8c99',ENDLESS:'#c9a8ff',DAILY:'#85e1d8',ONEPICK:'#f4b4d7',SPECIAL:'#f4d18a',RANDOM:'#b8b6f4'};
+function posterModeLine(c,mode,round){
+ c.save();c.font='26px Georgia, "Times New Roman", Freesentation, serif';c.textBaseline='middle';c.textAlign='left';
+ const rest='  ·  ROUND '+round,w=c.measureText(mode).width+c.measureText(rest).width,x=500-w/2;
+ c.fillStyle=posterModeColors[mode]||'#e2d4ca';c.fillText(mode,x,219);c.fillStyle='#e2d4ca';c.fillText(rest,x+c.measureText(mode).width,219);c.restore()
+}
+function posterWordmark(c){
+ c.save();c.font='900 29px Freesentation, sans-serif';c.textAlign='left';c.textBaseline='middle';
+ const pieces=[['걸',true],['그룹 ',false],['랜',true],['덤 ',false],['디',true],['펜스',false]];
+ const widths=pieces.map(([s])=>c.measureText(s).width),total=widths.reduce((a,b)=>a+b,0);let x=500-total/2;
+ pieces.forEach(([s,gold],i)=>{c.fillStyle=gold?'#f0d7ae':'#f5f0ff';c.fillText(s,x,1174);x+=widths[i]});c.restore()
+}
+function posterSoftBackdrop(c,im){
+ if(!im)return;const layer=document.createElement('canvas');layer.width=1000;layer.height=1250;const b=layer.getContext('2d');if(!b)return;
+ const scale=Math.max(1060/im.naturalWidth,850/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;
+ b.filter='blur(38px)';b.drawImage(im,500-w/2,590-h/2,w,h);b.filter='none';
+ b.globalCompositeOperation='destination-in';const mask=b.createRadialGradient(500,590,100,500,590,595);mask.addColorStop(0,'#000');mask.addColorStop(.55,'#000b');mask.addColorStop(1,'#0000');b.fillStyle=mask;b.fillRect(0,0,1000,1250);
+ c.save();c.globalAlpha=.20;c.drawImage(layer,0,0);c.restore()
+}
+function posterHero(c,row,im,box,framed){
+ const {x,y,w,h}=box;
+ if(framed){c.save();c.fillStyle='#151726';c.shadowColor='#e9c78a50';c.shadowBlur=23;c.fillRect(x-5,y-5,w+10,h+10);c.shadowBlur=0;c.strokeStyle=posterGold(c,y,h);c.lineWidth=2;c.strokeRect(x-5,y-5,w+10,h+10);c.restore()}
+ posterArt(c,row,im,x,y,w,h)
 }
 async function loadPerformancePoster(r,lookup){
  const {lead,isMvp,support}=producerPosterGroups(r),rows=lead?[lead,...support]:support;
@@ -37,42 +76,24 @@ async function loadPerformancePoster(r,lookup){
  return {lead,isMvp,support,images,brand};
 }
 function renderPerformancePoster(r,variant,assets){
- if(!['performance','editorial','hybrid'].includes(variant))variant='performance';
- const {lead,isMvp,support,images,brand}=assets;
+ const {lead,isMvp,support,images,brand}=assets,layout=posterLayout(support.length);
  const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=1250;const c=canvas.getContext('2d');if(!c)return;
  const base=c.createLinearGradient(0,0,900,1250);base.addColorStop(0,'#0e1222');base.addColorStop(.48,'#292238');base.addColorStop(1,'#10111e');c.fillStyle=base;c.fillRect(0,0,1000,1250);
  const halo=c.createRadialGradient(500,570,30,500,570,670);halo.addColorStop(0,'#b9977755');halo.addColorStop(.6,'#70528a22');halo.addColorStop(1,'#12122200');c.fillStyle=halo;c.fillRect(0,0,1000,1250);
+ posterSoftBackdrop(c,images[0]);
  c.strokeStyle='#d4b58065';c.lineWidth=1;c.strokeRect(28,28,944,1194);
  const mode=String(r.board).replace(/^v\d+-/i,'').toUpperCase(),stat=Math.round(Number(r.kills)||0).toLocaleString('en-US')+' KILLS  ·  CHALLENGE BOSS '+(r.summary?.challengeWins||0),name=lead?.name||'GRD',rank=posterRank(lead);
- const gold=posterGold(c,90,110),title=r.clear?'STAGE CLEAR':'FINAL STAGE';
  if(brand)producerPosterFit(c,brand,440,53,120,40);else posterText(c,'GRD',500,73,32,{bold:true});
  posterLine(c,245,73,414);posterLine(c,586,73,755);
- posterText(c,title,500,151,88,{serif:true,italic:variant!=='performance',color:gold,max:900});
- posterText(c,mode+'  ·  ROUND '+r.round,500,219,26,{serif:true,color:'#e2d4ca'});
- if(variant==='performance'){
-  const slots=[{x:218,y:414,a:-12},{x:782,y:414,a:12},{x:170,y:658,a:-8},{x:830,y:658,a:8},{x:237,y:855,a:-10},{x:763,y:855,a:10},{x:500,y:938,a:0}];
-  support.forEach((g,i)=>{const s=slots[i];posterSupport(c,g,images[i+1],s.x,s.y,310,215,s.a)});
-  c.save();c.shadowColor='#dfb97750';c.shadowBlur=40;c.fillStyle='#141523';c.beginPath();c.roundRect(126,375,748,555,17);c.fill();c.shadowBlur=0;c.strokeStyle=posterGold(c,375,555);c.lineWidth=3;c.stroke();c.restore();
-  posterArt(c,lead,images[0],143,420,714,401);
-  posterText(c,isMvp?'M V P':'F E A T U R E D',500,398,21,{serif:true,color:'#e9c78a'});
-  posterText(c,name,500,858,48,{serif:true,color:'#f5dfbb',max:690});
-  posterText(c,rank,500,901,25,{color:'#e9c78a'});
- }else{
-  // Editorial: soft photo-derived background, with original uncropped art as the main image.
-  if(images[0]){c.save();c.beginPath();c.rect(36,250,928,670);c.clip();c.globalAlpha=.20;c.filter='blur(30px)';const im=images[0],s=Math.max(928/im.naturalWidth,670/im.naturalHeight);c.drawImage(im,500-im.naturalWidth*s/2,585-im.naturalHeight*s/2,im.naturalWidth*s,im.naturalHeight*s);c.restore()}
-  if(variant==='hybrid'){
-   const slots=[[177,345,-10],[823,345,10],[130,522,-7],[870,522,7],[164,700,-9],[836,700,9],[500,790,0]];
-   support.forEach((g,i)=>posterSupport(c,g,images[i+1],slots[i][0],slots[i][1],230,160,slots[i][2]));
-  }
-  const x=variant==='hybrid'?85:42,w=1000-x*2,y=variant==='hybrid'?360:265,h=variant==='hybrid'?470:570;
-  if(variant==='hybrid'){c.fillStyle='#151726';c.fillRect(x-9,y-9,w+18,h+18);c.strokeStyle=posterGold(c,y,h);c.lineWidth=2;c.strokeRect(x-9,y-9,w+18,h+18)}
-  posterArt(c,lead,images[0],x,y,w,h);
-  const fade=c.createLinearGradient(0,810,0,1025);fade.addColorStop(0,'#10111e00');fade.addColorStop(1,'#10111edd');c.fillStyle=fade;c.fillRect(32,810,936,215);
-  posterLine(c,270,886,430);posterLine(c,570,886,730);posterText(c,isMvp?'M V P':'F E A T U R E D',500,886,23,{serif:true,color:'#e9c78a'});
-  posterText(c,name,500,946,variant==='editorial'?76:62,{serif:true,italic:true,color:posterGold(c,910,80),max:900});
-  posterText(c,rank,500,1000,27,{color:'#e9c78a'});
- }
- posterText(c,stat,500,1091,23,{serif:true,color:'#e7dacd'});posterLine(c,270,1135,470);posterLine(c,530,1135,730);posterText(c,'✦',500,1135,20,{color:'#e9c78a'});posterText(c,'G R D . A S I A',500,1174,24,{bold:true,color:'#e9c78a'});
+ posterText(c,r.clear?'STAGE CLEAR':'FINAL STAGE',500,151,88,{serif:true,italic:true,color:posterGold(c,90,110),max:900});
+ posterModeLine(c,mode,r.round);
+ for(const box of layout.supports)posterSupport(c,support[box.i],images[box.i+1],box);
+ posterHero(c,lead,images[0],layout.hero,support.length>0);
+ const {mvpY,nameY,rankY}=layout,dense=support.length>=3,korean=/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(name);
+ posterLine(c,270,mvpY,430);posterLine(c,570,mvpY,730);posterText(c,isMvp?'M V P':'F E A T U R E D',500,mvpY,dense?17:23,{serif:true,color:'#e9c78a'});
+ posterText(c,name,500,nameY,dense?38:62,{serif:!korean,italic:!korean,bold:korean,color:posterGold(c,nameY-25,50),max:880});
+ posterText(c,rank,500,rankY,dense?18:27,{color:'#e9c78a'});
+ posterText(c,stat,500,1091,23,{serif:true,color:'#e7dacd'});posterLine(c,270,1135,470);posterLine(c,530,1135,730);posterText(c,'✦',500,1135,20,{color:'#e9c78a'});posterWordmark(c);
  return canvas
 }
 async function downloadPerformancePoster(canvas,filename){

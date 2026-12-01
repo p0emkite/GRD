@@ -101,10 +101,10 @@ async function producerPreload(names,photos){const el=$('setupNotice'),urls=[...
 let producerPosterResult=null;
 function producerRememberPoster(result){producerPosterResult=result}
 // The result lineup is sorted by actual cumulative group damage, not final star rank.
-async function savePerformancePoster(variant='performance'){
+async function savePerformancePoster(variant='hybrid'){
  const r=producerPosterResult;if(!r)return;
- if(!['performance','editorial','hybrid'].includes(variant))variant='performance';
- try{const assets=await loadPerformancePoster(r,id=>groupAny(id)||fullGroups.find(x=>x.id===id)),canvas=renderPerformancePoster(r,variant,assets);await downloadPerformancePoster(canvas,'GRD-'+r.board+'-R'+r.round+'-'+variant+'.png')}catch(e){toast('포스터 저장 실패',e.message||'이미지를 확인하세요','bad')}
+ variant='hybrid';
+ try{if(document.fonts)await document.fonts.ready;const assets=await loadPerformancePoster(r,id=>groupAny(id)||fullGroups.find(x=>x.id===id)),canvas=renderPerformancePoster(r,variant,assets);await downloadPerformancePoster(canvas,'GRD-'+r.board+'-R'+r.round+'-'+variant+'.png')}catch(e){toast('포스터 저장 실패',e.message||'이미지를 확인하세요','bad')}
 }
 function producerFinalGroups(){return state.units.filter(u=>u.type==='group').sort((a,b)=>Number(b.mythic)-Number(a.mythic)||b.level-a.level).map(u=>({id:u.gid,name:nameOf(u),level:u.level,mythic:!!u.mythic,mastery:u.mastery||0}))}
 function producerInit(){producerRefreshKeycaps();document.addEventListener('keydown',producerKeydown,true);$('settingsDialog').addEventListener('close',producerCancelCapture);$('settingsDialog').addEventListener('focusout',e=>{if(producerCaptureKey&&e.target===$('key-'+producerCaptureKey))producerCancelCapture()});void producerNotice();window.addEventListener('error',()=>producerError('window'));window.addEventListener('unhandledrejection',()=>producerError('promise','unhandled rejection'))}
