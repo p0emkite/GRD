@@ -8,6 +8,25 @@ function boardScreenPoint(p,r=canvas.getBoundingClientRect()){const v=portraitBa
 // Keep circular portraits and labels proportional while the field fills its viewport.
 function portraitGlyphScale(rect){const x=rect.width/PORTRAIT_W,y=rect.height/PORTRAIT_H,m=Math.min(x,y);return {x:x>0?m/x:1,y:y>0?m/y:1}}
 let portraitBackdrop=null,portraitScale=0,portraitTheme='';
+const portraitUnitCache=new Map(),portraitTileCache=new Map();
+const portraitPerf={unitPaints:0,tilePaints:0,frames:0};
+let portraitCacheRun=null,portraitCacheScale=0,portraitCacheGlyph='';
+function portraitBitmap(w,h,scale,paint){const layer=document.createElement('canvas');layer.width=Math.ceil(w*scale);layer.height=Math.ceil(h*scale);const c=layer.getContext('2d');c.scale(scale,scale);paint(c);return layer}
+function portraitCachedTile(c,p,open,occupied,glyph,ratio){
+ const key=(open?1:0)+':'+(occupied?1:0);let layer=portraitTileCache.get(key);
+ if(!layer){portraitPerf.tilePaints++;layer=portraitBitmap(84,84,ratio,b=>{const x=2,y=2;vRound(b,x,y,80,80,8,open?stageGradient(b,x,y,0,80,[[0,occupied?'#254d5d':'#274c52'],[1,'#14273c']]):'#1b2234',open?'#81bfc2':'#5e647d',1.5);
+ if(!open||!occupied){b.save();b.translate(42,42);b.scale(glyph.x,glyph.y);if(!open){b.strokeStyle='#a5b1c7';b.lineWidth=2;b.beginPath();b.arc(0,-6,8,Math.PI,0);b.stroke();vRound(b,-12,-6,24,18,4,'#35445d','#a5b1c7');b.font='bold 11px Freesentation,sans-serif';b.fillStyle='#a5b1c7';b.textAlign='center';b.fillText('LOCKED',0,27)}else{b.fillStyle='#91d6cf';b.font='bold 29px Freesentation,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText('+',0,0)}b.restore()}});portraitTileCache.set(key,layer)}
+ c.drawImage(layer,p.x-42,p.y-42,84,84)
+}
+function portraitCachedIdol(c,u,p,glyph,ratio){
+ const url=portraitURL(u),art=cachedPortrait(url),key=JSON.stringify([u.type,u.name,u.gid,u.level,u.mythic,u.mastery,state.focusId,url,!!art,!!spriteFrames]);
+ let item=portraitUnitCache.get(u.id);
+ if(!item||item.key!==key){portraitPerf.unitPaints++;const layer=portraitBitmap(96,100,ratio,b=>{b.translate(48,43);b.scale(.89*glyph.x,.89*glyph.y);drawIdol(b,u,0,-6,1,true)});item={key,layer};portraitUnitCache.set(u.id,item)}
+ c.drawImage(item.layer,p.x-48,p.y-43,96,100);
+ // Cooldown is visual only. Use the actual cooldown assigned by combat.
+ const f=Math.max(0,Math.min(1,1-u.cd/(u.portraitInterval||1)));if(f>0){c.fillStyle='#a6f4d1';c.fillRect(p.x-20.5*glyph.x,p.y+35.6*glyph.y,41*glyph.x*f,1.8*glyph.y)}
+}
+
 function portraitStageBackground(scale){
  const layer=document.createElement('canvas');layer.width=Math.round(PORTRAIT_W*scale);layer.height=Math.round(PORTRAIT_H*scale);const c=layer.getContext('2d');c.scale(scale,scale);
  const tint=venueLight(),venue=venueKey(),bg=venueBackground();
@@ -22,23 +41,23 @@ function portraitStageBackground(scale){
  return layer
 }
 function drawPortraitArena(){
- const rect=canvas.getBoundingClientRect(),ratio=Math.max(1,Math.min(mobileRenderCap(),Math.ceil(Math.max(rect.width/PORTRAIT_W,rect.height/PORTRAIT_H)*(devicePixelRatio||1)*1.35*4)/4)),theme=venueKey()+':'+venueLight()+':'+venueBackground();
+ const rect=canvas.getBoundingClientRect(),quality=qualityMode(),ratio=Math.max(.75,Math.min(quality==='high'?1.75:quality==='normal'?1.25:1,Math.ceil(Math.max(rect.width/PORTRAIT_W,rect.height/PORTRAIT_H)*(devicePixelRatio||1)*4)/4)),theme=venueKey()+':'+venueLight()+':'+venueBackground();
  if(!portraitBackdrop||ratio!==portraitScale||theme!==portraitTheme||canvas.width!==Math.round(PORTRAIT_W*ratio)||canvas.height!==Math.round(PORTRAIT_H*ratio)){portraitScale=ratio;portraitTheme=theme;canvas.width=Math.round(PORTRAIT_W*ratio);canvas.height=Math.round(PORTRAIT_H*ratio);portraitBackdrop=portraitStageBackground(ratio);stageBackdrop=null}
- const c=ctx,t=performance.now()/1000,glyph=portraitGlyphScale(rect);c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,PORTRAIT_W,PORTRAIT_H);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(portraitBackdrop,0,0,PORTRAIT_W,PORTRAIT_H);
+ const c=ctx,t=performance.now()/1000,glyph=portraitGlyphScale(rect),gkey=glyph.x.toFixed(3)+':'+glyph.y.toFixed(3);portraitPerf.frames++;if(portraitCacheRun!==state||portraitCacheScale!==ratio||portraitCacheGlyph!==gkey){portraitUnitCache.clear();portraitTileCache.clear();portraitCacheRun=state;portraitCacheScale=ratio;portraitCacheGlyph=gkey}if(portraitUnitCache.size>48){const ids=new Set(state.units.map(u=>u.id));for(const id of portraitUnitCache.keys())if(!ids.has(id))portraitUnitCache.delete(id)}c.setTransform(ratio,0,0,ratio,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality=quality==='high'?'high':'low';c.drawImage(portraitBackdrop,0,0,PORTRAIT_W,PORTRAIT_H);
  const chosen=state.units.find(u=>u.id===(drag?.moved?drag.id:selected)&&u.slot>=0),hover=drag?.moved?slotAt(drag):-1;
  if(chosen){const p=portraitPoint(slots[hover>=0&&isSlotOpen(hover)?hover:chosen.slot]),r=stats(chosen).range;vOval(c,p.x,p.y,r,r,'#d5b2ff12','#e4bcff77',1.5);if(chosen.type==='group'&&groupOf(chosen).role==='지원'){const radius=supportProfile(groupOf(chosen)).radius*rankSupport(chosen);vOval(c,p.x,p.y,radius,radius,'#64edd018','#64edd099',1.5)}}
- if(qualityMode()!=='low'&&!stageReduced)for(let d=0;d<length;d+=78){const p=portraitPoint(point(d+t*35));vOval(c,p.x,p.y,1.8,1.8,'#b6fff1b0')}
+ if(quality==='high'&&!stageReduced)for(let d=0;d<length;d+=78){const p=portraitPoint(point(d+t*35));vOval(c,p.x,p.y,1.8,1.8,'#b6fff1b0')}
  const moving=drag?.moved?state.units.find(u=>u.id===drag.id):null;
- for(let i=0;i<slots.length;i++){const p=portraitPoint(slots[i]),u=state.units.find(v=>v.slot===i),open=isSlotOpen(i),x=p.x-40,y=p.y-40;
-  vRound(c,x,y,80,80,8,open?stageGradient(c,x,y,0,80,[[0,u?'#254d5d':'#274c52'],[1,'#14273c']]):'#1b2234',u?.id===selected?'#f4d79c':open?'#81bfc2':'#5e647d',u?.id===selected?3:1.5);
+ const occupants=Array(slots.length);for(const u of state.units)if(u.slot>=0)occupants[u.slot]=u;
+ for(let i=0;i<slots.length;i++){const p=portraitPoint(slots[i]),u=occupants[i],open=isSlotOpen(i),x=p.x-40,y=p.y-40;
+  portraitCachedTile(c,p,open,!!u,glyph,ratio);
+  if(u?.id===selected)vRound(c,x,y,80,80,8,null,'#f4d79c',3);
   if(moving&&hover===i)vRound(c,x+1,y+1,78,78,7,open?'#9ce8d025':'#ff789925',open?'#b6f9e5':'#ff7899',3);
-  if(!open){c.save();c.translate(p.x,p.y);c.scale(glyph.x,glyph.y);c.translate(-p.x,-p.y);c.strokeStyle='#a5b1c7';c.lineWidth=2;c.beginPath();c.arc(p.x,p.y-6,8,Math.PI,0);c.stroke();vRound(c,p.x-12,p.y-6,24,18,4,'#35445d','#a5b1c7');c.font='bold 11px Freesentation,sans-serif';c.fillStyle='#a5b1c7';c.textAlign='center';c.fillText('LOCKED',p.x,p.y+27);c.restore()}
-  else if(u&&u.id!==moving?.id){c.save();c.translate(p.x,p.y);c.scale(.89*glyph.x,.89*glyph.y);drawIdol(c,u,0,-6);c.restore()}
-  else if(!u){c.save();c.translate(p.x,p.y);c.scale(glyph.x,glyph.y);c.translate(-p.x,-p.y);c.fillStyle='#91d6cf';c.font='bold 29px Freesentation,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('+',p.x,p.y);c.textBaseline='alphabetic';c.restore()}
+  if(open&&u&&u.id!==moving?.id)portraitCachedIdol(c,u,p,glyph,ratio);
  }
  for(const e of state.enemies){const p=portraitPoint(point(e.d)),r=e.boss?19:10,col=e.challenge?'#a9e7ff':e.boss?'#ffce79':enemyKind(e)[1];c.save();c.translate(p.x,p.y);c.scale(glyph.x,glyph.y);c.translate(-p.x,-p.y);vOval(c,p.x,p.y+r*.8,r*1.1,r*.45,'#0706169c');if(!drawEnemyArt(c,e,p.x,p.y,r)){vOval(c,p.x,p.y,r,r,'#1b2435',col,2);vStar(c,p.x,p.y,r*.6,col)}if(e.stun>0||e.slow>0)vOval(c,p.x,p.y,r*1.35,r*1.35,null,e.stun>0?'#ffd577':'#9deeff',2);vRound(c,p.x-r,p.y-r-11,r*2,4,2,'#090716');const hp=Math.max(0,Math.min(1,e.hp/e.max));if(hp>0)vRound(c,p.x-r,p.y-r-11,r*2*hp,4,2,hp>.5?'#a5f2bc':hp>.2?'#ffd47e':'#ff7c99');if(e.maxShield>0&&e.shield>0)vRound(c,p.x-r,p.y-r-16,r*2*e.shield/e.maxShield,3,1,'#8dbbff');if(e.boss){c.fillStyle=col;c.font='bold 11px Freesentation,sans-serif';c.textAlign='center';c.fillText(e.challenge?'도전 BOSS':'BOSS',p.x,p.y+r+14)}c.restore()}
- for(const e of effects){const p=portraitPoint(e),q=portraitPoint({x:e.tx??e.x,y:e.ty??e.y});c.save();c.globalAlpha=Math.min(1,e.t*5);if(e.kind==='number'||e.kind==='skill'){c.translate(p.x,p.y);c.scale(glyph.x,glyph.y);c.translate(-p.x,-p.y);c.font=(e.crit?'900 16px':'bold 12px')+' Freesentation,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#100c22';c.strokeText(e.text,p.x,p.y-14);c.fillStyle=e.color;c.fillText(e.text,p.x,p.y-14)}else if(e.kind==='area'){vOval(c,p.x,p.y,e.radius,e.radius,e.color+'18',e.color,2)}else{fxLine(c,p.x,p.y,q.x,q.y,e.color,2.4);vStar(c,q.x,q.y,7,'#fff0cb')}c.restore()}
- for(const e of activeSkillFX){const p=portraitPoint(e),q=portraitPoint({x:e.tx,y:e.ty});paintSkillFX(c,{...e,x:p.x,y:p.y,tx:q.x,ty:q.y,allies:e.allies.map(portraitPoint)},qualityMode()!=='high'||stageReduced)}
+ const effectLimit=quality==='high'?80:quality==='normal'?24:10;for(let i=Math.max(0,effects.length-effectLimit);i<effects.length;i++){const e=effects[i];const p=portraitPoint(e),q=portraitPoint({x:e.tx??e.x,y:e.ty??e.y});c.save();c.globalAlpha=Math.min(1,e.t*5);if(e.kind==='number'||e.kind==='skill'){c.translate(p.x,p.y);c.scale(glyph.x,glyph.y);c.translate(-p.x,-p.y);c.font=(e.crit?'900 16px':'bold 12px')+' Freesentation,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#100c22';if(quality==='high')c.strokeText(e.text,p.x,p.y-14);c.fillStyle=e.color;c.fillText(e.text,p.x,p.y-14)}else if(e.kind==='area'){vOval(c,p.x,p.y,e.radius,e.radius,e.color+'18',e.color,2)}else{fxLine(c,p.x,p.y,q.x,q.y,e.color,2.4);vStar(c,q.x,q.y,7,'#fff0cb')}c.restore()}
+ const skillLimit=quality==='high'?8:quality==='normal'?3:1;for(let i=Math.max(0,activeSkillFX.length-skillLimit);i<activeSkillFX.length;i++){const e=activeSkillFX[i];const p=portraitPoint(e),q=portraitPoint({x:e.tx,y:e.ty});paintSkillFX(c,{...e,x:p.x,y:p.y,tx:q.x,ty:q.y,allies:e.allies.map(portraitPoint)},quality!=='high'||stageReduced)}
  if(state.elapsed<(state.stageEvents?.feverUntil||0)){c.strokeStyle=venueLight();c.lineWidth=4;c.strokeRect(2,2,PORTRAIT_W-4,PORTRAIT_H-4)}
 }
 function portraitRosterOpen(open){const rail=$('rosterRail');rail.classList.toggle('portrait-expanded',!!open);$('portraitRosterToggle').setAttribute('aria-expanded',String(!!open));$('portraitRosterToggle').textContent=open?'그룹 접기 ‹':'그룹 ›';if(!open){rosterOpenId='';renderLiveRoster()}}
@@ -85,6 +104,6 @@ function portraitHUD(){
 }
 function portraitSyncMode(active){
  const root=document.documentElement,changed=portraitBattle()!==active;root.classList.toggle('portrait-battle',active);if(!changed)return;
- portraitBackdrop=null;stageBackdrop=null;stageScale=0;portraitToggleStatus(false);hideUnitMenu();portraitRosterOpen(false);for(const id of ['portraitMenu','portraitUltDialog'])if($(id)?.open)$(id).close();
+ portraitBackdrop=null;portraitUnitCache.clear();portraitTileCache.clear();stageBackdrop=null;stageScale=0;portraitToggleStatus(false);hideUnitMenu();portraitRosterOpen(false);for(const id of ['portraitMenu','portraitUltDialog'])if($(id)?.open)$(id).close();
  if(!active){canvas.width=BOARD_W;canvas.height=BOARD_H}else{canvas.width=PORTRAIT_W;canvas.height=PORTRAIT_H}
 }
