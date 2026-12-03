@@ -16,8 +16,14 @@ function focusIds(){if(!state)return [];const only=onePick();if(only)return [onl
 function focusGroups(){return focusIds().map(id=>groups.find(g=>g.id===id)).filter(Boolean)}
 function isFocusGroup(id){return focusIds().includes(id)}
 function focusGroup(){return focusGroups()[0]||null}
-function setFocus(id,toggle=false){if(!state||state.done||state.paused||state.setup||(onePick()&&id!==onePick())||(id!==''&&!groups.some(g=>g.id===id)))return false;let ids=focusIds();if(!id)ids=[];else if(ids.includes(id)){if(toggle)ids=ids.filter(x=>x!==id)}else{if(ids.length>=3){toast('목표 그룹 최대 3팀','기존 목표를 해제한 후 선택하세요','bad');render();return false}ids.push(id)}state.focusIds=ids;state.focusId=ids[0]||'';render();autoCombineFocus();return true}
-function castCost(kind){return kind==='normal'?100:kind==='gamble'?400:0}
+function setFocus(id,toggle=false){if(!state||state.done||state.paused||state.setup||(onePick()&&id!==onePick())||(id!==''&&!groups.some(g=>g.id===id)))return false;let ids=focusIds();if(!id)ids=[];else if(ids.includes(id)){if(toggle)ids=ids.filter(x=>x!==id)}else{if(ids.length>=3){toast('목표 그룹 최대 3팀','기존 목표를 해제한 후 선택하세요','bad');render();return false}ids.push(id)}state.focusIds=ids;state.focusId=ids[0]||'';state.avoidIds=avoidIds();render();autoCombineFocus();return true}
+function castCost(kind){return kind==='normal'?100:kind==='gamble'?1:0}
+function castFunds(kind){return kind==='gamble'?state.dia:state.gold}
+function castPriceLabel(kind){return fmt(castCost(kind))+(kind==='gamble'?' ◇':' G')}
+function avoidIds(){return [...new Set(Array.isArray(state?.avoidIds)?state.avoidIds:[])].filter(id=>groups.some(g=>g.id===id)&&!isFocusGroup(id)&&allowedGroup(id)).slice(0,3)}
+function toggleAvoid(id){if(!state||state.done||state.paused||state.setup||onePick()||!allowedGroup(id)||!groups.some(g=>g.id===id))return;const ids=avoidIds();if(ids.includes(id))state.avoidIds=ids.filter(x=>x!==id);else{if(isFocusGroup(id)){toast('목표 그룹 보호','목표를 먼저 해제하세요','bad');return}if(ids.length>=3){toast('자동 리롤 최대 3팀','기존 그룹을 해제하세요','bad');return}state.avoidIds=[...ids,id]}render();safeUI('save avoid groups',()=>saveRun(false))}
+function shouldAutoReroll(u){const ids=avoidIds();if(!ids.length||u?.type!=='member'||u.locked||u.invested>0||isFocusMember(u))return false;const affiliations=groups.filter(g=>g.members.includes(u.name)&&allowedGroup(g.id));return affiliations.length>0&&affiliations.every(g=>ids.includes(g.id))}
+function autoRerollRecruit(u){if(!shouldAutoReroll(u)||!canRecast(u))return u;const index=state.units.indexOf(u),name=normalDraw(u.name);if(index<0||!name||name===u.name)return u;const v=makeUnit('member',name);v.slot=u.slot;v.cd=u.cd;spendRunGold(castCost('normal'));state.units[index]=v;log('자동 리롤 · '+nameOf(u)+' → '+nameOf(v)+' · 100G','good');return v}
 // Focus is a collection safeguard, never a modifier of recruitment odds.
 function isFocusMember(u){return !!(u?.type==='member'&&state&&focusGroups().some(g=>g.members.includes(u.name)))}
 function isFocusProtected(u){return isFocusMember(u)&&!state.units.some(v=>v.id!==u.id&&v.type==='member'&&v.name===u.name)}
