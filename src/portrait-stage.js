@@ -2,8 +2,8 @@
 // Portrait is a projection of the original battlefield, not a different simulation.
 const PORTRAIT_W=420,PORTRAIT_H=720;
 function portraitBattle(){return document.documentElement.classList.contains('portrait-battle')}
-function portraitPoint(p){return {x:BOARD_H-p.y,y:p.x-90}}
-function portraitInverse(p){return {x:p.y+90,y:BOARD_H-p.x}}
+function portraitPoint(p){return {x:p.y,y:p.x-90}}
+function portraitInverse(p){return {x:p.y+90,y:p.x}}
 function boardScreenPoint(p,r=canvas.getBoundingClientRect()){const v=portraitBattle()?portraitPoint(p):p;return {x:r.left+v.x*r.width/(portraitBattle()?PORTRAIT_W:BOARD_W),y:r.top+v.y*r.height/(portraitBattle()?PORTRAIT_H:BOARD_H)}}
 // Keep circular portraits and labels proportional while the field fills its viewport.
 function portraitGlyphScale(rect){const x=rect.width/PORTRAIT_W,y=rect.height/PORTRAIT_H,m=Math.min(x,y);return {x:x>0?m/x:1,y:y>0?m/y:1}}
@@ -96,7 +96,7 @@ function portraitHUD(){
  for(const n of [1,2,3])$('portraitSpeed'+n).classList.toggle('active',state.speed===n);
  $('portraitAutoUlt').checked=!!state.autoUltimate;$('portraitAutoUlt').disabled=state.done||state.setup;
  setText($('portraitAutoCast'),state.autoCast?'자동 영입 ON':'자동 영입 OFF');$('portraitAutoCast').disabled=state.done||state.setup;
- if(document.activeElement!==$('portraitTarget'))$('portraitTarget').value=state.targetMode||'front';$('portraitTarget').disabled=$('targetMode').disabled;
+ if(document.activeElement!==$('portraitTarget'))$('portraitTarget').value=state.targetMode||'front';$('portraitTarget').disabled=$('targetMode').disabled;const quick=$('portraitQuickTarget');if(quick){if(document.activeElement!==quick)quick.value=state.targetMode||'front';quick.disabled=$('targetMode').disabled;}
  const ready=$('ultimateBar').querySelectorAll('button:not(:disabled)').length,ult=$('portraitUltimate');ult.classList.toggle('ready',ready>0);ult.disabled=state.done||state.setup||state.paused;setText(ult.querySelector('small'),ready?ready+'팀 준비':'충전 중');
  setText($('portraitCapacity'),deployedCount()+'/'+capacity());$('portraitMove').disabled=$('mobile-move').disabled;setText($('portraitMove'),touchMoveId!==null?'이동 취소':'이동');
  const ids=[...new Set(state.units.filter(u=>u.type==='group'&&u.slot>=0).map(u=>u.gid))],list=$('portraitUltList');if($('portraitUltDialog').open){const signature=JSON.stringify([ids.map(id=>[id,Math.floor(ultimateEntry(id).charge)]),state.paused,state.done,state.enemies.length>0]);if(list.dataset.sig!==signature){list.dataset.sig=signature;list.replaceChildren();for(const id of ids){const g=groupAny(id),sk=ultimateFor(g),q=ultimateEntry(id),b=document.createElement('button');b.textContent=g.name+' · '+Math.min(100,Math.floor(q.charge/sk.charge*100))+'%';b.disabled=state.done||state.paused||!state.enemies.length||q.charge<sk.charge;b.onclick=()=>{fireUltimate(id);portraitHUD()};list.append(b)}if(!ids.length)list.textContent='완성된 그룹이 없습니다.'}}
