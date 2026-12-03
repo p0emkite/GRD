@@ -64,7 +64,7 @@ const releaseRoster=[
     "power": 2.2,
     "radius": 110
    },
-   "interval": 0.82
+   "interval": 0.86
   },
   "ultimate": {
    "name": "I AM",
@@ -283,7 +283,7 @@ const releaseRoster=[
   "agency": "더뮤즈엔터테인먼트",
   "country": "대한민국",
   "combat": {
-   "damage": 257,
+   "damage": 280,
    "interval": 1.12,
    "range": 215,
    "effect": "petals",
@@ -332,7 +332,7 @@ const releaseRoster=[
    "skill": {
     "name": "한결같은 신데렐라!",
     "kind": "cheer",
-    "every": 5,
+    "every": 4,
     "power": 1.2,
     "radius": 110
    }
@@ -463,7 +463,7 @@ const releaseRoster=[
    "name": "GingaMingaYo",
    "kind": "freeze",
    "power": 1,
-   "charge": 46,
+   "charge": 42,
    "duration": 6,
    "effect": "prism"
   }
