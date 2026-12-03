@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "GRD: 걸그룹 랜덤 디펜스",
-  "short_name": "GRD: 걸그룹 랜덤 디펜스",
+  "name": "걸그룹랜덤디펜스",
+  "short_name": "걸그룹랜덤디펜스",
   "description": "나만의 걸그룹을 결성하는 랜덤 디펜스",
   "lang": "ko",
   "start_url": "./",
