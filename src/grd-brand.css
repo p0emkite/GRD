@@ -1,5 +1,5 @@
-/* GRD monogram, derived from the supplied transparent gold artwork. */
-header .brand-emblem.grd-brand-emblem,html.desktop-fit header .brand-emblem.grd-brand-emblem{width:clamp(28px,3vw,51px);height:auto;min-width:0;aspect-ratio:3.04;flex:none;transform:none;display:flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;border-radius:0}
+/* GRD crown mark, traced from the supplied transparent champagne-gold artwork. */
+header .brand-emblem.grd-brand-emblem,html.desktop-fit header .brand-emblem.grd-brand-emblem{width:clamp(28px,3vw,51px);height:auto;min-width:0;aspect-ratio:1000/465;flex:none;transform:none;display:flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;border-radius:0}
 header .brand-emblem.grd-brand-emblem img{width:100%;height:auto;display:block;object-fit:contain;filter:drop-shadow(0 0 5px #f0d7ad30)}
 #tourSetup .lobby-brand{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 #tourSetup .lobby-brand .grd-brand-logo{display:block;width:clamp(52px,9vw,102.5px);height:auto;max-width:100%;object-fit:contain}

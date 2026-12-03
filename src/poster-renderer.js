@@ -81,7 +81,7 @@ function posterHero(c,row,im,box,framed){
 }
 async function loadPerformancePoster(r,lookup){
  const {lead,isMvp,support}=producerPosterGroups(r),rows=lead?[lead,...support]:support;
- const [images,brand]=await Promise.all([Promise.all(rows.map(row=>producerPosterArt(row,lookup))),producerPosterImage('assets/premium/grd-logo.svg?v=0188')]);
+ const [images,brand]=await Promise.all([Promise.all(rows.map(row=>producerPosterArt(row,lookup))),producerPosterImage('assets/premium/grd-logo.svg?v=crown1')]);
  return {lead,isMvp,support,images,brand};
 }
 function renderPerformancePoster(r,variant,assets){
@@ -92,7 +92,7 @@ function renderPerformancePoster(r,variant,assets){
  posterSoftBackdrop(c,images[0]);
  c.strokeStyle='#d4b58065';c.lineWidth=1;c.strokeRect(28,28,944,1194);
  const mode=String(r.board).replace(/^v\d+-/i,'').toUpperCase(),stat=Math.round(Number(r.kills)||0).toLocaleString('en-US')+' KILLS  ·  CHALLENGE BOSS '+(r.summary?.challengeWins||0),name=lead?.name||'GRD',rank=posterRank(lead);
- if(brand)producerPosterFit(c,brand,440,53,120,40);else posterText(c,'GRD',500,73,32,{bold:true});
+ if(brand)producerPosterFit(c,brand,440,43,120,56);else posterText(c,'GRD',500,73,32,{bold:true});
  posterLine(c,245,73,414);posterLine(c,586,73,755);
  posterText(c,r.clear?'STAGE CLEAR':'FINAL STAGE',500,151,88,{serif:true,italic:true,color:posterGold(c,90,110),max:900});
  posterModeLine(c,mode,r.round);
