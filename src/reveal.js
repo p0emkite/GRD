@@ -1,7 +1,7 @@
 'use strict';
 // Preserve the original debut visuals and duration; pause ownership is scoped to one run.
 let revealTimer=0,revealAudio=null,revealEpoch=0,revealOwnsPause=false,revealRun=null,revealDeadline=0;
-const repeatRevealMs=300,repeatAudioMs=6500;let repeatFlashTimer=0;
+const repeatRevealMs=1500,repeatAudioMs=6500;let repeatFlashTimer=0;
 function stopReveal(){
  revealEpoch++;clearTimeout(revealTimer);clearTimeout(repeatFlashTimer);repeatFlashTimer=0;revealTimer=0;revealDeadline=0;
  const owner=revealRun,owned=revealOwnsPause;revealRun=null;revealOwnsPause=false;
