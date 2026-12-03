@@ -105,9 +105,10 @@ function renderPerformancePoster(r,variant,assets){
  posterText(c,stat,500,1091,23,{serif:true,color:'#e7dacd'});posterLine(c,270,1135,470);posterLine(c,530,1135,730);posterText(c,'✦',500,1135,20,{color:'#e9c78a'});posterWordmark(c);
  return canvas
 }
-async function downloadPerformancePoster(canvas,filename){
- if(!canvas)throw Error('포스터 생성 실패');
- const blob=await new Promise((resolve,reject)=>{try{canvas.toBlob(b=>b?resolve(b):reject(Error('PNG 생성 실패')),'image/png')}catch(e){reject(e)}});
+async function performancePosterBlob(canvas){if(!canvas)throw Error('포스터 생성 실패');return new Promise((resolve,reject)=>{try{canvas.toBlob(b=>b?resolve(b):reject(Error('PNG 생성 실패')),'image/png')}catch(e){reject(e)}})}
+async function downloadPerformancePoster(canvas,filename){return downloadPosterBlob(await performancePosterBlob(canvas),filename)}
+async function shareOrDownloadPoster(blob,filename){if(mobileLayout()&&typeof File==='function'&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'){const files=[new File([blob],filename,{type:'image/png'})];if(navigator.canShare({files})){try{await navigator.share({files});return}catch(e){if(e?.name==='AbortError')return;toast('사진 공유 불가','파일 다운로드로 저장합니다.','bad')}}}downloadPosterBlob(blob,filename)}
+function downloadPosterBlob(blob,filename){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 }
 
