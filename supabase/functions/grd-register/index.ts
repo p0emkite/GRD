@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
 // Server-only account enrollment. Passwords are handled by Supabase Auth;
 // the client never receives the service role key, and no plaintext is saved in GitHub.
-const ALLOWED = new Set(["https://p0emkite.github.io", "http://localhost:8000", "http://127.0.0.1:8000"]);
+const ALLOWED = new Set(["https://grd.asia", "https://p0emkite.github.io", "http://localhost:8000", "http://127.0.0.1:8000"]);
 function respond(body: Record<string, unknown>, status: number, origin: string) {
   const headers = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "vary": "Origin" });
   if (ALLOWED.has(origin)) {

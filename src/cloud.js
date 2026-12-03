@@ -1,7 +1,20 @@
 'use strict';
 const GRD_URL="https://isyrthdznnbxjyoliwgf.supabase.co",GRD_KEY="sb_publishable_m6aGlukQ7WJfX9Nq7LwATg_0ifgb3ob",GRD_BUCKET='grd-media';
 let cloudPromise;
-function cloudClient(){return cloudPromise??=(async()=>{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.57.0');return createClient(GRD_URL,GRD_KEY,{auth:{storageKey:'grd-independent-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})})()}
+const grdAuthKey='grd-independent-auth-v1';
+function grdStorageGet(s,k){try{return window[s].getItem(k)}catch{return null}}
+function grdStorageSet(s,k,v){try{if(v===null)window[s].removeItem(k);else window[s].setItem(k,v);return true}catch{return false}}
+let grdAuthPersistent=!!grdStorageGet('localStorage',grdAuthKey);
+const grdSessionMemory=new Map();
+const grdAuthStorage={getItem(k){return grdSessionMemory.get(k)??grdStorageGet('sessionStorage',k)??(grdAuthPersistent?grdStorageGet('localStorage',k):null)},setItem(k,v){const target=grdAuthPersistent?'localStorage':'sessionStorage',other=grdAuthPersistent?'sessionStorage':'localStorage';if(grdStorageSet(target,k,v))grdSessionMemory.delete(k);else grdSessionMemory.set(k,v);grdStorageSet(other,k,null)},removeItem(k){grdSessionMemory.delete(k);grdStorageSet('localStorage',k,null);grdStorageSet('sessionStorage',k,null)}};
+function grdSetSessionPreference(persist){grdAuthPersistent=!!persist}
+function grdRememberLoginId(name,remember){grdStorageSet('localStorage','grd-remembered-id',remember?validGrdName(name):null)}
+function grdRememberedLoginId(){return grdStorageGet('localStorage','grd-remembered-id')||''}
+function grdAutoLoginPreference(){return grdAuthPersistent||grdStorageGet('localStorage','grd-auto-login')==='1'}
+function grdSaveAutoPreference(value){grdStorageSet('localStorage','grd-auto-login',value?'1':'0')}
+async function grdRecoveryCall(action,fields={},authenticated=false){const headers={apikey:GRD_KEY,'Content-Type':'application/json'};if(authenticated){const c=await cloudClient(),{data:{session}}=await c.auth.getSession();if(!session)throw Error('로그인이 필요합니다.');headers.Authorization='Bearer '+session.access_token}const res=await fetch(GRD_URL+'/functions/v1/grd-recovery',{method:'POST',headers,body:JSON.stringify({action,...fields}),cache:'no-store'});const j=await res.json();if(!res.ok)throw Error(j.error||'복구 서비스를 이용할 수 없습니다.');return j}
+
+function cloudClient(){return cloudPromise??=(async()=>{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.57.0');return createClient(GRD_URL,GRD_KEY,{auth:{storageKey:grdAuthKey,storage:grdAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})})()}
 async function fetchPublished(){const res=await fetch(GRD_URL+'/rest/v1/grd_catalog?id=eq.1&select=payload,revision,updated_at',{headers:{apikey:GRD_KEY,Accept:'application/json'},cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(8000):undefined});if(!res.ok)throw Error('카탈로그 로딩 실패: '+res.status);const rows=await res.json(),data=rows[0];if(!data)throw Error('공개 카탈로그 없음');return {data:normalizeCatalog(data.payload),revision:Number(data.revision),updatedAt:data.updated_at,source:'cloud'}}
 async function cloudAdmin(){const c=await cloudClient();const {data:{user},error}=await c.auth.getUser();if(error||!user||user.is_anonymous)return false;const result=await c.rpc('grd_studio_is_admin');return !result.error&&result.data===true}
 function validGrdName(name){name=String(name).trim().toLowerCase();if(!/^[a-z][a-z0-9_]{3,19}$/.test(name))throw Error('GRD 아이디는 영문 소문자로 시작하는 4~20자입니다.');return name}

@@ -1,0 +1,12 @@
+'use strict';
+(async()=>{
+ const el=id=>document.getElementById(id),params=new URLSearchParams(location.hash.slice(1)),verifyToken=params.get('verify'),resetToken=params.get('reset');
+ history.replaceState(null,'',location.pathname);
+ const url="https://isyrthdznnbxjyoliwgf.supabase.co",key="sb_publishable_m6aGlukQ7WJfX9Nq7LwATg_0ifgb3ob";
+ const msg=el('message');
+ if(verifyToken&&/^[a-f0-9]{64}$/.test(verifyToken)&&!resetToken){el('title').textContent='복구 이메일 인증';msg.textContent='아래 버튼을 눌러 복구 이메일 등록을 완료하세요.';el('verify').hidden=false;el('verify').onclick=async()=>{el('verify').disabled=true;try{const res=await fetch(url+'/functions/v1/grd-recovery',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({action:'verify',token:verifyToken}),cache:'no-store'});const result=await res.json();if(!res.ok||!result.ok)throw Error(result.error||'인증 실패');msg.textContent='복구 이메일 인증이 완료되었습니다.';el('verify').hidden=true}catch(err){msg.textContent=err.message||'인증 실패';el('verify').disabled=false}};return}
+ if(!resetToken||verifyToken||!/^[a-fA-F0-9]{32,128}$/.test(resetToken)){msg.textContent='유효하지 않은 링크입니다. 로그인 화면에서 다시 요청해 주세요.';return}
+ el('title').textContent='비밀번호 재설정';msg.textContent='새 비밀번호를 설정하세요.';el('reset').hidden=false;
+ let client=null,verified=false;
+ el('reset').onsubmit=async e=>{e.preventDefault();const password=el('pass').value;if(password!==el('confirm').value||password.length<10||password.length>72||!/[A-Za-z]/.test(password)||!/[0-9]/.test(password)){msg.textContent='영문·숫자를 포함한 10~72자 비밀번호를 동일하게 입력해 주세요.';return}el('submit').disabled=true;try{if(!client){const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.57.0');client=createClient(url,key,{auth:{storageKey:'grd-recovery-ephemeral',persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})}if(!verified){const {data,error}=await client.auth.verifyOtp({token_hash:resetToken,type:'recovery'});if(error||data.user?.app_metadata?.grd_named_account!==true)throw Error('만료되었거나 유효하지 않은 복구 링크입니다. 다시 요청해 주세요.');verified=true}const {error}=await client.auth.updateUser({password});if(error)throw Error('비밀번호를 변경하지 못했습니다. 다시 시도해 주세요.');await client.auth.signOut({scope:'global'});el('reset').hidden=true;msg.textContent='비밀번호가 변경되었습니다. 새 비밀번호로 다시 로그인해 주세요.'}catch(err){msg.textContent=err.message||'재설정 실패';el('submit').disabled=false}finally{el('pass').value='';el('confirm').value=''}};
+})();

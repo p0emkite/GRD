@@ -67,3 +67,15 @@ html.portrait-battle .regular-boss-hp{height:6px}
 /* Keep the combination actions separate from the new top-right boss stack. */
 .board .board-boss-stack{flex-direction:column-reverse}
 html.portrait-battle .board #combineReady{inset:auto 4px 4px auto;max-height:36%}
+
+/* Separate login, signup and recovery panels; preserve the entry modal layout. */
+#grdAuthForm,#grdRecoveryForm,#grdSignupFields,#grdLinkEmailForm{display:grid;gap:10px;margin:0}
+#grdLogin [hidden],#grdRecoverySettings[hidden]{display:none!important}
+#grdLogin .grd-auth-prefs{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:2px 0}
+#profileDialog #grdLogin .grd-auth-prefs label{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:13px;margin:0}
+#profileDialog #grdLogin .grd-auth-prefs input{width:17px;min-height:17px;height:17px;accent-color:#d8c39c;flex:none;margin:0}
+#grdLogin .grd-auth-device-note,#grdSignupFields small,#grdRecoveryNote,#grdLinkEmailForm small{font-size:12px;color:#bac7dd;line-height:1.5}
+#grdLogin .grd-auth-links{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+#grdLogin .grd-auth-links button{background:none;border:0;box-shadow:none;color:#d9c199;font-size:12px;padding:6px 9px}
+#profileDialog.entry-auth #profileName{font-size:clamp(17px,4.6vw,22px);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;margin-top:8px}
+#grdRecoverySettings h3{margin-top:0}
