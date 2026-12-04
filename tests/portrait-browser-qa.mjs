@@ -53,6 +53,16 @@ try{
  assert.equal(await page.locator('#portraitRosterToggle').getAttribute('aria-expanded'),'false');
  assert.deepEqual(await rect(),before);
  await page.locator('#portraitNormal').tap();assert.equal(await page.evaluate(()=>state.units.length),1);
+ const reroll=await page.evaluate(()=>{
+  const g=groups.find(g=>g.members.some(n=>groups.filter(x=>x.members.includes(n)).length===1));
+  if(!g)throw Error('No unique member fixture');
+  const name=g.members.find(n=>groups.filter(x=>x.members.includes(n)).length===1);
+  const kept=state.units.slice(),gold=state.gold,oldFocus=state.focusId,oldFocusIds=state.focusIds,oldAvoid=state.avoidIds,oldRng=state.rng;
+  const u=state.units[0];u.name=name;state.focusId='';state.focusIds=[];state.avoidIds=[g.id];state.gold=0;autoRerollTick(1);
+  const waits=state.units[0]===u;state.gold=100;const slot=u.slot;autoRerollTick(1);const replaced=state.units[0]!==u&&state.units[0].slot===slot&&state.gold===0;
+  state.units=kept;state.gold=gold;state.focusId=oldFocus;state.focusIds=oldFocusIds;state.avoidIds=oldAvoid;state.rng=oldRng;render();return {waits,replaced}
+ });
+ assert.deepEqual(reroll,{waits:true,replaced:true},'existing excluded member is rerolled when gold becomes available');
  await page.locator('#portraitSpeed3').tap();assert.equal(await page.evaluate(()=>state.speed),3);
  await page.locator('#portraitSpeed1').tap();
  await page.locator('#portraitExpand').tap();assert.equal(await page.evaluate(()=>state.stageLevel),2);
