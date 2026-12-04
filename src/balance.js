@@ -23,7 +23,17 @@ function castPriceLabel(kind){return fmt(castCost(kind))+(kind==='gamble'?' ◇'
 function avoidIds(){return [...new Set(Array.isArray(state?.avoidIds)?state.avoidIds:[])].filter(id=>groups.some(g=>g.id===id)&&!isFocusGroup(id)&&allowedGroup(id)).slice(0,3)}
 function toggleAvoid(id){if(!state||state.done||state.paused||state.setup||onePick()||!allowedGroup(id)||!groups.some(g=>g.id===id))return;const ids=avoidIds();if(ids.includes(id))state.avoidIds=ids.filter(x=>x!==id);else{if(isFocusGroup(id)){toast('목표 그룹 보호','목표를 먼저 해제하세요','bad');return}if(ids.length>=3){toast('자동 리롤 최대 3팀','기존 그룹을 해제하세요','bad');return}state.avoidIds=[...ids,id]}render();safeUI('save avoid groups',()=>saveRun(false))}
 function shouldAutoReroll(u){const ids=avoidIds();if(!ids.length||u?.type!=='member'||u.locked||u.invested>0||isFocusMember(u))return false;const affiliations=groups.filter(g=>g.members.includes(u.name)&&allowedGroup(g.id));return affiliations.length>0&&affiliations.every(g=>ids.includes(g.id))}
-function autoRerollRecruit(u){if(!shouldAutoReroll(u)||!canRecast(u))return u;const index=state.units.indexOf(u),name=normalDraw(u.name);if(index<0||!name||name===u.name)return u;const v=makeUnit('member',name);v.slot=u.slot;v.cd=u.cd;spendRunGold(castCost('normal'));state.units[index]=v;log('자동 리롤 · '+nameOf(u)+' → '+nameOf(v)+' · 100G','good');return v}
+function autoRerollRecruit(u){if(!shouldAutoReroll(u)||!canRecast(u))return u;const index=state.units.indexOf(u),name=normalDraw(u.name);if(index<0||!name||name===u.name)return u;const v=makeUnit('member',name);v.slot=u.slot;v.cd=u.cd;spendRunGold(castCost('normal'));state.units[index]=v;if(typeof selected!=='undefined'&&selected===u.id)clearUnitSelection();if(typeof hideUnitHover==='function')hideUnitHover();log('자동 리롤 · '+nameOf(u)+' → '+nameOf(v)+' · 100G','good');return v}
+// Continuous automation: one paid reroll per 0.8 real seconds, including existing members.
+let autoRerollClock=0,autoRerollRun=null;
+function autoRerollTick(dt){
+ if(autoRerollRun!==state){autoRerollRun=state;autoRerollClock=0}
+ if(!state||state.done||state.paused||state.setup||drag||choiceName||document.hidden||document.querySelector('dialog[open]')||!avoidIds().length||state.gold<castCost('normal')||!stageCastAllowed('normal')){autoRerollClock=0;return false}
+ autoRerollClock+=Math.max(0,dt);if(autoRerollClock<.8)return false;autoRerollClock=0;
+ const u=state.units.find(v=>shouldAutoReroll(v)&&canRecast(v));if(!u)return false;
+ const v=autoRerollRecruit(u);if(v===u)return false;
+ render();autoCombineFocus();safeUI('save auto reroll',()=>saveRun(false));return true
+}
 // Focus is a collection safeguard, never a modifier of recruitment odds.
 function isFocusMember(u){return !!(u?.type==='member'&&state&&focusGroups().some(g=>g.members.includes(u.name)))}
 function isFocusProtected(u){return isFocusMember(u)&&!state.units.some(v=>v.id!==u.id&&v.type==='member'&&v.name===u.name)}
