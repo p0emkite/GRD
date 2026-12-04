@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true}),origin='http://127.0.0.1:8765';
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
  await page.goto(origin+'/index.html');await page.locator('#entryGuest').click();await page.waitForFunction(()=>!$('profileDialog').open);
  await page.locator('#launchTour').waitFor({state:'visible'});
@@ -17,7 +17,7 @@ try{
   await page.waitForTimeout(180);
   const r=await page.evaluate(()=>{
    const box=id=>{const e=$(id),r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,right:r.right,visible:!!e.getClientRects().length}};
-   return {view:[innerWidth,innerHeight],scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight,document.body.scrollWidth,document.body.scrollHeight,scrollX,scrollY],board:box('board'),shell:(()=>{const r=document.querySelector('.board-shell').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}})(),rail:box('rosterRail'),actions:box('portraitActions'),btns:['portraitNormal','portraitBatch','portraitGamble','portraitTrain','portraitUltimate','portraitNext','portraitSort','portraitExpand'].map(box)}
+   return {view:[innerWidth,innerHeight],scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight,document.body.scrollWidth,document.body.scrollHeight,scrollX,scrollY],board:box('board'),shell:(()=>{const r=document.querySelector('.board-shell').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}})(),rail:box('rosterRail'),actions:box('portraitActions'),btns:['portraitNormal','portraitBatch','portraitGamble','portraitTrain','portraitUltimate','portraitNext','portraitSort','portraitExpand','portraitQuickTarget'].map(box)}
   });
   console.log('portrait layout',w,h,JSON.stringify(r));
   assert.ok(r.scroll[0]<=w+2&&r.scroll[1]<=h+2&&r.scroll[2]<=w+2&&r.scroll[3]<=h+2,'no page scroll');
@@ -32,6 +32,10 @@ try{
  }
  for(const [w,h] of [[390,844],[390,640],[360,640],[320,568],[430,932],[768,1024]])await fit(w,h);
  await fit(390,844);
+ const spawn=await page.evaluate(()=>{const p=portraitPoint(point(0));return {x:p.x,y:p.y,w:PORTRAIT_W,h:PORTRAIT_H}});
+ assert.ok(spawn.x<spawn.w/2&&spawn.y<spawn.h/2,'enemy spawn at upper left');
+ await page.locator('#portraitQuickTarget').selectOption('weak');assert.equal(await page.evaluate(()=>state.targetMode),'weak');
+ assert.match(await page.locator('#portraitGamble small').textContent(),/1\s*◇/);
  const rect=()=>page.locator('#board').boundingBox();
  const before=await rect();
  // No empty HUD reserve, and active events must not push the field down.

@@ -130,7 +130,16 @@ html.portrait-battle .integrated-main,html.portrait-battle .integrated-main *{ba
 html.portrait-battle .stage-row,html.portrait-battle .stage-row *,html.portrait-battle .battlehud *,html.portrait-battle .live-ticker *,html.portrait-battle #portraitActions *{filter:none!important;animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important}
 
 /* Keep instant-combine actions visible above canvas overlays. */
-html.portrait-battle #combineReady:not(:empty){display:flex!important;visibility:visible!important;opacity:1!important;position:absolute!important;inset:4px 4px auto auto!important;width:min(65%,190px)!important;max-height:42%!important;z-index:18!important;pointer-events:auto!important;overflow:auto!important}
+html.portrait-battle #combineReady:not(:empty){display:flex!important;visibility:visible!important;opacity:1!important;position:absolute!important;inset:auto 4px 4px auto!important;width:min(48%,160px)!important;max-height:36%!important;z-index:18!important;pointer-events:auto!important;overflow:auto!important}
 html.portrait-battle #combineReady .ready-group{min-height:44px!important;flex-shrink:0;grid-template-columns:24px minmax(0,1fr) auto;white-space:normal}
 html.portrait-battle #combineReady .ready-group.near:not(:disabled){background:#58394e!important;border:2px solid #ffd08a!important;color:#fff!important}
 html.portrait-battle #combineReady .ready-group small{font-size:10px;white-space:normal!important;line-height:12px}
+
+/* Inline target priority fills the fifth secondary control, with no extra arena row. */
+.portrait-secondary .portrait-quick-target{box-sizing:border-box;min-width:0;margin:0;height:41px;border:1px solid #56657c;background:#26344b;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#e0e7f3;font-size:9px;line-height:1.1;padding:1px 0}
+.portrait-quick-target select{box-sizing:border-box;width:100%;min-width:0;min-height:0;height:22px;margin:0;padding:0 1px;border:0;border-radius:0;background:transparent;color:#f1dbb8;font-size:10px;line-height:1.1;text-align:center}
+.portrait-quick-target select option{background:#26344b;color:#e0e7f3}
+@media(max-height:720px){.portrait-secondary .portrait-quick-target{height:35px}}
+@media(max-height:600px){.portrait-secondary .portrait-quick-target{height:31px}.portrait-quick-target select{height:18px}}
+
+html.portrait-battle #portraitActions .portrait-secondary{grid-template-columns:repeat(5,minmax(0,1fr))}

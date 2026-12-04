@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const origin='http://127.0.0.1:8765',browser=await chromium.launch({headless:true});
 try {
  const page=await browser.newPage({viewport:{width:1920,height:1080},acceptDownloads:true});
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
  await page.goto(origin+'/index.html');await page.locator('#entryGuest').waitFor({state:'visible'});assert.equal(await page.locator('#profileDialog').evaluate(e=>e.open),true);assert.equal(await page.locator('#entryIntro').isVisible(),true);await page.locator('#entryGuest').click();await page.waitForFunction(()=>!$('profileDialog').open);assert.equal(await page.locator('#setupAccount').textContent(),'프로필');assert.equal(await page.locator('#lobbyMenu .lobby-menu-list').isVisible(),false);await page.locator('#lobbyMenu summary').click();assert.equal(await page.locator('#lobbyMenu .lobby-menu-list').isVisible(),true);await page.locator('#lobbyMenu summary').click();
  await page.locator('#launchTour').waitFor({state:'visible'});
