@@ -14,11 +14,13 @@ const skillFXPresets={
 const skillFXDefaults={tempo:'tempo',blast:'shockwave',pierce:'prism',critical:'heart',freeze:'frost',cheer:'cheer'};
 const signatureFX={bp:['pierce','burst'],davichi:['tempo','tempo'],'2ne1':['blast','lightning'],ive:['critical','heart'],snsd:['freeze','frost'],izone:['blast','petals'],twice:['cheer','cheer'],tts:['pierce','prism'],misamo:['freeze','frost']};
 function resolveSkillFX(g,skill){const custom=g.combat?.effect,signature=signatureFX[g.id],id=Object.hasOwn(skillFXPresets,custom)?custom:signature?.[0]===skill.kind?signature[1]:skillFXDefaults[skill.kind]||'prism';const preset=skillFXPresets[id],color=/^#[0-9a-f]{6}$/i.test(g.combat?.effectColor||'')?g.combat.effectColor:preset.color;return {id,color,duration:preset.duration,label:preset.label}}
-function createSkillFX(g,sk,source,target,allies=[]){const p=resolveSkillFX(g,sk);return {...p,kind:sk.kind,ultimate:!!sk.ultimate,name:sk.name,x:source.x,y:source.y,tx:target.x,ty:target.y,radius:sk.kind==='cheer'?220:['blast','freeze'].includes(sk.kind)?sk.radius||110:75,allies:allies.map(a=>({x:a.x,y:a.y})),age:0}}
+function createSkillFX(g,sk,source,target,allies=[],out={}){const p=resolveSkillFX(g,sk);out.id=p.id;out.color=p.color;out.duration=p.duration;out.label=p.label;out.kind=sk.kind;out.ultimate=!!sk.ultimate;out.name=sk.name;out.x=source.x;out.y=source.y;out.tx=target.x;out.ty=target.y;out.radius=sk.kind==='cheer'?220:['blast','freeze'].includes(sk.kind)?sk.radius||110:75;const a=out.allies||(out.allies=[]);for(let i=0;i<allies.length;i++){const pos=a[i]||(a[i]={});pos.x=allies[i].x;pos.y=allies[i].y}a.length=allies.length;out.age=0;return out}
 let activeSkillFX=[],skillLayer=null,skillLayerCtx=null,skillLayerDirty=false;
-function emitSkillFX(g,sk,source,target,allies){activeSkillFX.push(createSkillFX(g,sk,source,target,allies));const limit=24;while(activeSkillFX.length>limit)activeSkillFX.shift()}
-function clearSkillFX(){activeSkillFX=[]}
-function advanceSkillFX(dt){for(const e of activeSkillFX)e.age+=dt;activeSkillFX=activeSkillFX.filter(e=>e.age<e.duration)}
+const skillEffectPool=[],SKILL_EFFECT_POOL_LIMIT=24;
+function recycleSkillEffect(e){if(skillEffectPool.length<SKILL_EFFECT_POOL_LIMIT)skillEffectPool.push(e)}
+function emitSkillFX(g,sk,source,target,allies){activeSkillFX.push(createSkillFX(g,sk,source,target,allies,skillEffectPool.pop()||{}));while(activeSkillFX.length>SKILL_EFFECT_POOL_LIMIT)recycleSkillEffect(activeSkillFX.shift())}
+function clearSkillFX(){for(const e of activeSkillFX)recycleSkillEffect(e);activeSkillFX.length=0}
+function advanceSkillFX(dt){let n=0;for(const e of activeSkillFX){e.age+=dt;if(e.age<e.duration)activeSkillFX[n++]=e;else recycleSkillEffect(e)}activeSkillFX.length=n}
 function fxLine(c,x,y,xx,yy,color,w){c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.stroke()}
 function fxRing(c,x,y,r,color,w){c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.arc(x,y,Math.max(0,r),0,Math.PI*2);c.stroke()}
 function fxGlow(c,x,y,r,color){if(r<=0)return;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#ffffffd0');g.addColorStop(.23,color+'a0');g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}

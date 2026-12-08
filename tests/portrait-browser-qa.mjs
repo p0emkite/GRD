@@ -11,6 +11,8 @@ try{
  await page.locator('#tourSetup').waitFor({state:'hidden'});
  await page.waitForFunction(()=>portraitBattle()&&$('board').height>$('board').width);
  await page.evaluate(()=>{state.nextIn=999;state.guideDismissed=true;render()});
+ const poolCheck=await page.evaluate(()=>{clearCombatEffects();emitHitFX(1,2,3,4,'#ff0000','속사');const first=effects[0];advanceCombatEffects(1);emitAreaFX(5,6,7,'#00ff00');const second=effects[0];const result={reused:first===second,reset:second.kind==='area'&&second.radius===7&&second.tx===undefined&&second.style===undefined,active:effects.length};clearCombatEffects();return result});assert.deepEqual(poolCheck,{reused:true,reset:true,active:1},'combat effect records reused and reset');
+ const projection=await page.evaluate(()=>{const v=spriteViewport();return {portrait:v.portrait,w:v.w,h:v.h}});assert.deepEqual(projection,{portrait:true,w:420,h:720},'GPU viewport follows portrait coordinates');
  async function fit(w,h){
   await page.setViewportSize({width:w,height:h});
   await page.waitForFunction(()=>portraitBattle());
