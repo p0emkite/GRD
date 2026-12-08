@@ -34,6 +34,20 @@ try{
  }
  for(const [w,h] of [[390,844],[390,640],[360,640],[320,568],[430,932],[768,1024]])await fit(w,h);
  await fit(390,844);
+ const limits=await page.evaluate(()=>{
+  const ids=groups.filter(g=>allowedGroup(g.id)).map(g=>g.id);
+  const prev={focusId:state.focusId,focusIds:state.focusIds,avoidIds:state.avoidIds};
+  try{
+   setFocus('');for(const id of ids)setFocus(id,true);
+   const allFocus=focusIds().length;setFocus('');
+   for(const id of ids)if(!avoidIds().includes(id))toggleAvoid(id);
+   const allAvoid=avoidIds().length;
+   setFocus(ids[0],true);
+   const exclusive=focusIds().includes(ids[0])&&!avoidIds().includes(ids[0])&&avoidIds().length===ids.length-1;
+   setFocus(ids[0],true);
+   return {total:ids.length,allFocus,allAvoid,exclusive};
+  }finally{Object.assign(state,prev);render();saveRun(false)}
+ });assert.ok(limits.total>3&&limits.allFocus===limits.total&&limits.allAvoid===limits.total&&limits.exclusive,'unlimited focus/avoid selection, mutual exclusion');
  const spawn=await page.evaluate(()=>{const p=portraitPoint(point(0));return {x:p.x,y:p.y,w:PORTRAIT_W,h:PORTRAIT_H}});
  assert.ok(spawn.x<spawn.w/2&&spawn.y<spawn.h/2,'enemy spawn at upper left');
  await page.locator('#portraitQuickTarget').selectOption('weak');assert.equal(await page.evaluate(()=>state.targetMode),'weak');
